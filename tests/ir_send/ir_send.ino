@@ -1,9 +1,8 @@
 // ir_send: replay the YG300 remote codes from an IR LED on the Pico.
 //
 // Hardware: Pico 2 W.
-//   GP21 (pin 27) -> 1k -> NPN base (BC337 / 2N2222), emitter -> GND (pin 28),
-//   collector -> IR LED cathode, LED anode -> 33R -> VSYS (pin 39). ~100 mA pulses.
-//   Quick test without transistor: GP21 -> 150R -> LED anode, cathode -> GND.
+//   GP21 (pin 27) straight to the IR LED anode (5 mm, 940 nm, generic),
+//   cathode -> GND (pin 28). No resistor, no transistor.
 // The receiver on GP22 from ir_capture can stay wired, it is not used here.
 //
 // Library: IRremote by shirriff, z3t0, ArminJo (tested with 4.7.1).
@@ -72,7 +71,7 @@ void setup() {
   uint32_t t0 = millis();
   while (!Serial && millis() - t0 < 3000) delay(10);
   IrSender.begin(PIN_IR_SEND);
-  // Strongest pin drive, for the quick test without transistor.
+  // Strongest pin drive, the LED hangs on the pin directly.
   gpio_set_drive_strength(PIN_IR_SEND, GPIO_DRIVE_STRENGTH_12MA);
   Serial.println();
   Serial.println(F("[ir] ir_send ready, IR LED on GP21"));
