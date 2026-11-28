@@ -51,11 +51,8 @@ sky::Vector SkyClient::vector() const {
 // ---------- jobs ----------
 void SkyClient::buildWeatherPath(char* out, size_t cap) const {
   snprintf(out, cap,
-    "%s?latitude=%.4f&longitude=%.4f"
-    "&current=cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,"
-    "precipitation,weather_code,is_day,temperature_2m"
-    "&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=1",
-    wxPathPrefix_, loc_.lat, loc_.lon);
+    "%s?latitude=%.4f&longitude=%.4f&current=%s&daily=%s&timezone=auto&forecast_days=1",
+    wxPathPrefix_, loc_.lat, loc_.lon, SKY_WEATHER_CURRENT, SKY_WEATHER_DAILY);
 }
 
 bool SkyClient::startJob(Job j) {
@@ -63,7 +60,7 @@ bool SkyClient::startJob(Job j) {
   const char* host = (j == Job::Weather) ? wxHost_ : ipHost_;
   char path[320];
   if (j == Job::Weather) buildWeatherPath(path, sizeof path);
-  else snprintf(path, sizeof path, "%s", ipPath_);
+  else snprintf(path, sizeof path, "%s?fields=%s", ipPath_, SKY_LOCATION_FIELDS);
 
   uint32_t t0 = millis();
   len_ = 0;
@@ -163,7 +160,7 @@ bool SkyClient::bootSync(uint32_t capMs) {
   uint32_t t0 = millis();
   if (WiFi.status() != WL_CONNECTED) { Serial.println("[sky] no wifi, neutral"); return false; }
   WiFi.noLowPowerMode();   // CYW43 power save between packets breaks outbound connects with DVI live
-  NTP.begin("pool.ntp.org", "time.nist.gov");
+  NTP.begin(SKY_NTP_SERVER_1, SKY_NTP_SERVER_2);
   runBlocking(Job::Location, capMs / 3);
   NTP.waitSet(capMs - (millis() - t0) > 2000 ? capMs - (millis() - t0) : 2000);
   Serial.printf("[sky] ntp %s\n", haveTime() ? "set" : "NOT set");
