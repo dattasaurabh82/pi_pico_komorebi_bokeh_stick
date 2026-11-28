@@ -276,6 +276,9 @@ Where the knowledge comes from, all free, no accounts, no keys:
   on, so it still knows where it is after moving house. The sun's height
   and direction are then computed on the board itself, no service needed.
 
+The hosts, paths, fields asked for and NTP servers are all in the "Sky
+sources" block of [main/config.h](main/config.h).
+
 And when it doesn't know? It behaves exactly as it does today. No WiFi,
 no data: neutral, both modes identical, the surprise button still works.
 Weather fetch failed: the last values are kept for a few hours, then the

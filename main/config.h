@@ -95,6 +95,25 @@ constexpr bool     SKY_DEFAULT_COMPLEMENT = true;
 // 0 = never. Sun and season stay live from the clock regardless.
 constexpr uint32_t SKY_SIGH_MINUTES = 180;
 
+// ---------- Sky sources (see README "A lamp that answers the sky") ----------
+// Plain HTTP on port 80, no TLS. sky_core.cpp reads the fields asked for here.
+
+// Location, once at boot: city-level, from the network's public IP.
+constexpr const char* SKY_LOCATION_HOST   = "ip-api.com";
+constexpr const char* SKY_LOCATION_PATH   = "/json/";
+constexpr const char* SKY_LOCATION_FIELDS = "status,message,lat,lon,city,timezone,offset";
+
+// Weather, at every boot and sigh: current conditions and today's sun times.
+constexpr const char* SKY_WEATHER_HOST    = "api.open-meteo.com";
+constexpr const char* SKY_WEATHER_PATH    = "/v1/forecast";
+constexpr const char* SKY_WEATHER_CURRENT = "cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,"
+                                            "precipitation,weather_code,is_day,temperature_2m";
+constexpr const char* SKY_WEATHER_DAILY   = "sunrise,sunset,daylight_duration";
+
+// Time.
+constexpr const char* SKY_NTP_SERVER_1    = "pool.ntp.org";
+constexpr const char* SKY_NTP_SERVER_2    = "time.nist.gov";
+
 // ---------- Serial logging ----------
 // 1: every interaction and step (clicks, detents, values, 60 s sky line).
 // 0: essentials only (boot, fetches, mode flips, errors). Never per-frame.

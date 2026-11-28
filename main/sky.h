@@ -6,12 +6,13 @@
 // no data it is 0.5 everywhere (neutral), so the light stays as it is.
 //
 // Network calls are plain HTTP/1.0 with Connection: close (no TLS, no
-// chunking). The only blocking call in tick() is the TCP connect, a few
+// chunking). Hosts, paths, fields and NTP servers: config.h, "Sky sources". The only blocking call in tick() is the TCP connect, a few
 // hundred ms once per refresh. The body is read a little per frame.
 #pragma once
 #include <Arduino.h>
 #include <WiFi.h>
 #include "sky_core.h"
+#include "config.h"
 
 class SkyClient {
 public:
@@ -96,8 +97,8 @@ private:
   uint32_t lastKeepMs_ = 0;
   static constexpr uint32_t KEEPALIVE_MS = 15000;
 
-  const char* wxHost_ = "api.open-meteo.com";
-  const char* wxPathPrefix_ = "/v1/forecast";
-  const char* ipHost_ = "ip-api.com";
-  const char* ipPath_ = "/json/?fields=status,message,lat,lon,city,timezone,offset";
+  const char* wxHost_ = SKY_WEATHER_HOST;
+  const char* wxPathPrefix_ = SKY_WEATHER_PATH;
+  const char* ipHost_ = SKY_LOCATION_HOST;
+  const char* ipPath_ = SKY_LOCATION_PATH;
 };

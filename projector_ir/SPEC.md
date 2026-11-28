@@ -232,6 +232,12 @@ With a key marked as a toggle, the screen reminds: "Power is a toggle. If the pr
 
 The tool keeps the time, not the Pico: it sends each key over serial at the right moment. USB adds a few milliseconds, which does not matter against waits of seconds.
 
+> [!Note]
+> **On the wall, waits are minimums.** `main/` sends the input keys from `loop()`, which only starts after WiFi and the sky fetch. In the test on `2026-11-29` Power went out at 3.1 s and Source at 16.1 s, not at 11 s. Replay sends each key at exactly its wait, so a sequence that passes Replay also passes on the wall.
+
+> [!Note]
+> **On the wall the input keys come later than in Replay, never earlier.** `main/` sends them from `loop()`, which only starts after WiFi and the sky fetch. On `2026-11-29` Source went out 13 s after Power, not 8 s, and the projector still landed on HDMI. A wait is a minimum: a sequence that passes in Replay also passes on the wall.
+
 ### Save
 
 Asks two things, then writes the profile file:
@@ -385,7 +391,7 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 ## Changes to main/
 
 > [!Note]
-> **Done on `2026-11-28`**: the split into `PROJECTOR_POWER`, `PROJECTOR_SELECT_INPUT` and `PROJECTOR_INPUT_SEQUENCE` (NEC keys only for now). `PROJECTOR_IR_ENABLED` is gone. Compiled both ways. Power only verified on the Kleinanzeigen YG300 (night of `2026-11-28`); Power and input with the new code still to verify on the AliExpress one.
+> **Done on `2026-11-28`**: the split into `PROJECTOR_POWER`, `PROJECTOR_SELECT_INPUT` and `PROJECTOR_INPUT_SEQUENCE` (NEC keys only for now). `PROJECTOR_IR_ENABLED` is gone. Compiled both ways. Power only verified on the Kleinanzeigen YG300 (night of `2026-11-28`); Power and input verified on the AliExpress one (`2026-11-29`).
 
 Still to do in [build step 7](#build-order):
 
@@ -463,7 +469,6 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 ## Open points
 
 - [ ] Bridge: wait 50 ms after each send before the receiver comes back on. Today it reports one tiny frame (`"raw":[150]`) right after every send, the receiver settling after our own LED (the LED and the receiver sit side by side).
-- [ ] Verify the Power and input build (new `main/`) on the AliExpress YG300 with a real power-on.
 - [ ] Check the winget package name `ArduinoSA.CLI` and the Linux install script path before writing the install actions.
 - [ ] Tab completion for bash and zsh: worth it for two arguments started through `uv run`?
 - [ ] Building into a temporary copy, with `w` to write the repo default: confirm.
@@ -471,3 +476,4 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 - [ ] Finding the drive on Windows and Linux: test on both.
 - [ ] Textual in the Windows terminal: test colours and keys.
 - [x] Power-only build verified on the Kleinanzeigen YG300 (night of `2026-11-28`).
+- [x] Power and input build (new `main/`) verified on the AliExpress YG300 with a real power-on (`2026-11-29`).
