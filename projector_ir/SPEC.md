@@ -4,6 +4,8 @@ A terminal tool that teaches the Pico a projector's remote. It records what a pe
 
 > [!Important]
 > Decided on `2026-11-28`: a terminal UI (Textual) started with `uv run`, not a bundled app. The tool checks its dependencies first and guides people to install what is missing. It builds with the Arduino libraries already installed, no version pinning. Every projector gets a profile. The folder is `projector_ir/`.
+>
+> **Every projector gets Power after a power loss.** A profile is either **Power only** (the projector finds HDMI by itself) or **Power and input** (Power, then keys that pick HDMI). `main/` already works this way since `2026-11-28`.
 
 ---
 
@@ -40,14 +42,16 @@ The tool turns this into one guided path. People do the job once by hand, the Pi
 ## What differs from projector to projector
 
 1. **The remote**: protocol (ours is NEC; Sony, RC5, Samsung and others exist; some remotes match none), address, key codes.
-2. **State after power comes on**: waits in standby and needs Power (our AliExpress YG300), turns itself on (our Kleinanzeigen YG300, where Power would switch it off), or comes back as it was.
-3. **The power key**: one toggle code (ours) or separate On and Off codes.
-4. **Boot time**: how long until keys are taken. Ours took Source 7 s after Power.
+2. **The power key**: one toggle code (ours) or separate On and Off codes.
+3. **Boot time**: how long until it takes keys after Power. Ours took Source 7 s after Power.
+4. **Finding HDMI**: some projectors find the HDMI signal by themselves after Power (our Kleinanzeigen YG300), others start on their first input (our AliExpress YG300s).
 5. **The input menu**: opens on the first input or the current one, wraps or not, needs OK or switches after a pause, or the remote has a direct HDMI key.
-6. **Remembering the input**: some projectors keep HDMI after power loss and need nothing.
-7. **Repeats**: some projectors ignore a single frame and need a key held.
+6. **Repeats**: some projectors ignore a single frame and need a key held.
 
-The recording catches all seven at once, because it records what a person had to do on this projector.
+The recording catches all of these at once, because it records what a person had to do on this projector.
+
+> [!Warning]
+> **Not for projectors that switch themselves on after a power loss.** Every profile sends Power, and Power would switch those off. The tool asks before recording, and the README says so plainly.
 
 ---
 
@@ -65,7 +69,7 @@ flowchart LR
   F --> G
 ```
 
-**Stage 0 is in the [Profiles](#profiles-home) screen**: a projector that picks HDMI by itself gets a profile with IR off and no recording.
+**A projector that finds HDMI by itself needs no recording**: in the [Profiles](#profiles-home) screen it gets a Power-only profile, with a Power key learned once or taken from a saved profile, and then goes to Replay.
 
 ---
 
@@ -156,12 +160,12 @@ Keys: `r` checks again, `i` installs the selected missing item (after a yes), `e
 
 ### Profiles (home)
 
-A list of the profiles in [profiles/](profiles/), one line each: name, IR on or off, number of keys in the sequence, verified runs and date.
+A list of the profiles in [profiles/](profiles/), one line each: name, kind (Power only, or Power and input), number of input keys, verified runs and date.
 
 Keys:
 
-- `n`: new profile by recording (goes to [Record](#record)).
-- `o`: new profile with IR off, for a projector that picks HDMI by itself. Asks for a name, saves, done.
+- `n`: new profile by recording (goes to [Record](#record)), for a projector that does not find HDMI by itself.
+- `o`: new Power-only profile, for a projector that finds HDMI by itself. Asks for a name, then for the Power key: press Power on the remote once, or pick the Power key of a saved profile (both our YG300 remotes send `0xA8`). Then goes to [Replay](#replay), because the Power wait needs testing too.
 - `e`: edit the selected profile (goes to [Edit](#edit)).
 - `p`: replay the selected profile (goes to [Replay](#replay)).
 - `b`: build and flash `main/` with the selected profile (goes to [Build and flash](#build-and-flash)).
@@ -174,27 +178,29 @@ It also states the wiring it expects: IR receiver output on GP22 (pin 29), recei
 
 ### Record
 
-1. The screen says: "Switch the projector off at the wall. Press `space` at the moment you switch it on, then use the remote as you normally would. Press `s` when the picture is on HDMI."
+1. The screen says: "Switch the projector off at the wall. Press `space` at the moment you switch it on, then use the remote as you normally would: Power first, then the keys that pick HDMI. Press `s` when the picture is on HDMI."
 2. `space` sets the start time (projector power-on).
-3. Every frame from the receiver appears live as a row: time since start, readable key name, protocol, address, command.
+3. Every key from the receiver appears live as a row: time since start, readable key name, protocol, address, command.
 4. `s` stops and opens [Edit](#edit).
 
 How rows are formed:
 
+- **Power and input**: the first key the person names Power (or marks as the Power key in Edit) is the power part, with its wait counted from power-on. Every key after it is the input part.
 - **Names**: a code that matches a key already in this profile, or in any saved profile with the same protocol and address, gets that key's name. New codes get "key 1", "key 2" and so on.
-- **Held keys**: repeat frames of a held key do not become rows. They count into the row's repeats.
+- **Held keys**: repeat frames never become rows. A normal press already sends one repeat frame (seen with the YG300 remote), so a key only counts as held from 3 repeat frames (about 0.3 s) on. Below that the row gets `repeats: 0`. A held key shows "held 0.9 s", and Edit lets people keep or drop the hold.
 - **Unknown remotes**: a frame no protocol matches is kept with its raw timings, protocol `RAW`.
-- **Noise**: a raw frame shorter than 8 marks is shown grey as "noise" and left out of the sequence unless the person keeps it.
+- **Noise**: raw frames shorter than 8 values never become rows. They are counted on one line ("IR noise ignored: 63"). A phone's front camera with face unlock flashes infrared and gave about 70 such frames in a few seconds in the bridge test, so showing them as rows would bury the real keys.
 
 Times are taken on the computer when the frame arrives, so the start (`space`) and the keys share one clock.
 
 ### Edit
 
-The sequence as a timeline, one row per key: name, code, wait before it (the first row's wait counts from power-on, every other row's from the key before, like in `config.h`), total time.
+The sequence as a timeline in two groups, **Power** (one row) and **Input** (any number of rows, or none), one row per key: name, code, wait before it (Power's wait counts from power-on, the first input key's from Power, every other from the key before, like in `config.h`), total time.
 
 Keys:
 
 - `up` / `down`: select a row.
+- `w`: make the selected key the Power key. The rows before it are dropped after a yes.
 - `+` / `-`: the wait of the selected row, 0.5 s steps.
 - `>` / `<`: the same, 0.1 s steps.
 - `d`: delete the row (a wrong press, a stray key).
@@ -228,7 +234,9 @@ The tool keeps the time, not the Pico: it sends each key over serial at the righ
 Asks two things, then writes the profile file:
 
 1. **Profile name**, lower case with hyphens (for example `yg300-aliexpress`). It also names the built file.
-2. **After power on, the projector**: waits in standby / turns itself on / remembers the last input. Stored for the known-projector list in the README.
+2. **Projector name** as people would say it (for example "YG300 mini projector (AliExpress)"). Shown in the known-projector list in the README.
+
+The kind (Power only, or Power and input) follows from the Input group: empty means Power only.
 
 ### Build and flash
 
@@ -251,8 +259,6 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
 {
   "name": "yg300-aliexpress",
   "projector": "YG300 mini projector (AliExpress)",
-  "ir_enabled": true,
-  "after_power_on": "standby",
   "keys": {
     "Power": {
       "protocol": "NEC",
@@ -280,8 +286,8 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
       "repeats": 0
     }
   },
-  "sequence": [
-    { "key": "Power", "wait_ms": 3000 },
+  "power": { "key": "Power", "wait_ms": 3000 },
+  "input": [
     { "key": "Source", "wait_ms": 8000 },
     { "key": "Up", "wait_ms": 1500 },
     { "key": "OK", "wait_ms": 1500 }
@@ -295,21 +301,24 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
 ```
 
 - **`address` and `command`** are hex strings, so people can compare them with what the receiver showed.
-- **`after_power_on`**: `standby`, `turns itself on` or `remembers input`.
+- **`power`** is always there: the key and its wait from power-on.
+- **`input`** is the list of keys that pick HDMI. An empty list `[]` means Power only.
 - **A raw key** has `"protocol": "RAW"`, `"khz": 38` and `"raw"`: the mark and space lengths in microseconds, starting with a mark.
-- **An IR-off profile** has `"ir_enabled": false`, no keys and an empty sequence.
-- **`keys`** keeps every key learned on this remote, also ones not used in the sequence, so the next recording can name them.
+- **`keys`** keeps every key learned on this remote, also ones not used, so the next recording can name them.
 
 The first two profiles come from what we already know:
 
-1. `yg300-aliexpress`: the sequence above, verified on `2026-11-28` (real power-on, picture on HDMI).
-2. `yg300-kleinanzeigen`: IR off, verified on `2026-11-28` (picks HDMI by itself).
+1. `yg300-aliexpress`: Power and input as above, verified on `2026-11-28` (real power-on, picture on HDMI).
+2. `yg300-kleinanzeigen`: Power only, same Power code `0xA8`. Still to verify with the new `main/` (Power, then the projector finds HDMI by itself).
 
 ---
 
 ## The learning program on the Pico
 
 [bridge/bridge.ino](bridge/bridge.ino) merges what `ir_capture` and `ir_send` do. No video, no WiFi. IR receiver on GP22, IR LED on GP21 at 12 mA drive, IRremote with the LED feedback off (the Pico 2 W's LED sits on the WiFi chip).
+
+> [!Note]
+> Tested on `2026-11-28` with the AliExpress YG300 and its remote: every key received with the right code, a held key as repeats, Power, Source, Up, OK sent by protocol switched the projector on and to HDMI, Power sent as raw timings switched it on, garbage and an unsupported protocol answered with `error`. One fix open: see [Open points](#open-points).
 
 It talks JSON, one message per line, at 115200 baud. Raw frames are limited to 200 mark and space values (the raw limit).
 
@@ -318,7 +327,7 @@ From the Pico to the tool:
 ```json
 { "t": "hello", "program": "projector_ir bridge", "version": 1, "receiver_pin": 22, "led_pin": 21 }
 { "t": "rx", "protocol": "NEC", "address": "0x00", "command": "0xA8", "repeat": false }
-{ "t": "rx", "protocol": "RAW", "khz": 38, "raw": [9000, 4500, 560, 560] }
+{ "t": "rx", "protocol": "RAW", "seen_as": "UNKNOWN", "khz": 38, "raw": [9000, 4500, 560, 560] }
 { "t": "sent", "id": 7, "took_us": 67800 }
 { "t": "error", "msg": "unknown protocol SONYX" }
 ```
@@ -334,6 +343,7 @@ From the tool to the Pico:
 - **`hello`**: the tool sends it after opening the port. No answer within 2 s means another program runs.
 - **`send`**: sent with IRremote's generic `IrSender.write()`, so every protocol IRremote can decode it can also send.
 - **`send_raw`**: sent with `IrSender.sendRaw()`.
+- **`seen_as`**: what IRremote made of a raw frame (`UNKNOWN`, `PULSE_DISTANCE`, `PULSE_WIDTH`). Those three are sent back as raw, since they cannot be rebuilt from address and command.
 - **The receiver is paused while sending**, so the Pico does not hear its own LED.
 
 ---
@@ -345,15 +355,15 @@ The tool owns only the lines between two markers in [main/config.h](../main/conf
 ```cpp
 // >>> projector_ir: written by projector_ir/main.py, profile "yg300-aliexpress".
 // Edit with the tool, not by hand: the tool rewrites everything up to the end marker.
-constexpr bool PROJECTOR_IR_ENABLED = true;
-
 constexpr ProjectorKey IR_KEY_POWER  = {"Power",  "NEC", 0x00, 0xA8, 0, nullptr, 0};
 constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, 0, nullptr, 0};
 constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, 0, nullptr, 0};
 constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, 0, nullptr, 0};
 
-constexpr ProjectorStep PROJECTOR_HDMI_SEQUENCE[] = {
-  {IR_KEY_POWER,  3000},
+constexpr ProjectorStep PROJECTOR_POWER = {IR_KEY_POWER, 3000};
+
+constexpr bool          PROJECTOR_SELECT_INPUT = true;
+constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
   {IR_KEY_SOURCE, 8000},
   {IR_KEY_UP,     1500},
   {IR_KEY_OK,     1500},
@@ -361,18 +371,23 @@ constexpr ProjectorStep PROJECTOR_HDMI_SEQUENCE[] = {
 // <<< projector_ir
 ```
 
-- **Only keys the sequence uses** are written. The profile keeps the rest.
+- **Only keys the profile uses** are written. The profile keeps the rest.
 - **A raw key** gets its own array above it (`constexpr uint16_t IR_RAW_<NAME>[] = {...};`) and points to it.
-- **An IR-off profile** writes `PROJECTOR_IR_ENABLED = false` and one placeholder row, because C++ has no empty arrays. The firmware never sends it.
+- **A Power-only profile** writes `PROJECTOR_SELECT_INPUT = false` and one placeholder input row, because C++ has no empty arrays. The firmware never sends it.
 - **The protocol is a name** (`"NEC"`), resolved in [main/projector.cpp](../main/projector.cpp), so `config.h` does not need to include IRremote.
 
 ---
 
 ## Changes to main/
 
-1. **`config.h`**: the `ProjectorKey` struct (name, protocol, address, command, repeats, raw pointer, raw length) and `ProjectorStep` (key, wait), defined above the markers. `IR_NEC_ADDRESS` and the separate key constants go. The markers go around the block.
+> [!Note]
+> **Done on `2026-11-28`**: the split into `PROJECTOR_POWER`, `PROJECTOR_SELECT_INPUT` and `PROJECTOR_INPUT_SEQUENCE` (NEC keys only for now). `PROJECTOR_IR_ENABLED` is gone. Compiled both ways, not yet tested on the projectors.
+
+Still to do in [build step 7](#build-order):
+
+1. **`config.h`**: the `ProjectorKey` struct (name, protocol, address, command, repeats, raw pointer, raw length), and `ProjectorStep` becomes (key, wait). `IR_NEC_ADDRESS` and the separate key constants go. The markers go around the block.
 2. **`projector.cpp`**: sends by protocol with `IrSender.write()`, raw keys with `IrSender.sendRaw()` at 38 kHz, with the repeats asked for. The log line names the protocol.
-3. **Unchanged**: the cold-boot rule (keys only after a real power-on), Power in `setup()` before WiFi, the other keys from `loop()`, the IR LED wiring.
+3. **Unchanged**: the cold-boot rule (keys only after a real power-on), Power in `setup()` before WiFi, the input keys from `loop()`, the IR LED wiring.
 
 ---
 
@@ -407,6 +422,7 @@ From our conventions for terminal tools:
 
 ## Out of scope
 
+- Projectors that switch themselves on after a power loss (see the warning under [What differs](#what-differs-from-projector-to-projector)).
 - A bundled app or installers per OS.
 - Installing package managers (brew, winget) or uv.
 - Pinning Arduino core or library versions.
@@ -420,13 +436,13 @@ From our conventions for terminal tools:
 
 Each step is built, tested on the Pico, and this spec updated before the next.
 
-1. **Learning program**: [bridge/](bridge/) with the JSON messages, tested with a plain serial monitor against the YG300 remote.
+1. ✅ **Learning program**: [bridge/](bridge/) with the JSON messages, tested with a plain serial monitor against the YG300 remote on `2026-11-28`. The 50 ms wait after sending is still open.
 2. **Checks**: the screen and `--check`.
 3. **Serial link and Record**.
 4. **Edit**.
 5. **Replay**: five runs on the AliExpress YG300.
 6. **Profiles**: home screen, save, load, the first two profiles.
-7. **Changes to main/**: protocol-generic sending and the markers, tested with a real power-on.
+7. **Changes to main/**: protocol-generic sending and the markers, tested with a real power-on. The Power and input split is already in.
 8. **Build and flash**: temporary copy, `builds/`, BOOTSEL reset, the `w` key.
 9. **Docs**: `projector_ir/README.md`, a section in the main [README](../README.md) that links here, a note in [tests/README.md](../tests/README.md) that this tool replaces `ir_capture` and `ir_send`.
 
@@ -434,6 +450,8 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 
 ## Open points
 
+- [ ] Bridge: wait 50 ms after each send before the receiver comes back on. Today it reports one tiny frame (`"raw":[150]`) right after every send, the receiver settling after our own LED (the LED and the receiver sit side by side).
+- [ ] Verify the Power-only build on the Kleinanzeigen YG300 and the Power and input build on the AliExpress one, both with a real power-on.
 - [ ] Check the winget package name `ArduinoSA.CLI` and the Linux install script path before writing the install actions.
 - [ ] Tab completion for bash and zsh: worth it for two arguments started through `uv run`?
 - [ ] Building into a temporary copy, with `w` to write the repo default: confirm.

@@ -9,7 +9,7 @@
 #include "hardware/gpio.h"
 
 namespace {
-constexpr size_t N_STEPS = sizeof(PROJECTOR_HDMI_SEQUENCE) / sizeof(PROJECTOR_HDMI_SEQUENCE[0]);
+constexpr size_t N_INPUT = sizeof(PROJECTOR_INPUT_SEQUENCE) / sizeof(PROJECTOR_INPUT_SEQUENCE[0]);
 bool active = false;
 size_t next = 0;
 uint32_t lastSentMs = 0;
@@ -27,27 +27,30 @@ void send(const ProjectorStep& s) {
 namespace projector {
 
 void boot(bool coldBoot) {
-  if (!PROJECTOR_IR_ENABLED) { LOGE("[proj] IR input selection off (PROJECTOR_IR_ENABLED false)\n"); return; }
-  if (!coldBoot)             { LOGE("[proj] not a power-on: no IR, the projector should still be on HDMI\n"); return; }
+  if (!coldBoot) { LOGE("[proj] not a power-on: no IR, the projector should still be on\n"); return; }
   IrSender.begin(PIN_IR_LED);
   gpio_set_drive_strength(PIN_IR_LED, GPIO_DRIVE_STRENGTH_12MA); // LED straight on the pin
-  const ProjectorStep& first = PROJECTOR_HDMI_SEQUENCE[0];
-  LOGE("[proj] power-on: %u keys to send, %s at %lu ms\n",
-       (unsigned)N_STEPS, first.name, (unsigned long)first.waitMs);
-  while (millis() < first.waitMs) delay(10);
-  send(first);
-  next = 1;
-  active = next < N_STEPS;
+  if (PROJECTOR_SELECT_INPUT)
+    LOGE("[proj] power-on: %s at %lu ms, then %u input keys\n",
+         PROJECTOR_POWER.name, (unsigned long)PROJECTOR_POWER.waitMs, (unsigned)N_INPUT);
+  else
+    LOGE("[proj] power-on: %s at %lu ms, input selection off (the projector finds HDMI itself)\n",
+         PROJECTOR_POWER.name, (unsigned long)PROJECTOR_POWER.waitMs);
+  while (millis() < PROJECTOR_POWER.waitMs) delay(10);
+  send(PROJECTOR_POWER);
+  next = 0;
+  active = PROJECTOR_SELECT_INPUT && N_INPUT > 0;
+  if (!active) LOGE("[proj] done: Power only, the projector should come up on HDMI by itself\n");
 }
 
 void tick(uint32_t nowMs) {
   if (!active) return;
-  const ProjectorStep& s = PROJECTOR_HDMI_SEQUENCE[next];
+  const ProjectorStep& s = PROJECTOR_INPUT_SEQUENCE[next];
   if (nowMs - lastSentMs < s.waitMs) return;
   send(s);
-  if (++next >= N_STEPS) {
+  if (++next >= N_INPUT) {
     active = false;
-    LOGE("[proj] sequence done: the projector should be on HDMI\n");
+    LOGE("[proj] done: input keys sent, the projector should be on HDMI\n");
   }
 }
 
