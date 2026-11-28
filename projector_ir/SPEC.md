@@ -153,8 +153,11 @@ No pinning: whatever is installed is used, a missing one is installed at its lat
 1. **Pico connected**, needed. A serial port with the Raspberry Pi USB ID `0x2E8A`, or the `--port` given.
 2. **Port free**, needed. Opening fails: "another program holds the port, close the Arduino IDE serial monitor".
 3. **Serial permission (Linux only)**, needed. Not in the port's group: show `sudo usermod -aG dialout $USER`, then log out and in.
-4. **Program on the Pico** (info). Answers `hello` as the learning program: green. Anything else (for example komorebi): grey "not the learning program", and the [Learning program](#learning-program) screen offers to flash it.
-5. **main/config.h**, needed for building. Found, with both [markers](#the-block-in-configh) present. Markers missing: red, with the line numbers where they should go.
+4. **Program on the Pico** (info). Answers `hello` as the learning program: green. Anything else (for example komorebi): grey "not the learning program", and the [Learning program](#learning-program) screen offers to flash it. Komorebi does not read serial input, so a `hello` does it no harm; after 2 s without an answer the line goes grey.
+
+The checks run side by side, each line shows "checking" until its answer is in. The port is opened at 115200 only, never at 1200 baud, which would reboot the Pico into BOOTSEL.
+
+The `main/config.h` check is not on this screen: it is only needed for building, so it runs first on [Build and flash](#build-and-flash).
 
 Keys: `r` checks again, `i` installs the selected missing item (after a yes), `enter` continues.
 
@@ -240,10 +243,11 @@ The kind (Power only, or Power and input) follows from the Input group: empty me
 
 ### Build and flash
 
-1. Copies `main/` to a temporary folder.
-2. Writes the [block](#the-block-in-configh) for the selected profile into the copy's `config.h`.
-3. Builds with arduino-cli and keeps the result as `builds/komorebi_<profile>.uf2`.
-4. Offers to flash it to the connected Pico, the [usual way](#building-and-flashing).
+1. Checks `main/config.h`: found, with both [markers](#the-block-in-configh) present. Markers missing: red, with the line numbers where they should go, and nothing is built.
+2. Copies `main/` to a temporary folder.
+3. Writes the [block](#the-block-in-configh) for the selected profile into the copy's `config.h`.
+4. Builds with arduino-cli and keeps the result as `builds/komorebi_<profile>.uf2`.
+5. Offers to flash it to the connected Pico, the [usual way](#building-and-flashing).
 
 The repo's own `main/config.h` stays untouched by a build. A separate key, `w`, writes the profile's block into the repo's `main/config.h` as the default, after showing the change and asking.
 
@@ -309,7 +313,7 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
 The first two profiles come from what we already know:
 
 1. `yg300-aliexpress`: Power and input as above, verified on `2026-11-28` (real power-on, picture on HDMI).
-2. `yg300-kleinanzeigen`: Power only, same Power code `0xA8`. Still to verify with the new `main/` (Power, then the projector finds HDMI by itself).
+2. `yg300-kleinanzeigen`: Power only, same Power code `0xA8`. Verified with the new `main/` on the night of `2026-11-28` (Power, then the projector found HDMI by itself).
 
 ---
 
@@ -381,7 +385,7 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 ## Changes to main/
 
 > [!Note]
-> **Done on `2026-11-28`**: the split into `PROJECTOR_POWER`, `PROJECTOR_SELECT_INPUT` and `PROJECTOR_INPUT_SEQUENCE` (NEC keys only for now). `PROJECTOR_IR_ENABLED` is gone. Compiled both ways, not yet tested on the projectors.
+> **Done on `2026-11-28`**: the split into `PROJECTOR_POWER`, `PROJECTOR_SELECT_INPUT` and `PROJECTOR_INPUT_SEQUENCE` (NEC keys only for now). `PROJECTOR_IR_ENABLED` is gone. Compiled both ways. Power only verified on the Kleinanzeigen YG300 (night of `2026-11-28`); Power and input with the new code still to verify on the AliExpress one.
 
 Still to do in [build step 7](#build-order):
 
@@ -437,7 +441,15 @@ From our conventions for terminal tools:
 Each step is built, tested on the Pico, and this spec updated before the next.
 
 1. ✅ **Learning program**: [bridge/](bridge/) with the JSON messages, tested with a plain serial monitor against the YG300 remote on `2026-11-28`. The 50 ms wait after sending is still open.
-2. **Checks**: the screen and `--check`.
+2. **Checks**: the screen and `--check`. The plan:
+   1. **Bridge fix first**: the 50 ms wait after sending, since this screen already talks to the learning program.
+   2. **Verify**: the winget package name and Arduino's Linux install script, against their official pages.
+   3. **Mock**: the screen at real density in four states (all green, arduino-cli missing, Pico running komorebi, port busy), one round of corrections.
+   4. **Project setup** (by you): `uv init --bare` in `projector_ir/`, then `uv add textual pyserial`.
+   5. **Build**: `main.py`, `checks.py`, the Checks screen.
+   6. **Test on the Mac**: all green with the learning program; Pico unplugged (red); komorebi on the Pico (grey); serial monitor open (in use); `--check` and its exit codes. The install routes cannot be tested here, since everything is installed.
+   7. **Test the install routes**: winget in the Windows VM (UTM), the install script on a Linux machine or VM.
+   8. **Spec and RESUME** updated, then commit.
 3. **Serial link and Record**.
 4. **Edit**.
 5. **Replay**: five runs on the AliExpress YG300.
@@ -451,10 +463,11 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 ## Open points
 
 - [ ] Bridge: wait 50 ms after each send before the receiver comes back on. Today it reports one tiny frame (`"raw":[150]`) right after every send, the receiver settling after our own LED (the LED and the receiver sit side by side).
-- [ ] Verify the Power-only build on the Kleinanzeigen YG300 and the Power and input build on the AliExpress one, both with a real power-on.
+- [ ] Verify the Power and input build (new `main/`) on the AliExpress YG300 with a real power-on.
 - [ ] Check the winget package name `ArduinoSA.CLI` and the Linux install script path before writing the install actions.
 - [ ] Tab completion for bash and zsh: worth it for two arguments started through `uv run`?
 - [ ] Building into a temporary copy, with `w` to write the repo default: confirm.
 - [ ] Raw keys assume a 38 kHz carrier, since the receiver cannot measure it. Fine until a remote proves otherwise.
 - [ ] Finding the drive on Windows and Linux: test on both.
 - [ ] Textual in the Windows terminal: test colours and keys.
+- [x] Power-only build verified on the Kleinanzeigen YG300 (night of `2026-11-28`).
