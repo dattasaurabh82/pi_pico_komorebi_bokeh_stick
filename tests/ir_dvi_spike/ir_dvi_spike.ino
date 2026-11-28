@@ -1,7 +1,7 @@
 // ir_dvi_spike: does sending IR from core 0 disturb the DVI video on core 1?
 //
 // Hardware: Pico 2 W + Pico DVI Sock (pico_sock_cfg) on a MONITOR, IR LED on
-// GP21 (pin 27) -> 150R -> LED -> GND. Unplug the projector's power for this
+// GP21 (pin 27) -> LED anode, cathode -> GND, no resistor. Unplug the projector's power for this
 // test: the sketch sends every key, Power included.
 //
 // Libraries: PicoDVI - Adafruit Fork, IRremote (tested with 4.7.1).

@@ -35,7 +35,7 @@ h1{font-size:16px;font-weight:700;line-height:20px;margin:48px 0 0 0}
 </style></head><body><div id="shot"><div class="card">
 <div class="bbwrap"><img src="wiring_tidy_bb.png" alt=""></div>
 <h1>Connections</h1>
-<p class="sub">Pico 2 W + Pico DVI Sock, KY-040 encoder, surprise button, BH1750 light sensor, DC jack, buck converter, fan</p>
+<p class="sub">Pico 2 W + Pico DVI Sock, KY-040 encoder, surprise button, BH1750 light sensor, IR LED, IR receiver, DC jack, buck converter, fan</p>
 <div class="cols">
  <div class="col">
   <div class="hd"><div class="c1">Part / pin</div><div class="c2">Pico 2 W</div><div>Phys. pin</div></div>
@@ -53,7 +53,13 @@ h1{font-size:16px;font-weight:700;line-height:20px;margin:48px 0 0 0}
   <div class="row"><div class="c1"><div class="sw" style="background:#1a1a1a"></div>GND</div><div class="c2">GND</div><div>3</div></div>
   <div class="row"><div class="c1"><div class="sw" style="background:#33ffc5"></div>SCL</div><div class="c2">GP3</div><div>5</div></div>
   <div class="row"><div class="c1"><div class="sw" style="background:#ab58a2"></div>SDA</div><div class="c2">GP2</div><div>4</div></div>
-  <div class="note"><p>Internal pull-ups on GP5, GP6, GP7, GP8: no resistors. Encoder + must sit on 3V3 OUT (36), not on the 3V3_EN pad (37) next to it.</p><p>BH1750 is on I2C1 (GP2 SDA, GP3 SCL) and on 3V3, ADDR left open.</p></div>
+  <div class="sec">IR to the projector</div>
+  <div class="row"><div class="c1"><div class="sw" style="background:#fa50e6"></div>IR LED anode</div><div class="c2">GP21</div><div>27</div></div>
+  <div class="row"><div class="c1"><div class="sw" style="background:#1a1a1a"></div>IR LED cathode</div><div class="c2">GND</div><div>28</div></div>
+  <div class="row"><div class="c1"><div class="sw" style="background:#f2e205"></div>IR receiver OUT</div><div class="c2">GP22</div><div>29</div></div>
+  <div class="row"><div class="c1"><div class="sw" style="background:#d0021b"></div>IR receiver VCC</div><div class="c2">3V3 OUT</div><div>36</div></div>
+  <div class="row"><div class="c1"><div class="sw" style="background:#1a1a1a"></div>IR receiver GND</div><div class="c2">GND</div><div>38</div></div>
+  <div class="note"><p>Internal pull-ups on GP5, GP6, GP7, GP8: no resistors. Encoder + must sit on 3V3 OUT (36), not on the 3V3_EN pad (37) next to it.</p><p>BH1750 is on I2C1 (GP2 SDA, GP3 SCL) and on 3V3, ADDR left open.</p><p>IR LED (5 mm, 940 nm, generic) straight on GP21, no resistor. It switches the projector to HDMI at power-on. The IR receiver (VS1838B) is only for learning remote codes, main/ does not use it.</p></div>
  </div>
  <div class="col">
   <div class="hd"><div class="c1">Part / pin</div><div class="c2">Pico 2 W</div><div>Phys. pin</div></div>

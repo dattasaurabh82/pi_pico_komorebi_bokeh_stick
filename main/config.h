@@ -22,8 +22,10 @@ constexpr uint8_t PIN_ENC_SW       = 5; // (7)  encoder push, to GND (was GP9 on
 // ---------- Projector: pick the HDMI input by IR at power-on ----------
 // The AliExpress YG300s start on their first input after a power loss and
 // never switch to HDMI by themselves. The Pico presses the remote's keys
-// for them from an IR LED: GP21 (pin 27) -> 150 R -> LED anode, cathode ->
-// GND, LED pointed at the projector's IR window. No transistor needed.
+// for them from an IR LED (5 mm, 940 nm, generic): GP21 (pin 27) straight to
+// the LED anode, cathode -> GND (pin 28), LED pointed at the projector's IR
+// window. No resistor, no transistor (works on our build; the pin's own
+// output resistance is all that limits the current).
 // Runs only after a real power-on (Pico and projector switched on together),
 // never after a sigh, watchdog, portal or flash reboot: Power is one toggle
 // code, a second Power would turn the projector off.

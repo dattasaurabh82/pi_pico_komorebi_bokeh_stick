@@ -69,7 +69,7 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   command and the raw timings for every key. PASS, the remote is NEC with
   address `0x00`, codes in "IR codes" below.
 - `ir_send` (Pico 2 W) replays those codes from an IR LED on GP21 (pin 27)
-  through 150 R, no transistor. On boot: Power, 10 s, Power. Serial keys
+  straight to the anode, no resistor, no transistor. On boot: Power, 10 s, Power. Serial keys
   resend single codes (`p s u d l r o m x`, `a` reruns the boot sequence).
   PASS on the AliExpress YG300: Power, Source, Up, OK switched it to HDMI.
 - `ir_dvi_spike` (Pico 2 W) sends IR while the DVI video runs, the same

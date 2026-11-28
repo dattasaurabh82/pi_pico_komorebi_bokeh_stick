@@ -23,6 +23,11 @@ rendered falloffs into true soft penumbra.
 - Any HDMI display or projector (signal is DVI 640x480@60, content 320x240)
 - One momentary button (GP7 to GND) and a KY-040 rotary encoder
   (GP6/8/9), see below.
+- An IR LED (5 mm, 940 nm, generic) on GP21 (pin 27), cathode to GND,
+  no resistor. It switches the projector to HDMI at power-on, see
+  [Projector: HDMI at power-on](#projector-hdmi-at-power-on).
+- Optional: an IR receiver (VS1838B) on GP22, only for learning a
+  remote's codes with [tests/ir_capture](tests/README.md#spikes-in-this-folder).
 
 ### Wiring
 
@@ -50,7 +55,8 @@ rendered falloffs into true soft penumbra.
 
 Requires arduino-cli with the Raspberry Pi Pico/RP2040/RP2350 (Earle
 Philhower) core, NOT the Mbed core, and the "PicoDVI - Adafruit Fork"
-library. Verified with core 6.0.0 and PicoDVI 1.3.2.
+library, plus the "IRremote" library (Library Manager). Verified with
+core 6.0.0, PicoDVI 1.3.2 and IRremote 4.7.1.
 
 ```bash
 cd main
@@ -185,6 +191,43 @@ serial port at 115200 (`[wifi]` lines; the board waits 2 s for a host).
 **The flash rule** (why all of this happens before the video starts) is
 explained under "Two hard-won facts" below.
 
+## Projector: HDMI at power-on
+
+The AliExpress YG300 projectors start on their first input after a power
+loss and never switch to HDMI by themselves. So the Pico presses the
+remote's keys for them, from an IR LED on GP21 pointed at the projector's
+IR window.
+
+The keys and the waits live in [main/config.h](main/config.h), one row per
+key. Each wait counts from the key before it (the first from power-on):
+
+```cpp
+constexpr ProjectorStep PROJECTOR_HDMI_SEQUENCE[] = {
+  {"Power",  IR_KEY_POWER,  3000},
+  {"Source", IR_KEY_SOURCE, 8000},
+  {"Up",     IR_KEY_UP,     1500},
+  {"OK",     IR_KEY_OK,     1500},
+};
+```
+
+Power goes out in `setup()`, before WiFi. Source, Up and OK go out from
+the render loop, so the light starts as usual while the projector boots.
+Each key takes about 68 ms on core 0; the video core is not disturbed
+(see [tests/ir_dvi_spike](tests/README.md#spikes-in-this-folder)).
+
+**It runs only on a real power-on**, Pico and projector switched on
+together. Power is one toggle code, so a second Power would switch the
+projector off: a sigh, watchdog, portal or flash reboot sends nothing.
+Set `PROJECTOR_IR_ENABLED` to `false` for a projector that finds HDMI by
+itself.
+
+> [!Note]
+> **If the WiFi portal saves a new network, the Pico reboots before the sequence is done.** Switch everything off and on once after WiFi setup.
+
+Other remotes: the codes for the YG300 remote are in
+[tests/README.md](tests/README.md#ir-codes-yg300-remote). Read a new
+remote with `tests/ir_capture` and put its codes into `config.h`.
+
 ## A lamp that answers the sky (in progress)
 
 Once the piece is online it learns, roughly, what the sky is doing
@@ -280,13 +323,14 @@ live-traffic code path (keepalive, hourly fetch, reconnects) is still in
 ## Code layout (main/)
 
 ```
-main.ino        thin orchestrator: wifi.boot() → display → inputs → engine → swap
-config.h        every pin, limit, tuning constant, WiFi name/timeouts
+main.ino        thin orchestrator: projector::boot() → wifi.boot() → display → inputs → engine → swap
+config.h        every pin, limit, tuning constant, WiFi name/timeouts, IR sequence
 engine.*        KomorebiEngine: dapples, palette, fades, announcements
 render.*        fx:: sprite/vignette tables, additive scaled blit
 controls.*      RotaryEncoder (ISR quadrature) + ClickButton grammar
 params.h        the three user values + capped adjustment
 wifi_portal.*   boot-time connect / captive portal / forget-and-reboot
+projector.*     IR keys that switch the projector to HDMI at power-on
 sky_core.*      pure sky maths: JSON scan, sun position, model, decay (host-tested)
 sky.*           SkyClient: fetches, clock, keepalive, reconnects, staleness
 ```
