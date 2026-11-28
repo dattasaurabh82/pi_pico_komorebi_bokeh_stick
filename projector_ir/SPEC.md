@@ -1,0 +1,442 @@
+# projector_ir: spec
+
+A terminal tool that teaches the Pico a projector's remote. It records what a person does with the real remote after power-on, lets them tidy the timing, replays it until it reliably lands on HDMI, then writes the result into a build of [main/](../main/) and flashes it.
+
+> [!Important]
+> Decided on `2026-11-28`: a terminal UI (Textual) started with `uv run`, not a bundled app. The tool checks its dependencies first and guides people to install what is missing. It builds with the Arduino libraries already installed, no version pinning. Every projector gets a profile. The folder is `projector_ir/`.
+
+---
+
+## Contents
+
+- [Why](#why)
+- [What differs from projector to projector](#what-differs-from-projector-to-projector)
+- [Flow](#flow)
+- [Folder](#folder)
+- [Starting the tool](#starting-the-tool)
+- [Screens](#screens)
+- [Profiles](#profiles)
+- [The learning program on the Pico](#the-learning-program-on-the-pico)
+- [The block in config.h](#the-block-in-configh)
+- [Changes to main/](#changes-to-main)
+- [Building and flashing](#building-and-flashing)
+- [Screen rules](#screen-rules)
+- [Out of scope](#out-of-scope)
+- [Build order](#build-order)
+- [Open points](#open-points)
+
+---
+
+## Why
+
+Today the IR setup is half tests, half hand work: [tests/ir_capture](../tests/ir_capture/ir_capture.ino) reads codes, [tests/ir_send](../tests/ir_send/ir_send.ino) replays them, and the sequence and its waits were typed into [main/config.h](../main/config.h) by hand.
+
+That worked for one projector. Someone with a different projector and a different remote has no way through it without reading the code.
+
+The tool turns this into one guided path. People do the job once by hand, the Pico watches, and people keep the final say over every key and every wait. Doing it this way also shows them how their projector behaves.
+
+---
+
+## What differs from projector to projector
+
+1. **The remote**: protocol (ours is NEC; Sony, RC5, Samsung and others exist; some remotes match none), address, key codes.
+2. **State after power comes on**: waits in standby and needs Power (our AliExpress YG300), turns itself on (our Kleinanzeigen YG300, where Power would switch it off), or comes back as it was.
+3. **The power key**: one toggle code (ours) or separate On and Off codes.
+4. **Boot time**: how long until keys are taken. Ours took Source 7 s after Power.
+5. **The input menu**: opens on the first input or the current one, wraps or not, needs OK or switches after a pause, or the remote has a direct HDMI key.
+6. **Remembering the input**: some projectors keep HDMI after power loss and need nothing.
+7. **Repeats**: some projectors ignore a single frame and need a key held.
+
+The recording catches all seven at once, because it records what a person had to do on this projector.
+
+---
+
+## Flow
+
+```mermaid
+flowchart LR
+  A["Checks"] --> B["Profiles"]
+  B -->|"new"| C["Record"]
+  C --> D["Edit"]
+  D --> E["Replay"]
+  E -->|"not on HDMI"| D
+  E -->|"5 good runs"| F["Save profile"]
+  B -->|"pick one"| G["Build and flash"]
+  F --> G
+```
+
+**Stage 0 is in the [Profiles](#profiles-home) screen**: a projector that picks HDMI by itself gets a profile with IR off and no recording.
+
+---
+
+## Folder
+
+```text
+projector_ir/
+  README.md        for people: install, the steps, known projectors (written last)
+  SPEC.md          this file
+  main.py          starts the tool
+  pyproject.toml   uv project (uv init --bare, packages added with uv add)
+  checks.py        dependency checks and install actions
+  link.py          serial link to the learning program
+  profiles.py      load and save profiles
+  config_block.py  reads and writes the block in config.h
+  build.py         arduino-cli build, BOOTSEL reset, copy to the drive
+  screens/         one file per screen
+  bridge/          the learning program for the Pico (bridge.ino)
+  profiles/        one JSON file per projector
+  builds/          built .uf2 files, gitignored
+```
+
+The Python packages are **Textual** (screens, built on Rich) and **pyserial** (serial port). Nothing else.
+
+---
+
+## Starting the tool
+
+```bash
+cd projector_ir
+uv run main.py
+```
+
+Arguments:
+
+- `--check`: run the [dependency checks](#checks), print one line per check, exit. No screens. Exit code `0` when everything needed is green, `1` otherwise.
+- `--port <serial port>`: use this port instead of finding the Pico by its USB ID. For two Picos on one computer.
+
+All combinations:
+
+```bash
+uv run main.py                       # screens, Pico found by USB ID
+uv run main.py --port /dev/cu.usbmodem1131101
+uv run main.py --check               # checks only, Pico found by USB ID
+uv run main.py --check --port COM5   # checks only, on this port
+```
+
+---
+
+## Screens
+
+### Checks
+
+Always the first screen. Each check is one line with a dot (see [Screen rules](#screen-rules)). The other screens open only when every check marked **needed** is green.
+
+**Layer 0: guide only, never installed by the tool.**
+
+1. **Terminal and uv**: if the tool runs, these are there. The README has the install line for uv per OS.
+2. **Package manager** (info, not needed): brew on macOS, winget on Windows. Shown so people know which install route the next layer will offer. If brew is missing, we do not install brew.
+
+**Layer 1: checked, installed after a yes.**
+
+1. **Arduino command line (arduino-cli)**, needed. Found on `PATH` with `arduino-cli version`.
+   - Missing, brew present: offer `brew install arduino-cli`.
+   - Missing, winget present: offer `winget install ArduinoSA.CLI`.
+   - Missing on Linux: offer Arduino's install script into `~/.local/bin`.
+   - None of these: show the link to Arduino's install page, nothing else.
+2. **Pico board support (rp2040:rp2040)**, needed. Read from `arduino-cli core list`. Missing: offer to install it, passing the board manager URL on the command only, so the person's arduino-cli settings stay untouched:
+
+   ```bash
+   arduino-cli core update-index --additional-urls https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+   arduino-cli core install rp2040:rp2040 --additional-urls https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+   ```
+
+3. **PicoDVI library (PicoDVI - Adafruit Fork)** and **IR library (IRremote)**, needed. Read from `arduino-cli lib list`. Missing: offer `arduino-cli lib install`, which also pulls their dependencies.
+
+No pinning: whatever is installed is used, a missing one is installed at its latest version. arduino-cli and the Arduino IDE share the same folders by default, so anything installed through the IDE counts. Each line shows the version found, and a dim note shows the version we tested with (core `6.0.0`, PicoDVI `1.3.2`, IRremote `4.7.1`).
+
+**Layer 2: checked and explained, never fixed by the tool.**
+
+1. **Pico connected**, needed. A serial port with the Raspberry Pi USB ID `0x2E8A`, or the `--port` given.
+2. **Port free**, needed. Opening fails: "another program holds the port, close the Arduino IDE serial monitor".
+3. **Serial permission (Linux only)**, needed. Not in the port's group: show `sudo usermod -aG dialout $USER`, then log out and in.
+4. **Program on the Pico** (info). Answers `hello` as the learning program: green. Anything else (for example komorebi): grey "not the learning program", and the [Learning program](#learning-program) screen offers to flash it.
+5. **main/config.h**, needed for building. Found, with both [markers](#the-block-in-configh) present. Markers missing: red, with the line numbers where they should go.
+
+Keys: `r` checks again, `i` installs the selected missing item (after a yes), `enter` continues.
+
+### Profiles (home)
+
+A list of the profiles in [profiles/](profiles/), one line each: name, IR on or off, number of keys in the sequence, verified runs and date.
+
+Keys:
+
+- `n`: new profile by recording (goes to [Record](#record)).
+- `o`: new profile with IR off, for a projector that picks HDMI by itself. Asks for a name, saves, done.
+- `e`: edit the selected profile (goes to [Edit](#edit)).
+- `p`: replay the selected profile (goes to [Replay](#replay)).
+- `b`: build and flash `main/` with the selected profile (goes to [Build and flash](#build-and-flash)).
+
+### Learning program
+
+Shown when the Pico does not run the [learning program](#the-learning-program-on-the-pico) and the next step needs it (Record, Replay). One action: build [bridge/](bridge/) and flash it the [usual way](#building-and-flashing). Afterwards the check turns green.
+
+It also states the wiring it expects: IR receiver output on GP22 (pin 29), receiver VCC on 3V3 OUT (pin 36); IR LED anode on GP21 (pin 27), cathode on GND.
+
+### Record
+
+1. The screen says: "Switch the projector off at the wall. Press `space` at the moment you switch it on, then use the remote as you normally would. Press `s` when the picture is on HDMI."
+2. `space` sets the start time (projector power-on).
+3. Every frame from the receiver appears live as a row: time since start, readable key name, protocol, address, command.
+4. `s` stops and opens [Edit](#edit).
+
+How rows are formed:
+
+- **Names**: a code that matches a key already in this profile, or in any saved profile with the same protocol and address, gets that key's name. New codes get "key 1", "key 2" and so on.
+- **Held keys**: repeat frames of a held key do not become rows. They count into the row's repeats.
+- **Unknown remotes**: a frame no protocol matches is kept with its raw timings, protocol `RAW`.
+- **Noise**: a raw frame shorter than 8 marks is shown grey as "noise" and left out of the sequence unless the person keeps it.
+
+Times are taken on the computer when the frame arrives, so the start (`space`) and the keys share one clock.
+
+### Edit
+
+The sequence as a timeline, one row per key: name, code, wait before it (the first row's wait counts from power-on, every other row's from the key before, like in `config.h`), total time.
+
+Keys:
+
+- `up` / `down`: select a row.
+- `+` / `-`: the wait of the selected row, 0.5 s steps.
+- `>` / `<`: the same, 0.1 s steps.
+- `d`: delete the row (a wrong press, a stray key).
+- `r`: rename the key. The name goes into the profile and the log lines.
+- `t`: mark the key as a toggle (one code for on and off). Shown with a note on the Replay screen.
+- `x`: send the selected key now, to see what it does.
+- `enter`: go to [Replay](#replay).
+
+Warnings, each on the row it concerns:
+
+- **Yellow "short wait"**: under 1.0 s. Projector menus often miss keys that come too fast.
+- **Yellow "long wait, needed?"**: over 15 s. Usually a pause while the person looked, not something the projector needs.
+- **Red "cannot be sent"**: a raw frame longer than the [raw limit](#the-learning-program-on-the-pico).
+
+The waits a person recorded are their human reaction times, so they are on the slow, safe side. The tool never shortens them by itself.
+
+### Replay
+
+1. "Switch the projector off at the wall. Press `space` at the moment you switch it on."
+2. The tool sends each row through the Pico at its time, and shows each one as it goes out.
+3. When the last key is sent: "Is the picture on HDMI? `y` / `n`".
+4. `y` counts a good run. `n` resets the count and offers to go back to [Edit](#edit).
+5. Five good runs in a row turn the profile green ("verified"), with the date.
+
+With a key marked as a toggle, the screen reminds: "Power is a toggle. If the projector was already on, this run switches it off."
+
+The tool keeps the time, not the Pico: it sends each key over serial at the right moment. USB adds a few milliseconds, which does not matter against waits of seconds.
+
+### Save
+
+Asks two things, then writes the profile file:
+
+1. **Profile name**, lower case with hyphens (for example `yg300-aliexpress`). It also names the built file.
+2. **After power on, the projector**: waits in standby / turns itself on / remembers the last input. Stored for the known-projector list in the README.
+
+### Build and flash
+
+1. Copies `main/` to a temporary folder.
+2. Writes the [block](#the-block-in-configh) for the selected profile into the copy's `config.h`.
+3. Builds with arduino-cli and keeps the result as `builds/komorebi_<profile>.uf2`.
+4. Offers to flash it to the connected Pico, the [usual way](#building-and-flashing).
+
+The repo's own `main/config.h` stays untouched by a build. A separate key, `w`, writes the profile's block into the repo's `main/config.h` as the default, after showing the change and asking.
+
+**Why a temporary copy**: one repo serves several units with different projectors. Building for unit B must not leave unit B's settings in the repo for whoever builds next.
+
+---
+
+## Profiles
+
+One JSON file per projector in [profiles/](profiles/). The data shape:
+
+```json
+{
+  "name": "yg300-aliexpress",
+  "projector": "YG300 mini projector (AliExpress)",
+  "ir_enabled": true,
+  "after_power_on": "standby",
+  "keys": {
+    "Power": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0xA8",
+      "repeats": 0,
+      "toggle": true
+    },
+    "Source": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x97",
+      "repeats": 0
+    },
+    "Up": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x95",
+      "repeats": 0
+    },
+    "OK": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x9E",
+      "repeats": 0
+    }
+  },
+  "sequence": [
+    { "key": "Power", "wait_ms": 3000 },
+    { "key": "Source", "wait_ms": 8000 },
+    { "key": "Up", "wait_ms": 1500 },
+    { "key": "OK", "wait_ms": 1500 }
+  ],
+  "verified": {
+    "runs": 5,
+    "date": "2026-11-28"
+  },
+  "notes": "Starts on the first input after power loss. The source list wraps, so Up lands on HDMI."
+}
+```
+
+- **`address` and `command`** are hex strings, so people can compare them with what the receiver showed.
+- **`after_power_on`**: `standby`, `turns itself on` or `remembers input`.
+- **A raw key** has `"protocol": "RAW"`, `"khz": 38` and `"raw"`: the mark and space lengths in microseconds, starting with a mark.
+- **An IR-off profile** has `"ir_enabled": false`, no keys and an empty sequence.
+- **`keys`** keeps every key learned on this remote, also ones not used in the sequence, so the next recording can name them.
+
+The first two profiles come from what we already know:
+
+1. `yg300-aliexpress`: the sequence above, verified on `2026-11-28` (real power-on, picture on HDMI).
+2. `yg300-kleinanzeigen`: IR off, verified on `2026-11-28` (picks HDMI by itself).
+
+---
+
+## The learning program on the Pico
+
+[bridge/bridge.ino](bridge/bridge.ino) merges what `ir_capture` and `ir_send` do. No video, no WiFi. IR receiver on GP22, IR LED on GP21 at 12 mA drive, IRremote with the LED feedback off (the Pico 2 W's LED sits on the WiFi chip).
+
+It talks JSON, one message per line, at 115200 baud. Raw frames are limited to 200 mark and space values (the raw limit).
+
+From the Pico to the tool:
+
+```json
+{ "t": "hello", "program": "projector_ir bridge", "version": 1, "receiver_pin": 22, "led_pin": 21 }
+{ "t": "rx", "protocol": "NEC", "address": "0x00", "command": "0xA8", "repeat": false }
+{ "t": "rx", "protocol": "RAW", "khz": 38, "raw": [9000, 4500, 560, 560] }
+{ "t": "sent", "id": 7, "took_us": 67800 }
+{ "t": "error", "msg": "unknown protocol SONYX" }
+```
+
+From the tool to the Pico:
+
+```json
+{ "c": "hello" }
+{ "c": "send", "id": 7, "protocol": "NEC", "address": "0x00", "command": "0xA8", "repeats": 0 }
+{ "c": "send_raw", "id": 8, "khz": 38, "raw": [9000, 4500, 560, 560] }
+```
+
+- **`hello`**: the tool sends it after opening the port. No answer within 2 s means another program runs.
+- **`send`**: sent with IRremote's generic `IrSender.write()`, so every protocol IRremote can decode it can also send.
+- **`send_raw`**: sent with `IrSender.sendRaw()`.
+- **The receiver is paused while sending**, so the Pico does not hear its own LED.
+
+---
+
+## The block in config.h
+
+The tool owns only the lines between two markers in [main/config.h](../main/config.h). Everything else in the file, including the comments that explain the projector feature, stays as people wrote it.
+
+```cpp
+// >>> projector_ir: written by projector_ir/main.py, profile "yg300-aliexpress".
+// Edit with the tool, not by hand: the tool rewrites everything up to the end marker.
+constexpr bool PROJECTOR_IR_ENABLED = true;
+
+constexpr ProjectorKey IR_KEY_POWER  = {"Power",  "NEC", 0x00, 0xA8, 0, nullptr, 0};
+constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, 0, nullptr, 0};
+constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, 0, nullptr, 0};
+constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, 0, nullptr, 0};
+
+constexpr ProjectorStep PROJECTOR_HDMI_SEQUENCE[] = {
+  {IR_KEY_POWER,  3000},
+  {IR_KEY_SOURCE, 8000},
+  {IR_KEY_UP,     1500},
+  {IR_KEY_OK,     1500},
+};
+// <<< projector_ir
+```
+
+- **Only keys the sequence uses** are written. The profile keeps the rest.
+- **A raw key** gets its own array above it (`constexpr uint16_t IR_RAW_<NAME>[] = {...};`) and points to it.
+- **An IR-off profile** writes `PROJECTOR_IR_ENABLED = false` and one placeholder row, because C++ has no empty arrays. The firmware never sends it.
+- **The protocol is a name** (`"NEC"`), resolved in [main/projector.cpp](../main/projector.cpp), so `config.h` does not need to include IRremote.
+
+---
+
+## Changes to main/
+
+1. **`config.h`**: the `ProjectorKey` struct (name, protocol, address, command, repeats, raw pointer, raw length) and `ProjectorStep` (key, wait), defined above the markers. `IR_NEC_ADDRESS` and the separate key constants go. The markers go around the block.
+2. **`projector.cpp`**: sends by protocol with `IrSender.write()`, raw keys with `IrSender.sendRaw()` at 38 kHz, with the repeats asked for. The log line names the protocol.
+3. **Unchanged**: the cold-boot rule (keys only after a real power-on), Power in `setup()` before WiFi, the other keys from `loop()`, the IR LED wiring.
+
+---
+
+## Building and flashing
+
+The same approach as [tests/flash.sh](../tests/flash.sh), in Python so it runs on every OS:
+
+1. **Build**: `arduino-cli compile --fqbn rp2040:rp2040:rpipico2w --export-binaries`. On macOS with `TMPDIR=/tmp` in the environment (the ctags bug noted in the [README](../README.md#build-and-flash)).
+2. **Into BOOTSEL**: open the Pico's serial port at 1200 baud and close it. The Pico core takes that as "reboot into BOOTSEL".
+3. **Wait for the drive**: up to 20 s for a drive whose root holds `INFO_UF2.TXT` mentioning RP2350. Looked for under `/Volumes` (macOS), drive letters (Windows) and `/media/$USER`, `/run/media/$USER` (Linux).
+4. **Copy** the `.uf2` onto the drive. The Pico restarts by itself.
+5. **No drive after 20 s**: "Hold BOOTSEL while plugging the Pico in", then the tool keeps waiting for the drive.
+
+The restart after flashing is not a power-on, so a freshly flashed `main/` sends no IR until the next real power-on. The tool says so after flashing.
+
+---
+
+## Screen rules
+
+From our conventions for terminal tools:
+
+- **One fact per line, each with its own dot**: green right, yellow look, red broken, grey not present.
+- **State words coloured by meaning**: "verified", "missing", "in use", "not the learning program".
+- **Readable names**: "Arduino command line (arduino-cli)", "IR library (IRremote)", not package names alone.
+- **Values come from the system**: versions, ports and drives are read, never written into the tool.
+- **Footer**: one key per line, as "key: what it does".
+- **Nothing for developers on screen**: no file paths or protocol dumps. The full serial traffic goes to a log file in `builds/`.
+- **No cost when not running**, and little CPU while running: the serial link is read on events, not polled in a tight loop.
+- **Mock first**: each screen gets a finished mock at real density and one round of corrections before it is built.
+
+---
+
+## Out of scope
+
+- A bundled app or installers per OS.
+- Installing package managers (brew, winget) or uv.
+- Pinning Arduino core or library versions.
+- Knowing whether the projector is actually on. HDMI's hot-plug line (pin 19) is not connected on the Pico DVI Sock (checked in its KiCad files on `2026-11-28`).
+- Learning keys on a running installation: `main/` does not use the receiver.
+- WiFi setup.
+
+---
+
+## Build order
+
+Each step is built, tested on the Pico, and this spec updated before the next.
+
+1. **Learning program**: [bridge/](bridge/) with the JSON messages, tested with a plain serial monitor against the YG300 remote.
+2. **Checks**: the screen and `--check`.
+3. **Serial link and Record**.
+4. **Edit**.
+5. **Replay**: five runs on the AliExpress YG300.
+6. **Profiles**: home screen, save, load, the first two profiles.
+7. **Changes to main/**: protocol-generic sending and the markers, tested with a real power-on.
+8. **Build and flash**: temporary copy, `builds/`, BOOTSEL reset, the `w` key.
+9. **Docs**: `projector_ir/README.md`, a section in the main [README](../README.md) that links here, a note in [tests/README.md](../tests/README.md) that this tool replaces `ir_capture` and `ir_send`.
+
+---
+
+## Open points
+
+- [ ] Check the winget package name `ArduinoSA.CLI` and the Linux install script path before writing the install actions.
+- [ ] Tab completion for bash and zsh: worth it for two arguments started through `uv run`?
+- [ ] Building into a temporary copy, with `w` to write the repo default: confirm.
+- [ ] Raw keys assume a 38 kHz carrier, since the receiver cannot measure it. Fine until a remote proves otherwise.
+- [ ] Finding the drive on Windows and Linux: test on both.
+- [ ] Textual in the Windows terminal: test colours and keys.
