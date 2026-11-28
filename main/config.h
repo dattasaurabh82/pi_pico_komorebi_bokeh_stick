@@ -17,6 +17,47 @@ constexpr uint8_t PIN_ENC_B        = 8; // (11) KY-040 CLK
 // (params.adjust(selected, -det)) instead of resoldering.
 constexpr uint8_t PIN_ENC_SW       = 5; // (7)  encoder push, to GND (was GP9 on the RP2040 build)
 // A0 (GP26) stays free-floating: entropy source. DVI Sock owns GP12-19.
+// IR LED on GP21: see "Projector" below.
+
+// ---------- Projector: pick the HDMI input by IR at power-on ----------
+// The AliExpress YG300s start on their first input after a power loss and
+// never switch to HDMI by themselves. The Pico presses the remote's keys
+// for them from an IR LED: GP21 (pin 27) -> 150 R -> LED anode, cathode ->
+// GND, LED pointed at the projector's IR window. No transistor needed.
+// Runs only after a real power-on (Pico and projector switched on together),
+// never after a sigh, watchdog, portal or flash reboot: Power is one toggle
+// code, a second Power would turn the projector off.
+// Edge case: if the WiFi portal saves a new network, the Pico reboots before
+// the sequence is done. Switch everything off and on once after WiFi setup.
+// Codes captured with tests/ir_capture. tests/ir_dvi_spike: sending with
+// the video running is safe (each key pauses the animation for one frame).
+constexpr bool     PROJECTOR_IR_ENABLED = true; // false for a projector that picks HDMI itself
+constexpr uint8_t  PIN_IR_LED     = 21;   // (27)
+constexpr uint16_t IR_NEC_ADDRESS = 0x00; // all keys of the YG300 remote
+
+// Remote keys, NEC command byte each.
+constexpr uint8_t IR_KEY_POWER  = 0xA8;   // on/off, one toggle code
+constexpr uint8_t IR_KEY_SOURCE = 0x97;
+constexpr uint8_t IR_KEY_UP     = 0x95;
+constexpr uint8_t IR_KEY_DOWN   = 0x9A;
+constexpr uint8_t IR_KEY_LEFT   = 0x9B;
+constexpr uint8_t IR_KEY_RIGHT  = 0x99;
+constexpr uint8_t IR_KEY_OK     = 0x9E;
+constexpr uint8_t IR_KEY_MENU   = 0x91;
+constexpr uint8_t IR_KEY_EXIT   = 0xA4;
+
+// The sequence, one row per key: name (for the log), key, wait before it.
+// Row 1 goes out in setup() before WiFi, its wait counted from the Pico's
+// start: the projector boots while the Pico joins WiFi and fetches the sky.
+// The other rows go out from loop() with the video running, each wait
+// counted from the previous key.
+struct ProjectorStep { const char* name; uint8_t key; uint32_t waitMs; };
+constexpr ProjectorStep PROJECTOR_HDMI_SEQUENCE[] = {
+  {"Power",  IR_KEY_POWER,  3000}, // projector in standby after DC on: wake it
+  {"Source", IR_KEY_SOURCE, 8000}, // projector boot: Source worked 7 s after Power
+  {"Up",     IR_KEY_UP,     1500}, // list opens on the first input and wraps: Up = HDMI
+  {"OK",     IR_KEY_OK,     1500},
+};
 
 // ---------- WiFi (boot-time portal, see wifi_portal.h) ----------
 constexpr const char* WIFI_AP_SSID = "komorebi";
