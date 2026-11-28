@@ -4,6 +4,8 @@
 // Hardware: Pico 2 W + Pico DVI Sock (pico_sock_cfg, GP12-19).
 //   GP7 (pin 10): "surprise me" button, to GND (pin 8 or 13).
 //   GP6/8/5 (pins 9/11/7): KY-040 encoder DT/CLK/SW, GND at pin 38, VCC 3V3.
+//   GP21 (pin 27): IR LED to the projector, switches it to HDMI at power-on
+//   (projector.h, sequence in config.h).
 // WiFi: on boot, join the stored network or open the "komorebi" AP portal
 //   (wifi_portal.h). Everything WiFi that writes flash happens BEFORE
 //   display.begin(): a flash write with DVI live freezes the board.
@@ -19,6 +21,7 @@
 #include "engine.h"
 #include "wifi_portal.h"
 #include "sky.h"
+#include "projector.h"
 #include "log.h"
 
 // Subclass only to read the video core's late-scanline counter (protected).
@@ -77,6 +80,19 @@ void setup() {
   bool wdReboot = watchdog_caused_reboot();
   uint32_t lastStage = watchdog_hw->scratch[3];
   STAGE(0);
+  // Serial now (wifi.boot() starts it too, later): the projector lines below
+  // come before WiFi. Waits up to 2 s for a host, as wifi.boot() does.
+  Serial.begin(115200);
+  for (uint32_t t = millis(); !Serial && millis() - t < 2000;) delay(10);
+  // Projector: only a real power-on gets the IR sequence. Sigh, watchdog,
+  // portal and flash reboots are soft resets, the projector is already on.
+  static const char* RESET_NAME[] = { "unknown", "power-on", "run pin", "soft reboot",
+                                      "watchdog", "debug", "glitch", "brownout" };
+  RP2040::resetReason_t why = rp2040.getResetReason();
+  bool sighPending = (watchdog_hw->scratch[2] & 0xFFFFFF00) == SIGH_MAGIC;
+  bool coldBoot = why == RP2040::PWRON_RESET && !wdReboot && !sighPending;
+  LOGE("[boot] reset reason: %s\n", RESET_NAME[why]);
+  projector::boot(coldBoot);   // cold boot: sends Power now, before WiFi
   wifi.boot(); // connect, or portal, or time out. MUST precede display.begin().
   bool sighReboot = restoreStateAfterReboot();
   if (sighReboot)   LOGE("[boot] sigh reboot: dials restored (warmth %d breeze %d density %d contrast %d, %s)\n",
@@ -160,6 +176,9 @@ void loop() {
     selected = Param::Warmth;
     LOGV("[enc] idle %lu s: selection back to warmth\n", SELECT_TIMEOUT_MS / 1000);
   }
+
+  // --- projector: rest of the HDMI sequence after a power-on ---
+  projector::tick(now);
 
   // --- frame ---
   STAGE(12);
