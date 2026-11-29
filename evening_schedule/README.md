@@ -19,6 +19,7 @@ Spec written `2026-11-29`. No code yet. It replaces the first proposal, which st
 - [What changes in main/](#what-changes-in-main)
 - [Build steps](#build-steps)
 - [Bench tests](#bench-tests)
+- [Step 2 test](#step-2-test)
 - [Later, not now](#later-not-now)
 - [Background](#background)
   - [The first plan, by the light sensor](#the-first-plan-by-the-light-sensor)
@@ -174,7 +175,7 @@ New lines start with `[sched]`. Planned:
    - `setup()` asks the schedule first: rest, or run (and whether to send Power).
    - `projector::boot(coldBoot)` gets "send Power now" from the schedule instead of the reset reason alone.
    - `loop()` checks the off time once a second, starts the off fade, calls `projector::switchOff()`, restarts into Resting when the presses are out.
-4. **`sky.cpp`**: after NTP, hands the time to the schedule, which writes it to the always-on timer.
+4. **`sky.cpp`**: unchanged. `main.ino` passes the result of `skyc.bootSync()` (NTP set or not) to `schedule::clockAfterBoot()`.
 5. **Unchanged**: the engine, the sigh, WiFi rules, the portal, the projector key sending.
 
 ---
@@ -182,7 +183,7 @@ New lines start with `[sched]`. Planned:
 ## Build steps
 
 - [x] **1. Spec**: this document (`2026-11-29`).
-- [ ] **2. Clock**: NTP into the always-on timer, read back after a restart, the TZ rule, local time and weekday in the log.
+- [x] **2. Clock** (`2026-11-29`): `main/schedule.h` / `schedule.cpp`, `schedule::clockAfterBoot()` after the boot's NTP in `main.ino`, `SCHEDULE_TIMEZONE` in `config.h`, the clock in the log at boot and every 10 min. Tested on the Kleinanzeigen Pico, see [Step 2 test](#step-2-test).
 - [ ] **3. Resting**: the state in the scratch registers, restart into Resting, the slow loop, waking at the start time.
 - [ ] **4. Off time**: the off fade, `projector::switchOff()`, restart into Resting.
 - [ ] **5. Switch-on**: the window and weekend decision, "no clock" and "schedule off".
@@ -207,6 +208,27 @@ With a short window in `config.h` (start in 2 minutes, off 5 minutes later), ser
 8. **No WiFi**: running all the time, the log says why.
 9. **Weekend skip**: with the setting on and today a weekend day, the start time passes and it stays resting.
 10. **Window past midnight**: a window across midnight, checked in the log. If waiting is too long, a test hook shifts the clock.
+
+---
+
+## Step 2 test
+
+On the Kleinanzeigen Pico, projector unplugged, `2026-11-29`. Temp copies of `main/` with the sigh set to 2 minutes (test only, not in the repo):
+
+```text
+16:27:06 [sched] clock: 2026-11-29 16:27:06 CET, Sunday (from NTP; the always-on timer set)
+16:28:55 [sigh] 2 min up: breathing out, will reboot to refresh the sky
+16:29:11 [sched] clock: 2026-11-29 16:29:11 CET, Sunday (from NTP; the always-on timer was +9 ms off)
+...
+16:36:42 [test] sigh reboot: WiFi skipped on purpose
+16:36:42 [sched] clock: 2026-11-29 16:36:42 CET, Sunday (from the always-on timer, no NTP)
+```
+
+1. **First boot**: NTP sets the clock and the always-on timer. Local time, CET and the weekday are right (the Mac's clock in the log prefix agrees).
+2. **Across a sigh restart the timer kept the time**: 9 ms off NTP afterwards.
+3. **A restart without WiFi gets the time back from the timer** alone, right to the second.
+4. **Found on the way**: the timer even survives a reflash, but it stands still while the Pico waits in its USB flashing mode: about 8.8 s behind after each flash. The next NTP corrects it; without WiFi the clock would be that many seconds late until then. Harmless for start and off times.
+5. **Boot lines right after a restart can be lost on the Mac**: the Pico prints before the Mac has the port back. For the test a 4 s wait at boot was added to the temp copy; `main/` is unchanged.
 
 ---
 
