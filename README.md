@@ -241,11 +241,19 @@ projector off: a sigh, watchdog, portal or flash reboot sends nothing.
 > [!Note]
 > **If the WiFi portal saves a new network, the Pico reboots before the sequence is done.** Switch everything off and on once after WiFi setup.
 
-Other remotes: the projector_ir tool records a remote, replays the
-sequence until it lands on HDMI, and saves it as a profile (see
-[projector_ir/SPEC.md](projector_ir/SPEC.md)). Writing a profile into
-`config.h` and building from the tool comes next. The codes of the YG300
-remote are also in [tests/README.md](tests/README.md#ir-codes-yg300-remote).
+### Other projectors and remotes: projector_ir
+
+[projector_ir](projector_ir/README.md) is a terminal tool that teaches
+the Pico another projector's remote. You record the remote once by hand,
+tidy the waits, let the Pico replay it until the picture lands on HDMI,
+and save it as a profile. Then the tool builds komorebi with that profile
+and flashes it, or writes it into the block in `config.h` above.
+
+> [!Important]
+> **Clone the whole repo to use it.** The tool builds [main/](main/) next to it, so `projector_ir/` alone cannot build anything. Start it with `uv run main.py` inside `projector_ir/`, see its [README](projector_ir/README.md#before-you-start).
+
+The codes of the YG300 remote are also in
+[tests/README.md](tests/README.md#ir-codes-yg300-remote).
 
 ## A lamp that answers the sky (in progress)
 
@@ -364,6 +372,7 @@ main/            current installation sketch (build this)
 komorebi/        variant A, first anchored-dapple baseline (frozen)
 komorebi_noise/  variant C, morphing noise-field style (frozen reference)
 tests/           proven experiments, setup notes, troubleshooting, fallback plans
+projector_ir/    terminal tool: record a projector's remote, build and flash komorebi with it
 assets/          diagrams (SVG sources + rendered PNGs)
 ```
 
