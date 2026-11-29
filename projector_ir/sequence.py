@@ -100,11 +100,13 @@ class Sequence:
             steps.append((row.t, Step(key, 0.0, row.repeat_frames, row.held_s)))
         seq = cls()
         seq._set_from_times(steps)
-        if seq.power and seq.power.key.name.startswith("key "):
-            # The screen told the person: Power first. Name it, mark it, say so.
-            seq.power.key.name = "Power"
+        if seq.power:
+            # The screen told the person: Power first. Mark it as a toggle,
+            # and name it (and say so) when no saved profile knew the code.
             seq.power.key.toggle = True
-            seq.assumed_power = True
+            if seq.power.key.name.startswith("key "):
+                seq.power.key.name = "Power"
+                seq.assumed_power = True
         return seq
 
     def _set_from_times(self, timed: list[tuple[float, Step]]) -> None:

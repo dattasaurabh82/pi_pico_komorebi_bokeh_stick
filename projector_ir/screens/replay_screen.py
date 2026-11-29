@@ -90,7 +90,7 @@ class ReplayScreen(Screen):
         self.app.call_from_thread(self.connected, lk, why)
 
     def connected(self, lk, why: str) -> None:
-        if not self.is_current:            # left the screen meanwhile: let go of the port
+        if self.app.screen is not self:    # left the screen meanwhile: let go of the port
             if lk:
                 lk.close()
             return
@@ -184,12 +184,12 @@ class ReplayScreen(Screen):
         st = self.state
         if st == "connecting":
             status.append(" ◌ Connecting to the learning program.", style="grey50")
-            keys = [("escape", "back to Edit")]
+            keys = [("escape", "back")]
         elif st in ("no_link", "lost"):
             why = {"no_pico": "No Pico found.", "busy": "Another program holds the Pico's port.",
                    "no_program": "The learning program does not answer."}.get(self.why, f"Connection lost: {self.why}.")
             status.append(f" ● {why} Fix it, then press 'r'.", style="bold red")
-            keys = [("r", "connect again"), ("escape", "back to Edit")]
+            keys = [("r", "connect again"), ("escape", "back")]
         elif st == "ready":
             intro.append("1. Switch the projector off at the wall.\n")
             intro.append("2. Press 'space' at the moment you switch it back on. The Pico sends the keys below at their times.\n")
@@ -202,12 +202,12 @@ class ReplayScreen(Screen):
             keys = [("space", "start: the projector gets power now"),
                     ("up/down", "select a key"),
                     ("x", "send the selected key now, to check it alone"),
-                    ("escape", "back to Edit")]
+                    ("escape", "back")]
         elif st == "sending":
             now = time.monotonic() - self.t0
             intro.append("Hands off the remote. The Pico is sending.")
             status.append(f" ◌ Replaying, {seconds(now)} since power-on.", style="bold yellow")
-            keys = [("escape", "stop this run, back to Edit")]
+            keys = [("escape", "stop this run and go back")]
         elif st == "asking":
             intro.append("All keys are sent.")
             if self.error:
@@ -272,8 +272,21 @@ class ReplayScreen(Screen):
             self.connect()
 
     def action_continue(self) -> None:
-        if self.state == "ready":
-            self.app.notify("Save comes with build step 6.", timeout=4)
+        if self.state != "ready":
+            return
+        if self.link:                      # Save does not need the port
+            self.link.close()
+            self.link = None
+        from screens.profiles_screen import SaveScreen
+        self.app.push_screen(SaveScreen(self.seq))
+
+    def on_screen_resume(self) -> None:
+        """Back from Save without saving: connect again (not on the first show, on_mount does that)."""
+        if getattr(self.app, "going_home", False):
+            return                         # only passing through on the way to Profiles
+        if self.state != "connecting" and not self.link and self.state not in ("no_link", "lost"):
+            self.set_state("connecting")
+            self.connect()
 
     def action_back(self) -> None:
         self.stop_timer()
