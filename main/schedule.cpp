@@ -8,6 +8,7 @@
 #include "hardware/clocks.h"
 #include "config.h"
 #include "log.h"
+#include "projector.h"
 
 namespace {
 // powman scratch[0]: MAGIC in the upper 16 bits, flags in bits 8-15,
@@ -198,12 +199,35 @@ void restIfResting() {
   }
 }
 
+void restIfOutsideWindow(bool coldBoot) {
+  char win[24];
+  snprintf(win, sizeof win, "%02u:%02u to %02u:%02u", SCHEDULE_START[0], SCHEDULE_START[1], SCHEDULE_OFF[0], SCHEDULE_OFF[1]);
+  if (!SCHEDULE_ENABLED) { if (coldBoot) LOGE("[sched] schedule off (SCHEDULE_ENABLED false): running all the time\n"); return; }
+  if (startMin() == offMin()) { if (coldBoot) LOGE("[sched] start equals off: running all the time\n"); return; }
+  if (!clock_) { LOGE("[sched] no clock (no NTP): running all the time, no off time until a boot gets the clock\n"); return; }
+  time_t now = time(nullptr);
+  char at[32]; fmtLocal(now, at, sizeof at);
+  if (insideWindow(now)) {
+    if (coldBoot) LOGE("[sched] switch-on (%s): inside %s, running\n", at, win);
+    return;
+  }
+  if (coldBoot) {
+    LOGE("[sched] switch-on (%s): outside %s, resting. No IR: the projector stays in standby\n", at, win);
+  } else {
+    // Running restarted outside the window: the projector is on. Off first.
+    LOGE("[sched] restart (%s) while running, outside %s: projector off, then resting\n", at, win);
+    projector::switchOff(millis());
+    while (projector::offBusy()) { projector::tick(millis()); delay(10); }
+  }
+  restNow();
+}
+
 void restNow() {
   if (!SCHEDULE_ENABLED) return;
   LOGE("[sched] restart into Resting\n");
   setState(ST_RESTING);
   Serial.flush();
-  delay(100);
+  delay(500);                              // let a connected computer read the last lines
   watchdog_reboot(0, 0, 10);
   for (;;) {}
 }

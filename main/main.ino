@@ -86,8 +86,9 @@ void setup() {
   Serial.begin(115200);
   for (uint32_t t = millis(); !Serial && millis() - t < 2000;) delay(10);
   schedule::restIfResting();   // Resting: wait for the start time here, then restart. No WiFi, no video.
-  // Projector: only a real power-on gets the IR sequence. Sigh, watchdog,
-  // portal and flash reboots are soft resets, the projector is already on.
+  // Projector: Power after a real power-on inside the window (after NTP, below)
+  // or at the start time (here). Sigh, watchdog, portal and flash reboots are
+  // soft resets: the projector is already on.
   static const char* RESET_NAME[] = { "unknown", "power-on", "run pin", "soft reboot",
                                       "watchdog", "debug", "glitch", "brownout" };
   RP2040::resetReason_t why = rp2040.getResetReason();
@@ -95,8 +96,10 @@ void setup() {
   bool coldBoot = why == RP2040::PWRON_RESET && !wdReboot && !sighPending;
   LOGE("[boot] reset reason: %s\n", RESET_NAME[why]);
   bool startTime = schedule::takeStartFlag();   // restarted from Resting at the start time
-  if (startTime) LOGE("[boot] start time: the projector gets Power\n");
-  projector::boot(coldBoot || startTime);   // sends Power now, before WiFi
+  if (startTime) {
+    LOGE("[boot] start time: the projector gets Power\n");
+    projector::boot(true);         // Power now, before WiFi
+  }
   wifi.boot(); // connect, or portal, or time out. MUST precede display.begin().
   bool sighReboot = restoreStateAfterReboot();
   if (sighReboot)   LOGE("[boot] sigh reboot: dials restored (warmth %d breeze %d density %d contrast %d, %s)\n",
@@ -110,6 +113,10 @@ void setup() {
     ntpOk = skyc.bootSync(10000);    // location, clock, weather. Still pre-DVI.
   }
   schedule::clockAfterBoot(ntpOk);   // keep NTP time across restarts, or get it back
+  schedule::restIfOutsideWindow(coldBoot);   // outside the window: rest now (does not return)
+  // A switch-on that runs gets Power now, after NTP (the clock decides first).
+  // Sigh and watchdog restarts send nothing.
+  if (!startTime) projector::boot(coldBoot);
   STAGE(10); skyc.dumpSnapshot(Serial, modeName(), skyOffsets());
   STAGE(11); pushSky("boot");        // engine slides from baseline to these over SKY_SLEW_S
   if (sighReboot) engine.snapSkyToTargets();   // it was dark anyway: no 3-min drift after a sigh
