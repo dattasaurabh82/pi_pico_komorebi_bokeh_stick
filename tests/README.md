@@ -90,6 +90,11 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   (do the power manager's scratch registers and the timer survive?), three
   20 s deep sleeps (Pstate) woken by the timer, NTP again for the drift.
   Prints a summary every 15 s at the end; 'r' runs it again.
+  PASS (`2026-11-29`): all checks ok. The low-power oscillator runs at
+  27983 Hz, not 32768 (-14.6 %); corrected it is -449 ppm while awake,
+  but the timer was still 1.5 s ahead of NTP after the three sleeps.
+  WiFi plus NTP: 13 to 15 s. Details in
+  [evening_schedule](../evening_schedule/README.md#sleep-spike-results).
 - `flash.sh <sketch_dir>` compile + 1200-baud reset + wait for the RP2350
   volume + copy. Use this; arduino-cli's own upload scan gives up before
   the volume mounts on macOS.
