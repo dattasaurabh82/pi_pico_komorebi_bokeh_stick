@@ -85,3 +85,74 @@ def probe(device: str) -> Probe:
         return Probe(True)
     finally:
         port.close()
+
+
+class BridgeLink:
+    """An open connection to the learning program, for Record and Replay.
+
+    A reader thread turns every line into a message and hands it to
+    on_message(msg, t), t being time.monotonic() when the line arrived.
+    That is the clock the space key (power-on) uses too.
+    """
+
+    def __init__(self, device: str, on_message, on_closed=lambda reason: None):
+        import threading
+        self.device = device
+        self.on_message = on_message
+        self.on_closed = on_closed
+        self.port: serial.Serial | None = None
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._read, daemon=True, name="bridge-reader")
+        self._next_id = 0
+
+    def open(self) -> Probe:
+        """Opens the port and checks that the learning program answers."""
+        pr = probe(self.device)            # same rules as the Checks screen
+        if not pr.opened or pr.program != BRIDGE_PROGRAM:
+            return pr
+        kwargs = {"exclusive": True} if os.name == "posix" else {}
+        self.port = serial.Serial(self.device, BAUD, timeout=0.1, **kwargs)
+        self.port.reset_input_buffer()
+        self._thread.start()
+        return pr
+
+    def _read(self) -> None:
+        buf = b""
+        reason = "closed"
+        while not self._stop.is_set():
+            try:
+                data = self.port.read(256)
+            except (serial.SerialException, OSError):
+                reason = "the Pico was unplugged"
+                break
+            if not data:
+                continue
+            t = time.monotonic()
+            buf += data
+            while b"\n" in buf:
+                line, buf = buf.split(b"\n", 1)
+                try:
+                    msg = json.loads(line.decode("utf-8", "replace"))
+                except ValueError:
+                    continue
+                if isinstance(msg, dict):
+                    self.on_message(msg, t)
+        if not self._stop.is_set():
+            self.on_closed(reason)
+
+    def send(self, msg: dict) -> int:
+        """Sends one command; returns its id (the Pico answers with "sent" and that id)."""
+        self._next_id += 1
+        msg = dict(msg, id=self._next_id)
+        self.port.write((json.dumps(msg, separators=(",", ":")) + "\n").encode())
+        return self._next_id
+
+    def close(self) -> None:
+        self._stop.set()
+        if self._thread.is_alive():
+            self._thread.join(timeout=1)
+        if self.port:
+            try:
+                self.port.close()
+            except (serial.SerialException, OSError):
+                pass

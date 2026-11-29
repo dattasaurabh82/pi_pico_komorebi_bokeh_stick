@@ -83,11 +83,12 @@ projector_ir/
   pyproject.toml   uv project (uv init --bare, packages added with uv add)
   uv.lock          exact package versions, made by uv
   checks.py        dependency checks and install actions
-  link.py          serial link to the learning program (find, open, hello)
+  link.py          serial link to the learning program (find, open, hello, BridgeLink)
+  recording.py     turns received frames into rows: names, held keys, noise
   profiles.py      load and save profiles
   config_block.py  reads and writes the block in config.h
   build.py         arduino-cli build, BOOTSEL reset, copy to the drive
-  screens/         one file per screen (checks_screen.py so far)
+  screens/         one file per screen (checks_screen.py, record_screen.py so far)
   bridge/          the learning program for the Pico (bridge.ino)
   profiles/        one JSON file per projector
   builds/          built .uf2 files, gitignored
@@ -425,6 +426,7 @@ From our conventions for terminal tools:
 - **Readable names**: "Arduino command line (arduino-cli)", "IR library (IRremote)", not package names alone.
 - **Values come from the system**: versions, ports and drives are read, never written into the tool.
 - **Footer**: one key per line, as "key: what it does".
+- **Keys in screen text** are in single quotes ("Press 's' when the picture is on HDMI"). The footer lists them without quotes.
 - **Nothing for developers on screen**: no file paths or protocol dumps. The full serial traffic goes to a log file in `builds/`.
 - **No cost when not running**, and little CPU while running: the serial link is read on events, not polled in a tight loop.
 - **Mock first**: each screen gets a finished mock at real density and one round of corrections before it is built.
@@ -448,7 +450,7 @@ From our conventions for terminal tools:
 Each step is built, tested on the Pico, and this spec updated before the next.
 
 1. ✅ **Learning program**: [bridge/](bridge/) with the JSON messages, tested with a plain serial monitor against the YG300 remote on `2026-11-28`. The 50 ms wait after sending is still open.
-2. **Checks**: the screen and `--check`. The plan:
+2. ✅ **Checks**: the screen and `--check`, committed `2026-11-29`. The plan:
    1. ✅ **Bridge fix first**: the 50 ms wait after sending (compiled, flash and test pending).
    2. ✅ **Verify**: brew and Arduino's Linux install script confirmed on Arduino's install page; winget dropped (third party).
    3. ✅ **Mock**: four states rendered with Rich, then built as the real screen instead of a throwaway mock (`2026-11-29`).
@@ -457,7 +459,7 @@ Each step is built, tested on the Pico, and this spec updated before the next.
    6. **Test on the Mac** (done headless: all green, arduino-cli missing, port busy, `--check` exit codes `0` and `1`; still to do by hand): all green with the learning program; Pico unplugged (red); komorebi on the Pico (grey); serial monitor open (in use); `--check` and its exit codes. The install routes cannot be tested here, since everything is installed.
    7. **Test the install routes**: the Windows `.msi` guidance in the Windows VM (UTM), the install script on a Linux machine or VM.
    8. **Spec and RESUME** updated, then commit.
-3. **Serial link and Record**.
+3. ✅ **Serial link and Record**: built and tested by hand with the remote and the projector `2026-11-29` (`link.py` BridgeLink, `recording.py`, `screens/record_screen.py`). Tested without the remote: connects to the learning program, space starts, rows and repeats and noise counted from fed messages, s stops, escape goes back and Checks runs again. Until Profiles exists (step 6), `enter` on Checks goes straight to Record.
 4. **Edit**.
 5. **Replay**: five runs on the AliExpress YG300.
 6. **Profiles**: home screen, save, load, the first two profiles.

@@ -135,7 +135,7 @@ class ChecksScreen(Screen):
             for cmd in sel.install:
                 detail.append("  " + " ".join(cmd) + "\n", style="cyan")
             if sel.install and not self.busy:
-                detail.append("Press i to run this now. The output shows here while it runs.", style="grey50")
+                detail.append("Press 'i' to run this now. The output shows here while it runs.", style="grey50")
         self.query_one("#detail", Static).update(detail)
 
         blocking = checks.blocking(self.items)
@@ -156,7 +156,7 @@ class ChecksScreen(Screen):
         if not self.busy:
             keys.append(("r", "check again, takes a few seconds"))
         if not self.busy and not blocking:
-            keys.append(("enter", "continue to Profiles"))
+            keys.append(("enter", "continue to Record"))
         keys.append(("q", "quit"))
         foot = Text()
         for n, (k, what) in enumerate(keys):
@@ -237,4 +237,11 @@ class ChecksScreen(Screen):
     def action_continue(self) -> None:
         if self.busy or checks.blocking(self.items):
             return
-        self.app.notify("Profiles is not built yet (build step 6).", timeout=4)
+        # Until Profiles exists (build step 6), enter goes straight to Record.
+        from screens.record_screen import RecordScreen
+        self.app.push_screen(RecordScreen(self.port_override))
+
+    def on_screen_resume(self) -> None:
+        """Back from Record: the port was in use there, so check again."""
+        if not self.busy:
+            self.run_checks()
