@@ -42,6 +42,7 @@ class ReplayScreen(Screen):
         Binding("up", "move(-1)", show=False, priority=True),
         Binding("down", "move(1)", show=False, priority=True),
         Binding("x", "send_one", show=False, priority=True),
+        Binding("f", "switch_off", show=False, priority=True),
         Binding("q", "app.quit", show=False, priority=True),
     ]
 
@@ -202,6 +203,7 @@ class ReplayScreen(Screen):
             keys = [("space", "start: the projector gets power now"),
                     ("up/down", "select a key"),
                     ("x", "send the selected key now, to check it alone"),
+                    ("f", "switch off: " + self.seq.off_text),
                     ("escape", "back")]
         elif st == "sending":
             now = time.monotonic() - self.t0
@@ -264,6 +266,22 @@ class ReplayScreen(Screen):
         step = self.seq.steps()[self.selected]
         self.single_id = self.link.send(step.key.send_message(step.repeats))
         self.note = f"Sending {step.key.name}."
+        self.refresh_view()
+
+    def action_switch_off(self) -> None:
+        """The off presses, as komorebi sends them at the off time: check the projector goes off."""
+        if self.state != "ready" or not self.link or not self.seq.power:
+            return
+        msg = self.seq.power.key.send_message(0)
+        self.single_id = self.link.send(msg)
+        if self.seq.off_presses == 2:
+            def second() -> None:
+                if self.state == "ready" and self.link:
+                    self.single_id = self.link.send(msg)
+                    self.note = f"Sent {self.seq.power.key.name} the second time."
+                    self.refresh_view()
+            self.set_timer(self.seq.off_gap_s, second)
+        self.note = f"Switching off: {self.seq.off_text}."
         self.refresh_view()
 
     def action_reconnect(self) -> None:

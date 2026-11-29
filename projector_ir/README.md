@@ -242,6 +242,7 @@ Keys:
 - **d**: delete this row. The other rows keep their times.
 - **w**: make this the Power key. The rows before it are dropped, after a yes.
 - **t** (Power row): toggle, one code switches on and off.
+- **f** (Power row): switching off needs Power twice, because the projector asks to confirm. Off by default: one press.
 - **h** (held rows): send the hold too, or one short press.
 - **x**: send this key now, to see what the projector does.
 - **enter**: continue to Replay.
@@ -271,6 +272,7 @@ Keys:
 - **enter**: continue to Save.
 - **up/down**: select a key.
 - **x**: send the selected key now, to check it alone.
+- **f**: switch the projector off the way komorebi will at its off time: Power once, or twice 1.5 s apart. Use it while the projector is on.
 - **y / n**: after a run, the test picture is on the wall, or not.
 - **escape**: back (during a run: stop it, it does not count).
 - **q**: quit.
@@ -383,6 +385,10 @@ Shortened from [yg300-aliexpress.json](profiles/yg300-aliexpress.json), with Up 
       "wait_ms": 8000
     }
   ],
+  "power_off": {
+    "presses": 1,
+    "gap_ms": 1500
+  },
   "replay": {
     "runs": 1,
     "on_hdmi": 1,
@@ -395,6 +401,7 @@ Shortened from [yg300-aliexpress.json](profiles/yg300-aliexpress.json), with Up 
 - **`keys`**: the keys the profile uses. `protocol` is IRremote's name for it (`NEC`, `SAMSUNG`, `SONY`, ...) or `RAW`; a raw key has `khz` and `raw` (the mark and space lengths in microseconds) instead of `address` and `command`.
 - **`power`**: the Power key and its wait from power-on. Always there.
 - **`input`**: the keys that pick HDMI, each with its wait. An empty list `[]` means Power only. A held key has `repeats`.
+- **`power_off`**: how to switch it off: `presses` 1, or 2 when the projector asks to confirm, `gap_ms` apart. For the [evening schedule](../evening_schedule/README.md).
 - **`replay`**: the tally from the last Replay runs, when there were any.
 
 The full description, also of the block the tool writes into `config.h`, is in the [spec](SPEC.md#profiles).
@@ -403,8 +410,8 @@ The full description, also of the block the tool writes into `config.h`, is in t
 
 ## Known projectors
 
-- **[yg300-aliexpress](profiles/yg300-aliexpress.json)**: YG300 mini projector bought on AliExpress. Power, then Source, Up, OK: after a power loss it starts on its first input, and the source list wraps, so Up lands on HDMI. Verified on the wall `2026-11-29`.
-- **[yg300-kleinanzeigen](profiles/yg300-kleinanzeigen.json)**: YG300 mini projector bought on Kleinanzeigen. Power only: it finds HDMI by itself. Same Power code as the AliExpress one. Verified on the wall `2026-11-28`.
+- **[yg300-aliexpress](profiles/yg300-aliexpress.json)**: YG300 mini projector bought on AliExpress. Power, then Source, Up, OK: after a power loss it starts on its first input, and the source list wraps, so Up lands on HDMI. Verified on the wall `2026-11-29`. Power off is a simple toggle, one press.
+- **[yg300-kleinanzeigen](profiles/yg300-kleinanzeigen.json)**: YG300 mini projector bought on Kleinanzeigen. Power only: it finds HDMI by itself. Same Power code as the AliExpress one. Verified on the wall `2026-11-28`. Switching off needs Power twice: the first press asks to confirm (tested with 'x' `2026-11-29`).
 
 The YG300 remote's full code list is in [tests/README.md](../tests/README.md#ir-codes-yg300-remote).
 

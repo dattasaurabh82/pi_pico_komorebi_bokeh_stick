@@ -82,6 +82,8 @@ constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, nullptr, 0}
 constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, nullptr, 0};
 
 constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 3000, 0};
+constexpr uint8_t       PROJECTOR_OFF_PRESSES = 1;   // Power presses to switch off
+constexpr uint32_t      PROJECTOR_OFF_GAP_MS  = 1500;
 
 constexpr bool          PROJECTOR_SELECT_INPUT = true;
 constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {

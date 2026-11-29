@@ -69,6 +69,7 @@ def to_dict(p: Profile) -> dict:
         "keys": {k.name: _key_to_dict(k) for k in seq.keys()},
         "power": _step_to_dict(seq.power) if seq.power else None,
         "input": [_step_to_dict(s) for s in seq.inputs],
+        "power_off": {"presses": seq.off_presses, "gap_ms": int(round(seq.off_gap_s * 1000))},
     }
     if seq.runs:
         d["replay"] = {"runs": seq.runs, "on_hdmi": seq.good_runs, "last_on_hdmi": seq.last_good_on}
@@ -89,6 +90,9 @@ def from_dict(d: dict, name: str) -> Profile:
         return Step(key, sd["wait_ms"] / 1000, hold_frames=repeats, held_s=0.1 * repeats if repeats else 0.0)
 
     seq = Sequence(step(d["power"]) if d.get("power") else None, [step(s) for s in d.get("input", [])])
+    off = d.get("power_off") or {}
+    seq.off_presses = int(off.get("presses", 1))
+    seq.off_gap_s = int(off.get("gap_ms", 1500)) / 1000
     rp = d.get("replay") or {}
     seq.runs, seq.good_runs, seq.last_good_on = int(rp.get("runs", 0)), int(rp.get("on_hdmi", 0)), rp.get("last_on_hdmi", "")
     return Profile(name, d.get("projector", name), seq, d.get("notes", ""))

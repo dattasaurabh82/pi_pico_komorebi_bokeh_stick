@@ -95,6 +95,10 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   but the timer was still 1.5 s ahead of NTP after the three sleeps.
   WiFi plus NTP: 13 to 15 s. Details in
   [evening_schedule](../evening_schedule/README.md#sleep-spike-results).
+- `power_spike` (Pico 2 W) current draw in each resting state, for a USB
+  meter between the computer and the Pico: awake idle at 150 MHz, light
+  rest at 48 MHz, WiFi joined, deep sleep (Pstate). 40 s each, every phase
+  announced on serial. Running (komorebi with DVI) is measured with `main/`.
 - `flash.sh <sketch_dir>` compile + 1200-baud reset + wait for the RP2350
   volume + copy. Use this; arduino-cli's own upload scan gives up before
   the volume mounts on macOS.

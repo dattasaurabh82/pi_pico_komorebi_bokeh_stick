@@ -149,6 +149,8 @@ class ProfilesScreen(Screen):
                 detail.append(f"  {s.key.name:<12}", style="bold")
                 detail.append(f"{s.key.code_text:<22}", style="grey50")
                 detail.append(f"at {seconds(at)} after power-on\n")
+            if seq.power:
+                detail.append(f"To switch off: {seq.off_text}.\n", style="grey50")
             if seq.last_good_on:
                 detail.append(f"Last run on HDMI: {seq.last_good_on}.\n", style="grey50")
             if sel.notes:

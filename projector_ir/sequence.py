@@ -16,6 +16,7 @@ RAW_LIMIT = 200          # the learning program sends at most this many raw valu
 SHORT_WAIT_S = 1.0       # menus often miss keys that come faster
 LONG_WAIT_S = 15.0       # usually a person looking, not the projector needing it
 MIN_WAIT_S = 0.1
+OFF_GAP_S = 1.5         # between the two off presses, for projectors that ask to confirm
 
 
 @dataclass(eq=False)
@@ -69,6 +70,8 @@ class Sequence:
         self.runs = 0                # Replay runs since the last change
         self.good_runs = 0           # of those, how many landed on HDMI
         self.last_good_on = ""       # date of the last run that landed on HDMI
+        self.off_presses = 1         # Power presses to switch off: 2 when the projector asks to confirm
+        self.off_gap_s = OFF_GAP_S   # between those presses
 
     def changed(self) -> None:
         """Anything that changes what gets sent starts the Replay tally again."""
@@ -81,6 +84,15 @@ class Sequence:
         if on_hdmi:
             self.good_runs += 1
             self.last_good_on = today
+
+    @property
+    def off_text(self) -> str:
+        if not self.power:
+            return ""
+        name = self.power.key.name
+        if self.off_presses == 1:
+            return f"{name} once"
+        return f"{name} twice, {self.off_gap_s:.1f} s apart (the projector asks to confirm)"
 
     @property
     def tally(self) -> str:

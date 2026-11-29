@@ -98,6 +98,7 @@ class EditScreen(Screen):
         Binding("w", "make_power", show=False, priority=True),
         Binding("t", "toggle", show=False, priority=True),
         Binding("h", "hold", show=False, priority=True),
+        Binding("f", "off_presses", show=False, priority=True),
         Binding("x", "send", show=False, priority=True),
         Binding("enter", "continue", show=False, priority=True),
         Binding("escape", "back", show=False, priority=True),
@@ -220,6 +221,7 @@ class EditScreen(Screen):
             detail.append("\n" + sel.key.name + "\n", style="bold")
             if sel is self.seq.power:
                 detail.append(f"Sent once after a real power-on, {seconds(sel.wait_s)} after power-on.\n")
+                detail.append(f"To switch off: {self.seq.off_text}.\n", style="grey50")
                 if self.seq.assumed_power:
                     detail.append("Taken to be Power because it came first. Rename it or press 'w' on another key if not.\n",
                                   style="yellow")
@@ -269,6 +271,8 @@ class EditScreen(Screen):
                 keys.append(("w", "make this the Power key"))
             else:
                 keys.append(("t", "toggle: one code switches on and off, now " + ("yes" if sel.key.toggle else "no")))
+                keys.append(("f", "off: the projector asks to confirm, so press twice, now "
+                             + ("yes" if self.seq.off_presses == 2 else "no")))
             if sel.held_s:
                 keys.append(("h", "send the hold too, now " + ("yes" if sel.keep_hold else "no")))
             if self.link and sel.key.sendable:
@@ -343,6 +347,13 @@ class EditScreen(Screen):
         sel = self.current()
         if sel and sel is self.seq.power:
             sel.key.toggle = not sel.key.toggle
+            self.refresh_view()
+
+    def action_off_presses(self) -> None:
+        sel = self.current()
+        if sel and sel is self.seq.power:
+            self.seq.off_presses = 1 if self.seq.off_presses == 2 else 2
+            self.note = f"To switch off: {self.seq.off_text}."
             self.refresh_view()
 
     def action_hold(self) -> None:

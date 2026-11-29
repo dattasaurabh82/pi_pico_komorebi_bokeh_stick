@@ -153,7 +153,7 @@ Every few minutes (setting):
 As today, with two changes:
 
 - **Power and the input keys go out at the start of Running**, not only after a power-on. A sigh or watchdog restart while Running sends nothing, as today.
-- **At the off time**: fade out, send Power (twice if the projector asks for a confirmation, to check), and restart into Done.
+- **At the off time**: fade out, switch the projector off with `projector::switchOff()` (Power once, or twice for a projector that asks to confirm, from the profile), and restart into Done.
 
 The light sensor is not used for decisions while Running. It can still be logged.
 
@@ -238,17 +238,16 @@ The quick ones ran in one go in [tests/sleep_spike](../tests/sleep_spike/sleep_s
 
 Open:
 
-- [ ] **YG300 off by IR**: does one Power switch it off, or does it ask for a second press? Test with 'x' on projector_ir's Replay screen while the projector runs.
 - [ ] **Light levels**: BH1750 readings on the cage, facing up and facing down, in the office and the living room: daylight, evening with lamps, dark, and with the projector running. So far: dark room 1.7 lx, lamp on 50 to 97 lx (`2026-11-29`, night). Daylight still to see; the morning threshold must sit above lamp level.
 - [ ] **Projector light on the sensor**: how much the reading rises when the projector runs, cage facing up and down. Sets the bright threshold for Done.
-- [ ] **Current draw**: Pico (and Sock, fan) in Running, in light rest and in deep sleep, with a USB meter. Decides whether phase 2 is worth it.
-- [ ] **WiFi chip in Pstate**: what the Pico 2 W's CYW43 draws while the RP2350 sleeps.
+- [ ] **Current draw**: a USB meter between the Mac and the Kleinanzeigen Pico. Running from the main sketch, then [tests/power_spike](../tests/power_spike/power_spike.ino) for awake idle, light rest, WiFi joined and deep sleep (40 s each). Decides whether phase 2 is worth it, and shows what the WiFi chip adds.
 - [ ] **Reset reason string after a Pstate wake**: what `rp2040.getResetReason()` says was not captured (the wake reports were printed before USB came back). We do not need it: the power manager's `chip_reset` register marks the wake (see below).
 - [ ] **A restart from light rest into Running** brings DVI up at 252 MHz as today.
 - [ ] **Summer**: with a 21:00 off time, how many weeks the room is never dark early enough. Fine, but write it in the README.
 
 Done:
 
+- [x] **Off by IR, per projector**: the Kleinanzeigen YG300 needs Power twice (the first press asks to confirm), the AliExpress one switches off with one press (`2026-11-29`). The profile keeps it (`power_off`), the tool sets it with 'f' on Edit and tries it with 'f' on Replay, and `main/` has `PROJECTOR_OFF_PRESSES` and `projector::switchOff()`.
 - [x] **Scratch registers survive a watchdog restart and a Pstate wake.** The core uses none of the power manager's 8 scratch registers; the SDK takes 6 and 7 for Pstate, so 0 to 5 are ours.
 - [x] **The AON timer keeps running across a watchdog restart**, so Done keeps its clock without NTP.
 - [x] **A Pstate wake is recognisable**: the `HAD_SWCORE_PD` bit in `chip_reset`, plus our own state in the scratch registers. A first switch-on shows `HAD_POR` and empty scratch registers.
