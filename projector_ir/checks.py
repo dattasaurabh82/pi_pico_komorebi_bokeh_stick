@@ -29,6 +29,7 @@ LINUX_BINDIR = Path.home() / ".local" / "bin"
 CORE_ID = "rp2040:rp2040"
 LIB_PICODVI = "PicoDVI - Adafruit Fork"
 LIB_IRREMOTE = "IRremote"
+BRIDGE_VERSION = 2          # the learning program this tool expects (2: HDMI test picture)
 
 # What we built and tested with. Shown only when the installed version differs.
 TESTED = {"cli": "1.6.0", "core": "6.4.0", LIB_PICODVI: "1.3.2", LIB_IRREMOTE: "4.7.1"}
@@ -250,7 +251,11 @@ def check_pico(by_id: dict[str, Check], port_override: str | None):
         _set(prog, "none", "not checked, port not free")
         return
     _set(port, "ok", "yes")
-    if pr.program:
+    if pr.program and pr.version < BRIDGE_VERSION:
+        _set(prog, "look", f"learning program, version {pr.version}", "older version",
+             detail=[f"Version {BRIDGE_VERSION} shows the test picture \"HDMI OK\" on the projector.",
+                     "Flash projector_ir/bridge again with the Arduino IDE (from here with build step 8)."])
+    elif pr.program:
         _set(prog, "ok", f"learning program, version {pr.version}")
     else:
         _set(prog, "none", "not the learning program", "no answer in 2 s",

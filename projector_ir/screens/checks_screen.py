@@ -99,7 +99,8 @@ class ChecksScreen(Screen):
         yield Static(id="footer")
 
     def on_mount(self) -> None:
-        self.run_checks()
+        self.refresh_view()
+        # no run here: on_screen_resume runs on the first show as well
 
     # ---------- what is shown ----------
 
@@ -242,6 +243,7 @@ class ChecksScreen(Screen):
         self.app.push_screen(RecordScreen(self.port_override))
 
     def on_screen_resume(self) -> None:
-        """Back from Record: the port was in use there, so check again."""
+        """First show, or back from Record: check (again)."""
         if not self.busy:
+            self.busy = True               # set before the worker starts: no second run
             self.run_checks()

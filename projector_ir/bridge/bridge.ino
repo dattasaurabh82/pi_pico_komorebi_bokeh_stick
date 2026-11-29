@@ -1,8 +1,9 @@
 // bridge: the learning program for projector_ir (see ../SPEC.md).
 //
 // Reports every remote key the IR receiver sees, and sends keys from the
-// IR LED when asked. No video, no WiFi. Talks JSON, one message per line,
-// over USB serial at 115200.
+// IR LED when asked. Shows a still test picture on HDMI ("HDMI OK"), so the
+// person sees when the projector has reached the HDMI input. No WiFi. Talks
+// JSON, one message per line, over USB serial at 115200.
 //
 // Hardware: Pico 2 W.
 //   IR receiver (VS1838B type): OUT -> GP22 (pin 29), VCC -> 3V3 OUT (pin 36),
@@ -10,7 +11,10 @@
 //   IR LED (5 mm, 940 nm): GP21 (pin 27) straight to the anode, cathode ->
 //   GND (pin 28). No resistor.
 //
-// Library: IRremote by shirriff, z3t0, ArminJo (tested with 4.7.1).
+//   Pico DVI Sock, the same as for komorebi (with the J5 5 V wire).
+//
+// Libraries: IRremote by shirriff, z3t0, ArminJo (tested with 4.7.1),
+//   PicoDVI - Adafruit Fork (tested with 1.3.2).
 //
 // Pico to computer:
 //   {"t":"hello","program":"projector_ir bridge","version":1,"receiver_pin":22,"led_pin":21}
@@ -25,6 +29,7 @@
 
 #define NO_LED_FEEDBACK_CODE // the Pico 2 W LED sits on the WiFi chip
 #include <IRremote.hpp>
+#include <PicoDVI.h>
 #include "hardware/gpio.h"
 
 static const uint8_t  PIN_RECEIVE = 22; // (29)
@@ -32,7 +37,12 @@ static const uint8_t  PIN_SEND    = 21; // (27)
 static const uint16_t RAW_MAX     = 200; // longest raw frame we send (mark and space values)
 static const uint8_t  RAW_KHZ     = 38;  // carrier for raw frames: the receiver cannot measure it
 static const uint8_t  REPEATS_MAX = 20;
-static const int      VERSION     = 1;
+static const int      VERSION     = 2;    // 2: shows the HDMI test picture
+
+// 320x240, 8-bit paletted, double-buffered, DVI Sock pins (as in main/).
+// Drawn once in setup(); core 1 keeps sending it, core 0 only does IR and serial.
+DVIGFX8 display(DVI_RES_320x240p60, true, pico_sock_cfg);
+static bool picture = false;
 
 static char     line[2048];
 static size_t   lineLen = 0;
@@ -43,8 +53,8 @@ static uint16_t rawSend[RAW_MAX];
 
 static void sendHello() {
   Serial.printf("{\"t\":\"hello\",\"program\":\"projector_ir bridge\",\"version\":%d,"
-                "\"receiver_pin\":%u,\"led_pin\":%u}\n",
-                VERSION, PIN_RECEIVE, PIN_SEND);
+                "\"receiver_pin\":%u,\"led_pin\":%u,\"picture\":%s}\n",
+                VERSION, PIN_RECEIVE, PIN_SEND, picture ? "true" : "false");
 }
 
 static void sendError(const char* msg) {
@@ -221,9 +231,48 @@ static void readSerial() {
   }
 }
 
+// ---------- the test picture ----------
+
+static void centred(const char* text, int y, uint8_t size, uint8_t colour) {
+  display.setTextSize(size);
+  display.setTextColor(colour);
+  int w = (int)strlen(text) * 6 * size;          // built-in font: 6 x 8 px per character
+  display.setCursor((display.width() - w) / 2, y);
+  display.print(text);
+}
+
+static void drawTestPicture() {
+  enum : uint8_t { BLACK, WHITE, GREY, RED, GREEN, BLUE, AMBER };
+  display.setColor(BLACK, 0, 0, 0);
+  display.setColor(WHITE, 255, 255, 255);
+  display.setColor(GREY, 90, 90, 90);
+  display.setColor(RED, 230, 40, 40);
+  display.setColor(GREEN, 40, 200, 70);
+  display.setColor(BLUE, 50, 90, 230);
+  display.setColor(AMBER, 255, 170, 40);
+  display.swap(false, true);                      // palette into both buffers
+
+  int w = display.width(), h = display.height();
+  display.fillScreen(BLACK);
+  display.drawRect(0, 0, w, h, WHITE);            // the edges: is the whole frame on the wall?
+  display.drawRect(2, 2, w - 4, h - 4, GREY);
+  centred("HDMI OK", 70, 5, WHITE);
+  centred("projector_ir learning program", 128, 1, GREY);
+  int bw = 40, bx = (w - 4 * bw) / 2, by = 160;   // colour bars
+  display.fillRect(bx, by, bw, 30, RED);
+  display.fillRect(bx + bw, by, bw, 30, GREEN);
+  display.fillRect(bx + 2 * bw, by, bw, 30, BLUE);
+  display.fillRect(bx + 3 * bw, by, bw, 30, AMBER);
+  display.swap(true, false);                      // show it, same picture in both buffers
+}
+
 // ---------- setup / loop ----------
 
 void setup() {
+  // Video first, like main/: begin() sets the 252 MHz clock the TMDS output needs.
+  picture = display.begin();
+  if (picture) drawTestPicture();
+
   Serial.begin(115200);
   for (uint32_t t = millis(); !Serial && millis() - t < 3000;) delay(10);
 
