@@ -1,8 +1,8 @@
 {
   "counts": {
-    "M3 insert": 62,
+    "M3 insert": 64,
     "M3 x 8": 48,
-    "M3 x 12": 2,
+    "M3 x 12": 4,
     "M3 x 6": 6,
     "M2.5 insert": 4,
     "M2.5 x 5": 4,
@@ -1785,6 +1785,62 @@
         -1,
         0,
         0
+      ]
+    },
+    {
+      "kind": "M3 insert",
+      "group": "ir holder, in the inner block",
+      "seat": [
+        -45.2,
+        43.35,
+        -74.7
+      ],
+      "into": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "kind": "M3 x 12",
+      "group": "ir holder, through a slot of the rear frame",
+      "seat": [
+        -45.2,
+        43.35,
+        -87.0
+      ],
+      "into": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "kind": "M3 insert",
+      "group": "ir holder, in the inner block",
+      "seat": [
+        -27.9,
+        43.35,
+        -74.7
+      ],
+      "into": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "kind": "M3 x 12",
+      "group": "ir holder, through a slot of the rear frame",
+      "seat": [
+        -27.9,
+        43.35,
+        -87.0
+      ],
+      "into": [
+        0,
+        0,
+        1
       ]
     }
   ]
