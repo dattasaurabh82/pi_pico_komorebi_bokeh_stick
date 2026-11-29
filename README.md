@@ -200,18 +200,27 @@ the projector's IR window. Some projectors then find HDMI by themselves.
 Others, like the AliExpress YG300s, start on their first input; for those
 the Pico also presses the keys that pick HDMI.
 
-The keys and the waits live in [main/config.h](main/config.h):
+The keys and the waits live in a marked block in
+[main/config.h](main/config.h), written by the projector_ir tool:
 
 ```cpp
-constexpr ProjectorStep PROJECTOR_POWER = {"Power", IR_KEY_POWER, 3000};
+constexpr ProjectorKey IR_KEY_POWER  = {"Power",  "NEC", 0x00, 0xA8, nullptr, 0};
+constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, nullptr, 0};
+// ... Up, OK
+
+constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 3000, 0};
 
 constexpr bool          PROJECTOR_SELECT_INPUT = true;
 constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
-  {"Source", IR_KEY_SOURCE, 8000},
-  {"Up",     IR_KEY_UP,     1500},
-  {"OK",     IR_KEY_OK,     1500},
+  {&IR_KEY_SOURCE, 8000, 0},
+  {&IR_KEY_UP,     1500, 0},
+  {&IR_KEY_OK,     1500, 0},
 };
 ```
+
+Each key names its IRremote protocol (`"NEC"` here), so remotes with
+other protocols work too, and keys no protocol matches are sent as raw
+timings.
 
 Power is sent 3 s after power-on. Source 8 s after Power, then each key
 after the one before. Set `PROJECTOR_SELECT_INPUT` to `false` for a
@@ -232,11 +241,11 @@ projector off: a sigh, watchdog, portal or flash reboot sends nothing.
 > [!Note]
 > **If the WiFi portal saves a new network, the Pico reboots before the sequence is done.** Switch everything off and on once after WiFi setup.
 
-Other remotes: the codes for the YG300 remote are in
-[tests/README.md](tests/README.md#ir-codes-yg300-remote). Read a new
-remote with `tests/ir_capture` and put its codes into `config.h`. A tool
-that does this step by step is in the works, see
-[projector_ir/SPEC.md](projector_ir/SPEC.md).
+Other remotes: the projector_ir tool records a remote, replays the
+sequence until it lands on HDMI, and saves it as a profile (see
+[projector_ir/SPEC.md](projector_ir/SPEC.md)). Writing a profile into
+`config.h` and building from the tool comes next. The codes of the YG300
+remote are also in [tests/README.md](tests/README.md#ir-codes-yg300-remote).
 
 ## A lamp that answers the sky (in progress)
 

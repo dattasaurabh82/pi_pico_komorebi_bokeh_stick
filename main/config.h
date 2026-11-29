@@ -33,38 +33,63 @@ constexpr uint8_t PIN_ENC_SW       = 5; // (7)  encoder push, to GND (was GP9 on
 // switch themselves on after a power loss: Power would switch them off.
 // Edge case: if the WiFi portal saves a new network, the Pico reboots before
 // the sequence is done. Switch everything off and on once after WiFi setup.
-// Codes captured with tests/ir_capture. tests/ir_dvi_spike: sending with
-// the video running is safe (each key pauses the animation for one frame).
-constexpr uint8_t  PIN_IR_LED     = 21;   // (27)
-constexpr uint16_t IR_NEC_ADDRESS = 0x00; // all keys of the YG300 remote
+// Keys are learned and the block below is written with the projector_ir tool
+// (projector_ir/, the YG300 remote's codes also in tests/README.md).
+// tests/ir_dvi_spike: sending with the video running is safe (each key
+// pauses the animation for one frame).
+constexpr uint8_t PIN_IR_LED = 21;   // (27)
 
-// Remote keys, NEC command byte each.
-constexpr uint8_t IR_KEY_POWER  = 0xA8;   // on/off, one toggle code
-constexpr uint8_t IR_KEY_SOURCE = 0x97;
-constexpr uint8_t IR_KEY_UP     = 0x95;
-constexpr uint8_t IR_KEY_DOWN   = 0x9A;
-constexpr uint8_t IR_KEY_LEFT   = 0x9B;
-constexpr uint8_t IR_KEY_RIGHT  = 0x99;
-constexpr uint8_t IR_KEY_OK     = 0x9E;
-constexpr uint8_t IR_KEY_MENU   = 0x91;
-constexpr uint8_t IR_KEY_EXIT   = 0xA4;
+// One remote key. protocol is IRremote's name for it ("NEC", "SAMSUNG",
+// "SONY", ...) or "RAW": a RAW key sends raw[] (mark and space lengths in
+// microseconds, starting with a mark) at 38 kHz. address and command are
+// unused for RAW.
+struct ProjectorKey {
+  const char*     name;       // for the log
+  const char*     protocol;
+  uint16_t        address;
+  uint16_t        command;
+  const uint16_t* raw;
+  uint16_t        rawLen;
+};
 
-// One key and the wait before it: name (for the log), key, wait.
-struct ProjectorStep { const char* name; uint8_t key; uint32_t waitMs; };
+// One key and the wait before it. repeats: extra repeat frames, for a key the
+// projector only takes when it is held (0 = one short press).
+struct ProjectorStep {
+  const ProjectorKey* key;
+  uint32_t            waitMs;
+  uint8_t             repeats;
+};
 
-// Power: always sent, once, in setup() before WiFi. The wait counts from the
-// Pico's start: the projector comes out of standby while the Pico joins WiFi.
-constexpr ProjectorStep PROJECTOR_POWER = {"Power", IR_KEY_POWER, 3000};
+// What gets sent (the block below, written by projector_ir/, see
+// projector_ir/SPEC.md "The block in config.h"):
+// PROJECTOR_POWER is always sent, once, in setup() before WiFi. Its wait
+// counts from the Pico's start: the projector comes out of standby while the
+// Pico joins WiFi.
+// PROJECTOR_INPUT_SEQUENCE only when PROJECTOR_SELECT_INPUT is true, for
+// projectors that do not find HDMI by themselves. Sent from loop() with the
+// video running; the first wait counts from Power, the others from the key
+// before. On the wall these waits are minimums: loop() starts only after WiFi
+// and the sky fetch. A Power-only profile keeps one placeholder input row
+// (C++ has no empty arrays); it is never sent.
+// The AliExpress YG300 profile: Source worked 7 s after Power, the source list
+// opens on the first input and wraps, so Up lands on HDMI.
 
-// Input: only for projectors that do not find HDMI by themselves. false: the
-// projector gets Power only. The keys go out from loop() with the video
-// running; the first wait counts from Power, the others from the key before.
+// >>> projector_ir: written by projector_ir/main.py, profile "yg300-aliexpress".
+// Edit with the tool, not by hand: the tool rewrites everything up to the end marker.
+constexpr ProjectorKey IR_KEY_POWER  = {"Power",  "NEC", 0x00, 0xA8, nullptr, 0};
+constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, nullptr, 0};
+constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, nullptr, 0};
+constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, nullptr, 0};
+
+constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 3000, 0};
+
 constexpr bool          PROJECTOR_SELECT_INPUT = true;
 constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
-  {"Source", IR_KEY_SOURCE, 8000}, // projector boot: Source worked 7 s after Power
-  {"Up",     IR_KEY_UP,     1500}, // list opens on the first input and wraps: Up = HDMI
-  {"OK",     IR_KEY_OK,     1500},
+  {&IR_KEY_SOURCE, 8000, 0},
+  {&IR_KEY_UP,     1500, 0},
+  {&IR_KEY_OK,     1500, 0},
 };
+// <<< projector_ir
 
 // ---------- WiFi (boot-time portal, see wifi_portal.h) ----------
 constexpr const char* WIFI_AP_SSID = "komorebi";

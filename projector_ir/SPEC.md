@@ -385,23 +385,24 @@ The tool owns only the lines between two markers in [main/config.h](../main/conf
 ```cpp
 // >>> projector_ir: written by projector_ir/main.py, profile "yg300-aliexpress".
 // Edit with the tool, not by hand: the tool rewrites everything up to the end marker.
-constexpr ProjectorKey IR_KEY_POWER  = {"Power",  "NEC", 0x00, 0xA8, 0, nullptr, 0};
-constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, 0, nullptr, 0};
-constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, 0, nullptr, 0};
-constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, 0, nullptr, 0};
+constexpr ProjectorKey IR_KEY_POWER  = {"Power",  "NEC", 0x00, 0xA8, nullptr, 0};
+constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, nullptr, 0};
+constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, nullptr, 0};
+constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, nullptr, 0};
 
-constexpr ProjectorStep PROJECTOR_POWER = {IR_KEY_POWER, 3000};
+constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 3000, 0};
 
 constexpr bool          PROJECTOR_SELECT_INPUT = true;
 constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
-  {IR_KEY_SOURCE, 8000},
-  {IR_KEY_UP,     1500},
-  {IR_KEY_OK,     1500},
+  {&IR_KEY_SOURCE, 8000, 0},
+  {&IR_KEY_UP,     1500, 0},
+  {&IR_KEY_OK,     1500, 0},
 };
 // <<< projector_ir
 ```
 
-- **Only keys the profile uses** are written. The profile keeps the rest.
+- **Only keys the profile uses** are written.
+- **The repeats** of a held key are the third value of a step.
 - **A raw key** gets its own array above it (`constexpr uint16_t IR_RAW_<NAME>[] = {...};`) and points to it.
 - **A Power-only profile** writes `PROJECTOR_SELECT_INPUT = false` and one placeholder input row, because C++ has no empty arrays. The firmware never sends it.
 - **The protocol is a name** (`"NEC"`), resolved in [main/projector.cpp](../main/projector.cpp), so `config.h` does not need to include IRremote.
@@ -413,10 +414,10 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 > [!Note]
 > **Done on `2026-11-28`**: the split into `PROJECTOR_POWER`, `PROJECTOR_SELECT_INPUT` and `PROJECTOR_INPUT_SEQUENCE` (NEC keys only for now). `PROJECTOR_IR_ENABLED` is gone. Compiled both ways. Power only verified on the Kleinanzeigen YG300 (night of `2026-11-28`); Power and input verified on the AliExpress one (`2026-11-29`).
 
-Still to do in [build step 7](#build-order):
+Done in [build step 7](#build-order), `2026-11-29`:
 
-1. **`config.h`**: the `ProjectorKey` struct (name, protocol, address, command, repeats, raw pointer, raw length), and `ProjectorStep` becomes (key, wait). `IR_NEC_ADDRESS` and the separate key constants go. The markers go around the block.
-2. **`projector.cpp`**: sends by protocol with `IrSender.write()`, raw keys with `IrSender.sendRaw()` at 38 kHz, with the repeats asked for. The log line names the protocol.
+1. **`config.h`**: `ProjectorKey` (name, protocol, address, command, raw pointer, raw length) and `ProjectorStep` (key pointer, wait, repeats), defined above the markers with the comments that explain them. `IR_NEC_ADDRESS` and the unused key constants are gone (the YG300 codes stay in `tests/README.md`). The markers go around the block, which holds only what the tool writes.
+2. **`projector.cpp`**: sends by protocol with `IrSender.write()` (for NEC that is the same `sendNEC()` as before), raw keys with `IrSender.sendRaw()` at 38 kHz, with the repeats asked for. The log line names the protocol, and says so when IRremote cannot send one.
 3. **Unchanged**: the cold-boot rule (keys only after a real power-on), Power in `setup()` before WiFi, the input keys from `loop()`, the IR LED wiring.
 
 ---
@@ -481,7 +482,7 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 4. ✅ **Edit**: built and checked by hand `2026-11-29` (`sequence.py`, `screens/edit_screen.py`). Record's `s` opens it. Tested without the Pico: waits, rename (also refused when the name is taken), delete keeps the other times, make Power with the confirm, hold on and off, escape back.
 5. ✅ **Replay**: built and checked by hand `2026-11-29` (`screens/replay_screen.py`, tally in `sequence.py`). Edit's `enter` opens it and hands the port over. After his first check: one key (`space`) starts and stops a recording, the five-run rule is gone (just a tally), `x` on Replay, and the learning program version 2 shows the test picture. Checks says yellow "older version" for version 1. Receiving IR while the test picture runs works too (checked by hand).
 6. ✅ **Profiles**: built and checked by hand `2026-11-29` (`profiles.py`, `screens/profiles_screen.py` with Profiles and Save, the first two profiles in `profiles/`). Checks' `enter` now goes to Profiles. Tested with a stand-in for the Pico: both files load and save back unchanged, a Power-only profile goes Edit, Replay, Save and is selected afterwards, a bad name is refused, a saved profile opens in Edit. `b` waits for build step 8.
-7. **Changes to main/**: protocol-generic sending and the markers, tested with a real power-on. The Power and input split is already in.
+7. ✅ **Changes to main/**: protocol-generic sending and the markers, built `2026-11-29`, compiles with input on and off, real power-on on the AliExpress YG300 sent Power at 3.1 s, then Source, Up, OK and landed on HDMI.
 8. **Build and flash**: temporary copy, `builds/`, BOOTSEL reset, the `w` key.
 9. **Docs**: `projector_ir/README.md`, a section in the main [README](../README.md) that links here, a note in [tests/README.md](../tests/README.md) that this tool replaces `ir_capture` and `ir_send`.
 

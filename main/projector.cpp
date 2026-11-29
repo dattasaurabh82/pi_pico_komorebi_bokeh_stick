@@ -1,6 +1,7 @@
-// projector.cpp: see projector.h. Sending is IRremote's NEC sender: about
-// 68 ms of bit-banging on core 0 per key, with interrupts off only for a few
-// microseconds at a time. The video core is not affected (tests/ir_dvi_spike).
+// projector.cpp: see projector.h. Keys go out through IRremote's sender for
+// their protocol (or as raw timings): bit-banging on core 0, about 68 ms for
+// an NEC key, with interrupts off only for a few microseconds at a time. The
+// video core is not affected (tests/ir_dvi_spike).
 #include "projector.h"
 #include "config.h"
 #include "log.h"
@@ -14,13 +15,43 @@ bool active = false;
 size_t next = 0;
 uint32_t lastSentMs = 0;
 
+bool protocolByName(const char* name, decode_type_t& out) {
+  for (int i = 0; i <= (int)OTHER; i++) {
+    if (strcasecmp(ProtocolNames[i], name) == 0) { out = (decode_type_t)i; return true; }
+  }
+  return false;
+}
+
 void send(const ProjectorStep& s) {
+  const ProjectorKey& k = *s.key;
+  bool raw = strcmp(k.protocol, "RAW") == 0;
+  bool ok = true;
   STAGE(15);
-  IrSender.sendNEC(IR_NEC_ADDRESS, s.key, 0); // one frame, no repeats
+  if (raw) {
+    IrSender.sendRaw(k.raw, k.rawLen, 38);
+  } else {
+    decode_type_t p;
+    if (protocolByName(k.protocol, p)) {
+      IRData d = {};
+      d.protocol = p;
+      d.address = k.address;
+      d.command = k.command;
+      d.flags = IRDATA_FLAGS_EMPTY;
+      ok = IrSender.write(&d, (int_fast8_t)s.repeats) != 0;
+    } else {
+      ok = false;
+    }
+  }
   STAGE(0);
   lastSentMs = millis();
-  LOGE("[proj] %lu ms: sent %s (NEC 0x%02X 0x%02X)\n",
-       (unsigned long)lastSentMs, s.name, IR_NEC_ADDRESS, s.key);
+  if (!ok)
+    LOGE("[proj] %lu ms: could not send %s: IRremote cannot send protocol %s\n",
+         (unsigned long)lastSentMs, k.name, k.protocol);
+  else if (raw)
+    LOGE("[proj] %lu ms: sent %s (RAW, %u values)\n", (unsigned long)lastSentMs, k.name, (unsigned)k.rawLen);
+  else
+    LOGE("[proj] %lu ms: sent %s (%s 0x%02X 0x%02X%s)\n", (unsigned long)lastSentMs, k.name, k.protocol,
+         k.address, k.command, s.repeats ? ", held" : "");
 }
 }
 
@@ -32,10 +63,10 @@ void boot(bool coldBoot) {
   gpio_set_drive_strength(PIN_IR_LED, GPIO_DRIVE_STRENGTH_12MA); // LED straight on the pin
   if (PROJECTOR_SELECT_INPUT)
     LOGE("[proj] power-on: %s at %lu ms, then %u input keys\n",
-         PROJECTOR_POWER.name, (unsigned long)PROJECTOR_POWER.waitMs, (unsigned)N_INPUT);
+         PROJECTOR_POWER.key->name, (unsigned long)PROJECTOR_POWER.waitMs, (unsigned)N_INPUT);
   else
     LOGE("[proj] power-on: %s at %lu ms, input selection off (the projector finds HDMI itself)\n",
-         PROJECTOR_POWER.name, (unsigned long)PROJECTOR_POWER.waitMs);
+         PROJECTOR_POWER.key->name, (unsigned long)PROJECTOR_POWER.waitMs);
   while (millis() < PROJECTOR_POWER.waitMs) delay(10);
   send(PROJECTOR_POWER);
   next = 0;
