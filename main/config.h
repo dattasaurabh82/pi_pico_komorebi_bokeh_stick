@@ -93,6 +93,13 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 };
 // <<< projector_ir
 
+// ---------- Schedule: light and projector by the clock (evening_schedule/README.md) ----------
+// Build step 2 of 7: only the clock so far. NTP at boot is kept in the
+// RP2350's always-on timer, which survives a restart (sigh, watchdog), and
+// local time comes from this POSIX time zone rule (summer time included, no
+// network needed). Start and off times come in step 3.
+#define SCHEDULE_TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3"   // Berlin
+
 // ---------- WiFi (boot-time portal, see wifi_portal.h) ----------
 constexpr const char* WIFI_AP_SSID = "komorebi";
 constexpr const char* WIFI_AP_PASS = "komorebi";  // WPA2, min 8 chars

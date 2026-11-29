@@ -1,0 +1,25 @@
+// schedule.h: the evening schedule (evening_schedule/README.md).
+// Build step 2 of 7: the clock. The time from NTP is kept in the RP2350's
+// always-on timer, which keeps running across a restart (sigh, watchdog);
+// a boot without NTP gets the time back from there. Local time comes from
+// SCHEDULE_TIMEZONE in config.h.
+//
+// State lives in the power manager's scratch registers 0-5 (never flash);
+// the SDK uses 6 and 7 only for deep sleep, the core none of them.
+#pragma once
+#include <time.h>
+
+namespace schedule {
+// Call once in setup(), after the boot's NTP attempt (skyc.bootSync), before
+// display.begin(). ntpOk: NTP set the time just now.
+void clockAfterBoot(bool ntpOk);
+
+// The clock is known (from NTP now, or kept from an earlier NTP).
+bool haveClock();
+
+// Local time by SCHEDULE_TIMEZONE. False without a clock.
+bool localTime(struct tm& out);
+
+// One log line: "[sched] clock: 2026-11-29 16:31:05 CET, Sunday (<source>)".
+void logClock(const char* source);
+}

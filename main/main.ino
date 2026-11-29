@@ -22,6 +22,7 @@
 #include "wifi_portal.h"
 #include "sky.h"
 #include "projector.h"
+#include "schedule.h"
 #include "log.h"
 
 // Subclass only to read the video core's late-scanline counter (protected).
@@ -99,10 +100,12 @@ void setup() {
                          params.warmth, params.breeze, params.density, params.contrast, modeName());
   else if (wdReboot) LOGE("[boot] WATCHDOG REBOOT: the loop stalled >8 s, last stage %lu (see log.h)\n", (unsigned long)lastStage);
   else               LOGE("[boot] power-on / normal reset\n");
+  bool ntpOk = false;
   if (wifi.connected()) {
     skyc.setCredentials(wifi.ssid(), wifi.pass());
-    skyc.bootSync(10000);            // location, clock, weather. Still pre-DVI.
+    ntpOk = skyc.bootSync(10000);    // location, clock, weather. Still pre-DVI.
   }
+  schedule::clockAfterBoot(ntpOk);   // keep NTP time across restarts, or get it back
   STAGE(10); skyc.dumpSnapshot(Serial, modeName(), skyOffsets());
   STAGE(11); pushSky("boot");        // engine slides from baseline to these over SKY_SLEW_S
   if (sighReboot) engine.snapSkyToTargets();   // it was dark anyway: no 3-min drift after a sigh
@@ -207,7 +210,7 @@ void loop() {
          display.lateScanlines());
   }
   static uint32_t lastSkyLog = 0;
-  if (now - lastSkyLog > 600000) { lastSkyLog = now; skyc.logStatus(Serial); }
+  if (now - lastSkyLog > 600000) { lastSkyLog = now; skyc.logStatus(Serial); schedule::logClock("every 10 min"); }
 
   // --- the sigh: breathe out, reboot with dials kept, fetch fresh sky pre-DVI ---
   if (SKY_SIGH_MINUTES && now > SKY_SIGH_MINUTES * 60000UL && !engine.surpriseBusy() && !engine.sighDone()) {
