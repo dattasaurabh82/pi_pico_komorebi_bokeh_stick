@@ -13,3 +13,5 @@ __pycache__/
 # test-only leftovers: files the Claude app saves, screenshot and logger scripts
 Claude outputs/
 context/tui_shots/
+
+assets/temp_process_viz_artistic/*
