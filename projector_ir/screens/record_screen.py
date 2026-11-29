@@ -33,8 +33,7 @@ class RecordScreen(Screen):
     #footer { dock: bottom; height: auto; border-top: solid $panel-lighten-2; padding: 0 1; }
     """
     BINDINGS = [
-        Binding("space", "start", show=False, priority=True),
-        Binding("s", "stop", show=False, priority=True),
+        Binding("space", "start_or_stop", show=False, priority=True),
         Binding("r", "again", show=False, priority=True),
         Binding("escape", "back", show=False, priority=True),
         Binding("q", "app.quit", show=False, priority=True),
@@ -85,6 +84,9 @@ class RecordScreen(Screen):
                              on_message=lambda m, t: self.app.call_from_thread(self.on_message, m, t),
                              on_closed=lambda why: self.app.call_from_thread(self.on_lost, why))
         pr = lk.open()
+        if pr.program == link.BRIDGE_PROGRAM and not self.is_current:
+            lk.close()                     # left the screen meanwhile: let go of the port
+            return
         if pr.program != link.BRIDGE_PROGRAM:
             self.problem = {"busy": "Another program holds the Pico's port, often the Arduino IDE serial monitor. Close it."}.get(
                 pr.error, pr.error) if not pr.opened else ""
@@ -154,7 +156,7 @@ class RecordScreen(Screen):
             intro.append("1. Switch the projector off at the wall.\n")
             intro.append("2. Press 'space' at the moment you switch it back on.\n")
             intro.append("3. Use the remote as you normally would: Power first, then the keys that pick HDMI.\n")
-            intro.append("4. Press 's' when the picture is on HDMI.")
+            intro.append("4. Press 'space' again when the projector shows the test picture \"HDMI OK\".")
             if self.heard:
                 live.append(" ● ", style="green")
                 live.append("Receiver hears: ")
@@ -166,12 +168,13 @@ class RecordScreen(Screen):
             keys = [("space", "start: the projector gets power now"), ("escape", "back to Checks")]
         elif st == "recording":
             now = time.monotonic() - self.t0
-            intro.append("Use the remote now: Power first, then the keys that pick HDMI. Press 's' when the picture is on HDMI.")
+            intro.append("Use the remote now: Power first, then the keys that pick HDMI.\n"
+                         "Press 'space' again when the projector shows the test picture \"HDMI OK\".")
             status.append(f" ◌ Recording, {seconds(now)} since power-on.", style="bold yellow")
-            keys = [("s", "stop: the picture is on HDMI, go to Edit"), ("escape", "back to Checks, throws this recording away")]
+            keys = [("space", "stop: the test picture is on the wall, go to Edit"), ("escape", "back to Checks, throws this recording away")]
         elif st == "stopped":
             status.append(" ● No keys recorded.", style="bold red")
-            intro.append("The receiver heard no key between 'space' and 's'. Point the remote at the receiver and try again.",
+            intro.append("The receiver heard no key between start and stop. Point the remote at the receiver and try again.",
                          style="grey50")
             keys = [("r", "record again"), ("escape", "back to Checks")]
         if self.rec.noise and st in ("recording", "stopped"):
@@ -191,6 +194,13 @@ class RecordScreen(Screen):
         self.query_one("#footer", Static).update(foot)
 
     # ---------- keys ----------
+
+    def action_start_or_stop(self) -> None:
+        """'space' starts a recording, and 'space' again stops it."""
+        if self.state == "recording":
+            self.action_stop()
+        elif self.state == "ready":
+            self.action_start()
 
     def action_start(self) -> None:
         if self.state != "ready":

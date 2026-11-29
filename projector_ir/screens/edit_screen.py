@@ -111,6 +111,7 @@ class EditScreen(Screen):
         self.selected = 0
         self.link: link.BridgeLink | None = None
         self.link_state = "connecting"     # connecting, ok, or why not
+        self.connecting = False            # a connect worker is running
         self.note = ""                     # one-line feedback after an action
 
     def compose(self) -> ComposeResult:
@@ -123,7 +124,7 @@ class EditScreen(Screen):
     def on_mount(self) -> None:
         self.app.last_sequence = self.seq
         self.refresh_view()
-        self.connect()
+        # no connect here: on_screen_resume runs on the first show as well
 
     def on_unmount(self) -> None:
         if self.link:
@@ -131,14 +132,30 @@ class EditScreen(Screen):
 
     # ---------- link, only for 'x' ----------
 
-    @work(thread=True, exclusive=True, group="link")
+    def start_connect(self) -> None:
+        """Opens the link unless one is open or being opened (only one may hold the port)."""
+        if self.link or self.connecting:
+            return
+        self.connecting = True
+        self.link_state = "connecting"
+        self.connect()
+
+    @work(thread=True, group="link")
     def connect(self) -> None:
         lk, why = link.open_bridge(self.port_override,
                                    on_message=lambda m, t: self.app.call_from_thread(self.on_message, m),
                                    on_closed=lambda why: self.app.call_from_thread(self.on_lost, why))
+        self.app.call_from_thread(self.connected, lk, why)
+
+    def connected(self, lk, why: str) -> None:
+        self.connecting = False
+        if not self.is_current:            # left the screen meanwhile: let go of the port
+            if lk:
+                lk.close()
+            return
         self.link = lk
         self.link_state = "ok" if lk else why
-        self.app.call_from_thread(self.refresh_view)
+        self.refresh_view()
 
     def on_message(self, msg: dict) -> None:
         if msg.get("t") == "sent":
@@ -232,6 +249,9 @@ class EditScreen(Screen):
             n = len(self.seq.inputs)
             kind = "Power only" if n == 0 else f"Power and {n} input key{'s' if n != 1 else ''}"
             status.append(f" ● {kind}, last key {seconds(last)} after power-on.", style="bold green")
+            if self.seq.runs:
+                status.append(f"\n   Since the last change: {self.seq.tally}.",
+                              style="green" if self.seq.good_runs == self.seq.runs else "yellow")
         if self.note:
             status.append("\n   " + self.note, style="grey50")
         if self.link_state not in ("ok", "connecting"):
@@ -329,6 +349,7 @@ class EditScreen(Screen):
         sel = self.current()
         if sel and sel.held_s:
             sel.keep_hold = not sel.keep_hold
+            self.seq.changed()
             self.refresh_view()
 
     def action_send(self) -> None:
@@ -341,7 +362,17 @@ class EditScreen(Screen):
     def action_continue(self) -> None:
         if not self.seq.power or not all(s.key.sendable for s in self.seq.steps()):
             return
-        self.app.notify("Replay comes with build step 5.", timeout=4)
+        if self.link:                      # Replay opens its own link
+            self.link.close()
+            self.link = None
+        from screens.replay_screen import ReplayScreen
+        self.app.push_screen(ReplayScreen(self.seq, self.port_override))
+
+    def on_screen_resume(self) -> None:
+        """First show, or back from Replay: open the link for 'x'."""
+        self.note = ""
+        self.start_connect()
+        self.refresh_view()
 
     def action_back(self) -> None:
         if self.link:

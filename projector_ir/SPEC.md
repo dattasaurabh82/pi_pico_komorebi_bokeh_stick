@@ -64,7 +64,7 @@ flowchart LR
   C --> D["Edit"]
   D --> E["Replay"]
   E -->|"not on HDMI"| D
-  E -->|"5 good runs"| F["Save profile"]
+  E -->|"on HDMI"| F["Save profile"]
   B -->|"pick one"| G["Build and flash"]
   F --> G
 ```
@@ -89,7 +89,7 @@ projector_ir/
   profiles.py      load and save profiles
   config_block.py  reads and writes the block in config.h
   build.py         arduino-cli build, BOOTSEL reset, copy to the drive
-  screens/         one file per screen (checks_screen.py, record_screen.py, edit_screen.py so far)
+  screens/         one file per screen (checks_screen.py, record_screen.py, edit_screen.py, replay_screen.py so far)
   bridge/          the learning program for the Pico (bridge.ino)
   profiles/        one JSON file per projector
   builds/          built .uf2 files, gitignored
@@ -166,7 +166,7 @@ Keys: `r` checks again, `i` installs the selected missing item (after a yes), `e
 
 ### Profiles (home)
 
-A list of the profiles in [profiles/](profiles/), one line each: name, kind (Power only, or Power and input), number of input keys, verified runs and date.
+A list of the profiles in [profiles/](profiles/), one line each: name, kind (Power only, or Power and input), number of input keys, and how its last Replay runs went.
 
 Keys:
 
@@ -184,10 +184,10 @@ It also states the wiring it expects: IR receiver output on GP22 (pin 29), recei
 
 ### Record
 
-1. The screen says: "Switch the projector off at the wall. Press `space` at the moment you switch it on, then use the remote as you normally would: Power first, then the keys that pick HDMI. Press `s` when the picture is on HDMI."
+1. The screen says: "Switch the projector off at the wall. Press 'space' at the moment you switch it back on, then use the remote as you normally would: Power first, then the keys that pick HDMI. Press 'space' again when the projector shows the test picture "HDMI OK"."
 2. `space` sets the start time (projector power-on).
 3. Every key from the receiver appears live as a row: time since start, readable key name, protocol, address, command.
-4. `s` stops and opens [Edit](#edit).
+4. `space` again stops and opens [Edit](#edit). One key for start and stop: people reach for the same key to stop.
 
 How rows are formed:
 
@@ -230,9 +230,17 @@ The waits a person recorded are their human reaction times, so they are on the s
 
 1. "Switch the projector off at the wall. Press `space` at the moment you switch it on."
 2. The tool sends each row through the Pico at its time, and shows each one as it goes out.
-3. When the last key is sent: "Is the picture on HDMI? `y` / `n`".
-4. `y` counts a good run. `n` resets the count and offers to go back to [Edit](#edit).
-5. Five good runs in a row turn the profile green ("verified"), with the date.
+3. When the last key is sent: "Does the projector show the test picture "HDMI OK"? 'y' / 'n'".
+4. Each answer is tallied: "Since the last change: worked in 2 of 3 Replay runs". There is no required number of runs: people decide when it is reliable enough. After a `n` the screen suggests adjusting the waits in [Edit](#edit).
+5. `escape` during a run stops it (not counted) and goes back to Edit. `enter` goes on to Save at any time.
+7. Before a run, `up` / `down` and `x` send single keys, to check each one alone.
+
+Only one screen holds the Pico's port at a time: Edit lets go of it before Replay opens, and takes it back on return. A screen left while it was still connecting closes that connection again.
+
+Any change on Edit that changes what gets sent (a wait, a delete, a new Power key, the hold) starts the tally again. A rename or the toggle mark does not.
+
+> [!Note]
+> **The test picture is the proof.** Version 2 of the learning program shows a still picture on HDMI ("HDMI OK", a frame around the edges, four colour bars). So "on HDMI" means the projector really shows the Pico's picture, not just an empty HDMI input with "No Signal".
 
 With a key marked as a toggle, the screen reminds: "Power is a toggle. If the projector was already on, this run switches it off."
 
@@ -308,9 +316,10 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
     { "key": "Up", "wait_ms": 1500 },
     { "key": "OK", "wait_ms": 1500 }
   ],
-  "verified": {
+  "replay": {
     "runs": 5,
-    "date": "2026-11-28"
+    "on_hdmi": 5,
+    "last_on_hdmi": "2026-11-28"
   },
   "notes": "Starts on the first input after power loss. The source list wraps, so Up lands on HDMI."
 }
@@ -331,7 +340,7 @@ The first two profiles come from what we already know:
 
 ## The learning program on the Pico
 
-[bridge/bridge.ino](bridge/bridge.ino) merges what `ir_capture` and `ir_send` do. No video, no WiFi. IR receiver on GP22, IR LED on GP21 at 12 mA drive, IRremote with the LED feedback off (the Pico 2 W's LED sits on the WiFi chip).
+[bridge/bridge.ino](bridge/bridge.ino) merges what `ir_capture` and `ir_send` do, and (version 2) draws a still test picture on HDMI once at start; core 1 keeps sending it, core 0 only does IR and serial. No WiFi. IR receiver on GP22, IR LED on GP21 at 12 mA drive, IRremote with the LED feedback off (the Pico 2 W's LED sits on the WiFi chip).
 
 > [!Note]
 > Tested on `2026-11-28` with the AliExpress YG300 and its remote: every key received with the right code, a held key as repeats, Power, Source, Up, OK sent by protocol switched the projector on and to HDMI, Power sent as raw timings switched it on, garbage and an unsupported protocol answered with `error`. One fix open: see [Open points](#open-points).
@@ -341,7 +350,7 @@ It talks JSON, one message per line, at 115200 baud. Raw frames are limited to 2
 From the Pico to the tool:
 
 ```json
-{ "t": "hello", "program": "projector_ir bridge", "version": 1, "receiver_pin": 22, "led_pin": 21 }
+{ "t": "hello", "program": "projector_ir bridge", "version": 2, "receiver_pin": 22, "led_pin": 21, "picture": true }
 { "t": "rx", "protocol": "NEC", "address": "0x00", "command": "0xA8", "repeat": false }
 { "t": "rx", "protocol": "RAW", "seen_as": "UNKNOWN", "khz": 38, "raw": [9000, 4500, 560, 560] }
 { "t": "sent", "id": 7, "took_us": 67800 }
@@ -465,7 +474,7 @@ Each step is built, tested on the Pico, and this spec updated before the next.
    8. **Spec and RESUME** updated, then commit.
 3. ✅ **Serial link and Record**: built and tested by hand with the remote and the projector `2026-11-29` (`link.py` BridgeLink, `recording.py`, `screens/record_screen.py`). Tested without the remote: connects to the learning program, space starts, rows and repeats and noise counted from fed messages, s stops, escape goes back and Checks runs again. Until Profiles exists (step 6), `enter` on Checks goes straight to Record.
 4. ✅ **Edit**: built and checked by hand `2026-11-29` (`sequence.py`, `screens/edit_screen.py`). Record's `s` opens it. Tested without the Pico: waits, rename (also refused when the name is taken), delete keeps the other times, make Power with the confirm, hold on and off, escape back.
-5. **Replay**: five runs on the AliExpress YG300.
+5. ✅ **Replay**: built and checked by hand `2026-11-29` (`screens/replay_screen.py`, tally in `sequence.py`). Edit's `enter` opens it and hands the port over. After his first check: one key (`space`) starts and stops a recording, the five-run rule is gone (just a tally), `x` on Replay, and the learning program version 2 shows the test picture. Checks says yellow "older version" for version 1. Receiving IR while the test picture runs works too (checked by hand).
 6. **Profiles**: home screen, save, load, the first two profiles.
 7. **Changes to main/**: protocol-generic sending and the markers, tested with a real power-on. The Power and input split is already in.
 8. **Build and flash**: temporary copy, `builds/`, BOOTSEL reset, the `w` key.

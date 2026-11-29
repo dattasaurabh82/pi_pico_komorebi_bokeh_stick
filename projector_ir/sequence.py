@@ -66,6 +66,25 @@ class Sequence:
         self.power = power
         self.inputs = inputs or []
         self.assumed_power = False   # True while Power is only the first recorded key
+        self.runs = 0                # Replay runs since the last change
+        self.good_runs = 0           # of those, how many landed on HDMI
+        self.last_good_on = ""       # date of the last run that landed on HDMI
+
+    def changed(self) -> None:
+        """Anything that changes what gets sent starts the Replay tally again."""
+        self.runs = 0
+        self.good_runs = 0
+        self.last_good_on = ""
+
+    def record_run(self, on_hdmi: bool, today: str) -> None:
+        self.runs += 1
+        if on_hdmi:
+            self.good_runs += 1
+            self.last_good_on = today
+
+    @property
+    def tally(self) -> str:
+        return f"worked in {self.good_runs} of {self.runs} Replay run{'s' if self.runs != 1 else ''}"
 
     # ---------- from a recording ----------
 
@@ -137,10 +156,12 @@ class Sequence:
     def change_wait(self, step: Step, delta: float) -> None:
         low = 0.0 if step is self.power else MIN_WAIT_S
         step.wait_s = round(max(low, step.wait_s + delta), 1)
+        self.changed()
 
     def delete(self, step: Step) -> None:
         """Removes a step; every other step keeps its time since power-on."""
         timed = [(t, s) for t, s in zip(self.at_times(), self.steps()) if s is not step]
+        self.changed()
         if self.power is not None and self.power is not step:
             self._set_from_times(timed)
             return
@@ -156,6 +177,7 @@ class Sequence:
         timed = list(zip(self.at_times(), self.steps()))
         idx = next(n for n, (_, s) in enumerate(timed) if s is step)
         self._set_from_times(timed[idx:])
+        self.changed()
         step.key.toggle = True
         if step.key.name.startswith("key "):
             step.key.name = "Power"
