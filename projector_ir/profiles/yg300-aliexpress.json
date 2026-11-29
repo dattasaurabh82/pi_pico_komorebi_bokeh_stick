@@ -47,8 +47,8 @@
     "gap_ms": 1500
   },
   "replay": {
-    "runs": 1,
-    "on_hdmi": 1,
+    "runs": 2,
+    "on_hdmi": 2,
     "last_on_hdmi": "2026-11-29"
   },
   "notes": "Starts on the first input after a power loss. The source list wraps, so Up lands on HDMI. Verified on the wall with main/ on 2026-11-29. Power off is a simple toggle, one press."
