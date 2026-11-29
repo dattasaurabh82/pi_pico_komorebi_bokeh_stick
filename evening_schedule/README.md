@@ -20,6 +20,7 @@ Spec written `2026-11-29`. No code yet. It replaces the first proposal, which st
 - [Build steps](#build-steps)
 - [Bench tests](#bench-tests)
 - [Step 2 test](#step-2-test)
+- [Step 3 test](#step-3-test)
 - [Later, not now](#later-not-now)
 - [Background](#background)
   - [The first plan, by the light sensor](#the-first-plan-by-the-light-sensor)
@@ -184,7 +185,7 @@ New lines start with `[sched]`. Planned:
 
 - [x] **1. Spec**: this document (`2026-11-29`).
 - [x] **2. Clock** (`2026-11-29`): `main/schedule.h` / `schedule.cpp`, `schedule::clockAfterBoot()` after the boot's NTP in `main.ino`, `SCHEDULE_TIMEZONE` in `config.h`, the clock in the log at boot and every 10 min. Tested on the Kleinanzeigen Pico, see [Step 2 test](#step-2-test).
-- [ ] **3. Resting**: the state in the scratch registers, restart into Resting, the slow loop, waking at the start time.
+- [x] **3. Resting** (`2026-11-29`): the state in the scratch registers, `schedule::restIfResting()` first in `setup()`, `schedule::restNow()`, the slow loop with a log line a minute, the restart into Running at the start time with Power (`schedule::takeStartFlag()`), `schedule::insideWindow()` and `schedule::nextStart()` (weekends, summer time, a window past midnight). `SCHEDULE_ENABLED`, `SCHEDULE_START`, `SCHEDULE_OFF`, `SCHEDULE_SKIP_WEEKENDS` in `config.h`. Nothing goes into Resting by itself yet: that is steps 4 and 5. See [Step 3 test](#step-3-test).
 - [ ] **4. Off time**: the off fade, `projector::switchOff()`, restart into Resting.
 - [ ] **5. Switch-on**: the window and weekend decision, "no clock" and "schedule off".
 - [ ] **6. Bench tests**: below, on both projectors.
@@ -227,8 +228,34 @@ On the Kleinanzeigen Pico, projector unplugged, `2026-11-29`. Temp copies of `ma
 1. **First boot**: NTP sets the clock and the always-on timer. Local time, CET and the weekday are right (the Mac's clock in the log prefix agrees).
 2. **Across a sigh restart the timer kept the time**: 9 ms off NTP afterwards.
 3. **A restart without WiFi gets the time back from the timer** alone, right to the second.
-4. **Found on the way**: the timer even survives a reflash, but it stands still while the Pico waits in its USB flashing mode: about 8.8 s behind after each flash. The next NTP corrects it; without WiFi the clock would be that many seconds late until then. Harmless for start and off times.
+4. **Found on the way**: the timer even survives a reflash, but it runs about 9 s **ahead** after each flash (`+8911 ms off`, positive means the timer was ahead of NTP). The next NTP corrects it; without WiFi the clock would be that many seconds early until then. Harmless for start and off times. Corrected `2026-11-29` after step 3 showed it: the first write-up said behind.
 5. **Boot lines right after a restart can be lost on the Mac**: the Pico prints before the Mac has the port back. For the test a 4 s wait at boot was added to the temp copy; `main/` is unchanged.
+
+---
+
+## Step 3 test
+
+Same bench, `2026-11-29`. A temp copy of `main/` with the start set a few minutes ahead and a test-only hook that rests right after the first boot (not in the repo):
+
+```text
+16:42:03 [sky] ntp set
+16:42:08 [sched] clock: 2026-11-29 16:42:08 CET, Sunday (from the always-on timer, no NTP)
+16:42:08 [sched] resting until Sunday 16:45: no video, WiFi off, 48 MHz
+16:43:08 [sched] resting (Sunday 16:43), next start Sunday 16:45 (in 0 h 02 min)
+16:45:05 [boot] start time: the projector gets Power
+16:45:05 [proj] 4897 ms: sent Power (NEC 0x00 0xA8)
+16:45:14 [sched] clock: 2026-11-29 16:45:14 CET, Sunday (from NTP; the always-on timer was +23 ms off)
+16:45:17 [proj] done: input keys sent, the projector should be on HDMI
+...
+16:47:27 [sched] clock: 2026-11-29 16:47:36 CET, Sunday (from the always-on timer, no NTP)
+16:47:27 [sched] resting until Sunday 16:51: no video, WiFi off, 48 MHz
+16:51:03 [boot] restart from Resting at the start time
+```
+
+1. **Into Resting**: restart, the time from the always-on timer, no WiFi, no video, 48 MHz, a line a minute.
+2. **At the start time**: restart into Running, Power at once (the projector was unplugged for this test), NTP (23 ms off after 3 minutes of rest), the input keys, the light.
+3. **A restart while resting comes back resting**: a reflash during Resting booted straight back into Resting, no IR, no WiFi.
+4. **Fixed on the way**: the boot after the start-time restart said "WATCHDOG REBOOT: the loop stalled", because the restart goes through the watchdog. It now says "restart from Resting at the start time".
 
 ---
 

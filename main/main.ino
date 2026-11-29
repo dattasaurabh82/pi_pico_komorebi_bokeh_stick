@@ -85,6 +85,7 @@ void setup() {
   // come before WiFi. Waits up to 2 s for a host, as wifi.boot() does.
   Serial.begin(115200);
   for (uint32_t t = millis(); !Serial && millis() - t < 2000;) delay(10);
+  schedule::restIfResting();   // Resting: wait for the start time here, then restart. No WiFi, no video.
   // Projector: only a real power-on gets the IR sequence. Sigh, watchdog,
   // portal and flash reboots are soft resets, the projector is already on.
   static const char* RESET_NAME[] = { "unknown", "power-on", "run pin", "soft reboot",
@@ -93,11 +94,14 @@ void setup() {
   bool sighPending = (watchdog_hw->scratch[2] & 0xFFFFFF00) == SIGH_MAGIC;
   bool coldBoot = why == RP2040::PWRON_RESET && !wdReboot && !sighPending;
   LOGE("[boot] reset reason: %s\n", RESET_NAME[why]);
-  projector::boot(coldBoot);   // cold boot: sends Power now, before WiFi
+  bool startTime = schedule::takeStartFlag();   // restarted from Resting at the start time
+  if (startTime) LOGE("[boot] start time: the projector gets Power\n");
+  projector::boot(coldBoot || startTime);   // sends Power now, before WiFi
   wifi.boot(); // connect, or portal, or time out. MUST precede display.begin().
   bool sighReboot = restoreStateAfterReboot();
   if (sighReboot)   LOGE("[boot] sigh reboot: dials restored (warmth %d breeze %d density %d contrast %d, %s)\n",
                          params.warmth, params.breeze, params.density, params.contrast, modeName());
+  else if (startTime) LOGE("[boot] restart from Resting at the start time\n");
   else if (wdReboot) LOGE("[boot] WATCHDOG REBOOT: the loop stalled >8 s, last stage %lu (see log.h)\n", (unsigned long)lastStage);
   else               LOGE("[boot] power-on / normal reset\n");
   bool ntpOk = false;

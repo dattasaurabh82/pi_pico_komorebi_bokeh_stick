@@ -94,10 +94,17 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 // <<< projector_ir
 
 // ---------- Schedule: light and projector by the clock (evening_schedule/README.md) ----------
-// Build step 2 of 7: only the clock so far. NTP at boot is kept in the
-// RP2350's always-on timer, which survives a restart (sigh, watchdog), and
-// local time comes from this POSIX time zone rule (summer time included, no
-// network needed). Start and off times come in step 3.
+// Running between start and off time, Resting (no video, WiFi off, 48 MHz)
+// the rest of the day. NTP at boot is kept in the RP2350's always-on timer,
+// which survives a restart (sigh, watchdog); local time comes from the POSIX
+// time zone rule below (summer time included, no network needed).
+// Build step 3 of 7: Resting and the start time. The off time and the
+// switch-on decision come in steps 4 and 5; until then nothing goes into
+// Resting by itself.
+constexpr bool    SCHEDULE_ENABLED       = true;      // false: run all the time, as before
+constexpr uint8_t SCHEDULE_START[2]      = {16, 0};   // hour, minute: light and projector on
+constexpr uint8_t SCHEDULE_OFF[2]        = {21, 0};   // hour, minute: both off, the Pico rests
+constexpr bool    SCHEDULE_SKIP_WEEKENDS = false;     // true for the office: no Saturday, Sunday
 #define SCHEDULE_TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3"   // Berlin
 
 // ---------- WiFi (boot-time portal, see wifi_portal.h) ----------
