@@ -185,7 +185,7 @@ All in mm, in the coordinates of `komorebi-box`: Y is up, the lens face is +Z, t
     "receiver_x": -36.55,
     "led": [-51.2, 43.35],
     "block_z": [-80.0, -74.7],
-    "cap_z": [-89.7, -84.0]
+    "cap_z": [-90.6, -84.0]
   },
   "holes": {
     "m3_insert": 4.0,
@@ -253,7 +253,7 @@ In `komorebi-cage`: 22 components, 23 pieces with the second strap. One of them 
 | Wago bracket | `Wago holder: bracket` | 1 | 49.1 x 33.4 x 9.4 | Two pads, a back frame, seats for two Wagos and a boss with an insert. Prints on its wall face, see [Wago holder](#wago-holder) |
 | Wago clamp bar | `Wago holder: clamp bar` | 1 | 20.2 x 7 x 2.4 | Flat bar with one hole, narrow where it crosses the Wagos |
 | IR inner block | `IR holder: inner block` | 1 | 31.4 x 8.2 x 7.8 | Block inside the rear frame: seat for the LED, two inserts, two tongues for the slot, a window for the receiver's legs. See [IR holder](#ir-holder) |
-| IR outer cap | `IR holder: outer cap` | 1 | 24 x 13 x 5.7 | Band with two holes and a small housing for the receiver, outside on the rear frame |
+| IR outer cap | `IR holder: outer cap` | 1 | 24 x 13 x 6.6 | Band with two holes and a small housing for the receiver, outside on the rear frame. The lips at its window are chamfered underneath |
 | Sensor module | `Light sensor module: plate` | 1 | 44 x 44 x 4 | Plate with the dome hole and a seat for the sensor's flange |
 
 How it is built:
@@ -393,7 +393,8 @@ An IR receiver VS1838B and a 5 mm IR LED, added by Saurabh on `2026-11-29`. The 
 - **The block holds the LED.** The LED goes in from the wall side before the block is mounted, then the wall keeps it in. It sits behind the knob's mullion. Its tip stands 4.4 mm out of the block. Its legs are bent flat and leave the block sideways in a channel.
 - **Two tongues on the block sit in the slot** and keep the holder level.
 - **Both models are edited for it.** `IR-Receiver-vs1838b` has its legs bent back. `White - IR LED` has a new component `Legs, bent`, the straight anode and cathode are hidden, not deleted.
-- **Both parts print flat.** The cap on its wall face, the block on its inner face.
+- **Both parts print flat, without supports.** The cap on its wall face: the side with the two screw holes and the open pocket. The block on its inner face: the side without the tongues. From Fusion they arrive in the slicer the other way up, so use Place on face.
+- **The three lips at the cap's window are chamfered underneath,** at 45 degrees. Nothing hangs flat.
 
 > [!Important]
 > **Where the projector's own IR eye sits is not known.** The LED points straight at the projector's back from 22 mm. Check with the real projector that it reacts.
@@ -532,7 +533,7 @@ Saurabh on `2026-11-25`, with almost everything printed except the front grill:
 
 ## Checks
 
-Done on `2026-11-25` in `komorebi-cage` version 29 and `komorebi-box` version 57, by cutting the bodies with each other.
+Done on `2026-11-25` in `komorebi-cage` version 30 and `komorebi-box` version 59, by cutting the bodies with each other.
 
 - **No printed part cuts into another printed part.** All 22 pieces against each other. The slot style of the grill is left out, it lies in the place of the truss one.
 - **The blower, the two Wagos, the DC plug, the HDMI plug and the four new holder parts cut into nothing they should not.** The plugs sit in the projector's jacks, as before.
@@ -589,7 +590,7 @@ From `2026-11-23`, not checked again:
 - [ ] **Which front grill.** Truss bays or slot rows. Saurabh prints both and decides. Then the other one leaves the file and the docs.
 - [ ] **Grill in front of the projector's front vent.** Two braces and one post cross the vent, the rest is open. Not checked with the projector running.
 - [ ] **Head of the camera screw.** No model. A head up to 21 mm across clears the lip of the grill.
-- [ ] **[cad/build_cage.py](cad/build_cage.py) is behind the cage.** Bring it up to version 29 or retire it, see [Fusion traps](#fusion-traps).
+- [ ] **[cad/build_cage.py](cad/build_cage.py) is behind the cage.** Bring it up to version 30 or retire it, see [Fusion traps](#fusion-traps).
 - [x] **Lips or loose stops.** Decided on `2026-11-25`: fewer lips, the grill is the front stop, see [Projector stops](#projector-stops).
 - [x] **Snap hooks against the real board.** The snap arms are gone, a clamp bar holds the board, see [Buck tray](#buck-tray).
 
@@ -608,7 +609,7 @@ Print:
 5. **`Blower holder: bracket`** and **`Blower holder: clamp bar`:** after the heat sink is measured. The bracket lies on its wall face, Z reads 32.2 in the slicer.
 6. **`Cage: front grill`** and **`Cage: front grill, slots`:** print both, then pick one.
 7. **`Wago holder: bracket`** and **`Wago holder: clamp bar`.** The bracket lies on its wall face, Z reads 9.4 in the slicer.
-8. **`IR holder: inner block`** and **`IR holder: outer cap`.** The block lies on its inner face, the cap on its wall face.
+8. **`IR holder: inner block`** and **`IR holder: outer cap`.** Supports off. The block lies on its inner face, Z reads 7.8. The cap lies on its wall face, Z reads 6.6.
 
 Change by hand on the printed parts:
 
@@ -674,3 +675,4 @@ Change by hand on the printed parts:
 
 - Saurabh added an IR receiver and an IR LED. IR holder for them: an outer cap and an inner block, clamped through a slot of the port rear frame with two M3 x 12. No cage part changed. Both models edited: legs bent. 130 fastener models, 131 fasteners. `komorebi-cage` version 29, `komorebi-box` version 57.
 - [assets/cage-12-ir-holder-outside.png](assets/cage-12-ir-holder-outside.png) and [assets/cage-13-ir-holder-inside.png](assets/cage-13-ir-holder-inside.png) are new. The other pictures are from `2026-11-25` and do not show the IR holder.
+- In the slicer the two IR parts came in upside down and got supports. The print faces are written down now. The cap's three window lips hung flat by 1.2 mm: chamfered underneath, the cap is 6.6 deep. `komorebi-cage` version 30, `komorebi-box` version 59.
