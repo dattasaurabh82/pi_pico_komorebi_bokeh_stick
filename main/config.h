@@ -74,20 +74,20 @@ struct ProjectorStep {
 // The AliExpress YG300 profile: Source worked 7 s after Power, the source list
 // opens on the first input and wraps, so Up lands on HDMI.
 
-// >>> projector_ir: written by projector_ir/main.py, profile "yg300-aliexpress".
+// >>> projector_ir: written by projector_ir/main.py, profile "test".
 // Edit with the tool, not by hand: the tool rewrites everything up to the end marker.
 constexpr ProjectorKey IR_KEY_POWER  = {"Power",  "NEC", 0x00, 0xA8, nullptr, 0};
 constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, nullptr, 0};
 constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, nullptr, 0};
 constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, nullptr, 0};
 
-constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 3000, 0};
+constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 2000, 0};
 
 constexpr bool          PROJECTOR_SELECT_INPUT = true;
 constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
-  {&IR_KEY_SOURCE, 8000, 0},
-  {&IR_KEY_UP,     1500, 0},
-  {&IR_KEY_OK,     1500, 0},
+  {&IR_KEY_SOURCE, 5400, 0},
+  {&IR_KEY_UP,     1400, 0},
+  {&IR_KEY_OK,     1000, 0},
 };
 // <<< projector_ir
 
