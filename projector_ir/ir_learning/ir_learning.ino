@@ -1,4 +1,4 @@
-// bridge: the learning program for projector_ir (see ../SPEC.md).
+// ir_learning: the learning program for projector_ir (see ../SPEC.md).
 //
 // Reports every remote key the IR receiver sees, and sends keys from the
 // IR LED when asked. Shows a still test picture on HDMI ("HDMI OK"), so the
@@ -17,7 +17,7 @@
 //   PicoDVI - Adafruit Fork (tested with 1.3.2).
 //
 // Pico to computer:
-//   {"t":"hello","program":"projector_ir bridge","version":1,"receiver_pin":22,"led_pin":21}
+//   {"t":"hello","program":"projector_ir learning program","version":3,"receiver_pin":22,"led_pin":21,"picture":true}
 //   {"t":"rx","protocol":"NEC","address":"0x00","command":"0xA8","repeat":false}
 //   {"t":"rx","protocol":"RAW","seen_as":"UNKNOWN","khz":38,"raw":[9000,4500,560]}
 //   {"t":"sent","id":7,"took_us":67800}
@@ -37,7 +37,7 @@ static const uint8_t  PIN_SEND    = 21; // (27)
 static const uint16_t RAW_MAX     = 200; // longest raw frame we send (mark and space values)
 static const uint8_t  RAW_KHZ     = 38;  // carrier for raw frames: the receiver cannot measure it
 static const uint8_t  REPEATS_MAX = 20;
-static const int      VERSION     = 2;    // 2: shows the HDMI test picture
+static const int      VERSION     = 3;    // 2: HDMI test picture, 3: renamed from "bridge"
 
 // 320x240, 8-bit paletted, double-buffered, DVI Sock pins (as in main/).
 // Drawn once in setup(); core 1 keeps sending it, core 0 only does IR and serial.
@@ -52,7 +52,7 @@ static uint16_t rawSend[RAW_MAX];
 // ---------- output ----------
 
 static void sendHello() {
-  Serial.printf("{\"t\":\"hello\",\"program\":\"projector_ir bridge\",\"version\":%d,"
+  Serial.printf("{\"t\":\"hello\",\"program\":\"projector_ir learning program\",\"version\":%d,"
                 "\"receiver_pin\":%u,\"led_pin\":%u,\"picture\":%s}\n",
                 VERSION, PIN_RECEIVE, PIN_SEND, picture ? "true" : "false");
 }

@@ -21,10 +21,15 @@ def seconds(t: float) -> str:
     return f"{t:.1f} s"
 
 
-def footer_text(keys: list[tuple[str, str]]) -> Text:
+def footer_text(keys: list[tuple[str, str]], working: bool = False) -> Text:
+    """One key per line. While working, the keys are shown greyed out under a
+    note: they do nothing until the work is done (quit included)."""
     foot = Text()
+    if working:
+        foot.append("Working, keys wait until it is done.\n", style="bold yellow")
     for n, (k, what) in enumerate(keys):
-        foot.append(k, style="bold"); foot.append(": " + what)
+        foot.append(k, style="bold grey42" if working else "bold")
+        foot.append(": " + what, style="grey42" if working else "")
         if n < len(keys) - 1:
             foot.append("\n")
     return foot
@@ -75,6 +80,7 @@ class ProfilesScreen(Screen):
         Binding("e", "edit", show=False, priority=True),
         Binding("enter", "replay", show=False, priority=True),
         Binding("b", "build", show=False, priority=True),
+        Binding("l", "learning", show=False, priority=True),
         Binding("escape", "back", show=False, priority=True),
         Binding("q", "app.quit", show=False, priority=True),
     ]
@@ -156,7 +162,8 @@ class ProfilesScreen(Screen):
             keys += [("enter", "replay the selected profile"),
                      ("e", "edit the selected profile"),
                      ("b", "build komorebi with it and flash it")]
-        keys += [("escape", "back to Checks"), ("q", "quit")]
+        keys += [("l", "flash the learning program onto the Pico (for Record and Replay)"),
+                 ("escape", "back to Checks"), ("q", "quit")]
         self.query_one("#footer", Static).update(footer_text(keys))
 
     # ---------- keys ----------
@@ -207,7 +214,12 @@ class ProfilesScreen(Screen):
     def action_build(self) -> None:
         sel = self.current()
         if sel and not sel.problem:
-            self.app.notify("Build and flash comes with build step 8.", timeout=4)
+            from screens.build_screen import BuildScreen
+            self.app.push_screen(BuildScreen(sel, self.port_override))
+
+    def action_learning(self) -> None:
+        from screens.build_screen import BuildScreen
+        self.app.push_screen(BuildScreen(None, self.port_override))
 
     def action_back(self) -> None:
         self.app.pop_screen()

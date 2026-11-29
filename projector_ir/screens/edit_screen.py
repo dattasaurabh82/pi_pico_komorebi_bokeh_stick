@@ -109,7 +109,7 @@ class EditScreen(Screen):
         self.seq = seq
         self.port_override = port_override
         self.selected = 0
-        self.link: link.BridgeLink | None = None
+        self.link: link.LearningLink | None = None
         self.link_state = "connecting"     # connecting, ok, or why not
         self.connecting = False            # a connect worker is running
         self.note = ""                     # one-line feedback after an action
@@ -142,7 +142,7 @@ class EditScreen(Screen):
 
     @work(thread=True, group="link")
     def connect(self) -> None:
-        lk, why = link.open_bridge(self.port_override,
+        lk, why = link.open_learning(self.port_override,
                                    on_message=lambda m, t: self.app.call_from_thread(self.on_message, m),
                                    on_closed=lambda why: self.app.call_from_thread(self.on_lost, why))
         self.app.call_from_thread(self.connected, lk, why)
