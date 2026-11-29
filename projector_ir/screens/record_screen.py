@@ -168,12 +168,11 @@ class RecordScreen(Screen):
             now = time.monotonic() - self.t0
             intro.append("Use the remote now: Power first, then the keys that pick HDMI. Press 's' when the picture is on HDMI.")
             status.append(f" ◌ Recording, {seconds(now)} since power-on.", style="bold yellow")
-            keys = [("s", "stop: the picture is on HDMI"), ("escape", "back to Checks, throws this recording away")]
+            keys = [("s", "stop: the picture is on HDMI, go to Edit"), ("escape", "back to Checks, throws this recording away")]
         elif st == "stopped":
-            n = len(self.rec.rows)
-            status.append(f" ● Recorded {n} key{'s' if n != 1 else ''}.", style="bold green")
-            intro.append("Edit, where you name the keys and set the waits, comes with build step 4.\n"
-                         "Until then this recording stays in the tool while it runs.", style="grey50")
+            status.append(" ● No keys recorded.", style="bold red")
+            intro.append("The receiver heard no key between 'space' and 's'. Point the remote at the receiver and try again.",
+                         style="grey50")
             keys = [("r", "record again"), ("escape", "back to Checks")]
         if self.rec.noise and st in ("recording", "stopped"):
             status.append(f"\n   IR noise ignored: {self.rec.noise}", style="grey50")
@@ -207,9 +206,16 @@ class RecordScreen(Screen):
             return
         if self.clock:
             self.clock.stop()
-        self.state = "stopped"
-        self.app.last_recording = self.rec       # for Edit (build step 4)
-        self.refresh_view()
+        self.app.last_recording = self.rec
+        if not self.rec.rows:
+            self.set_state("stopped")             # nothing to edit: offer to record again
+            return
+        if self.link:                              # Edit opens its own link
+            self.link.close()
+            self.link = None
+        from screens.edit_screen import EditScreen
+        from sequence import Sequence
+        self.app.switch_screen(EditScreen(Sequence.from_recording(self.rec), self.port_override))
 
     def action_again(self) -> None:
         if self.state == "stopped":

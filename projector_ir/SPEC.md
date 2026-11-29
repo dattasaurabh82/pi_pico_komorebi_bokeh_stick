@@ -85,10 +85,11 @@ projector_ir/
   checks.py        dependency checks and install actions
   link.py          serial link to the learning program (find, open, hello, BridgeLink)
   recording.py     turns received frames into rows: names, held keys, noise
+  sequence.py      Power and input steps with waits, from a recording, changed on Edit
   profiles.py      load and save profiles
   config_block.py  reads and writes the block in config.h
   build.py         arduino-cli build, BOOTSEL reset, copy to the drive
-  screens/         one file per screen (checks_screen.py, record_screen.py so far)
+  screens/         one file per screen (checks_screen.py, record_screen.py, edit_screen.py so far)
   bridge/          the learning program for the Pico (bridge.ino)
   profiles/        one JSON file per projector
   builds/          built .uf2 files, gitignored
@@ -208,11 +209,14 @@ Keys:
 - `w`: make the selected key the Power key. The rows before it are dropped after a yes.
 - `+` / `-`: the wait of the selected row, 0.5 s steps.
 - `>` / `<`: the same, 0.1 s steps.
-- `d`: delete the row (a wrong press, a stray key).
+- `d`: delete the row (a wrong press, a stray key). The other rows keep their time after power-on.
 - `r`: rename the key. The name goes into the profile and the log lines.
-- `t`: mark the key as a toggle (one code for on and off). Shown with a note on the Replay screen.
+- `t` (Power row only): mark Power as a toggle (one code for on and off). Shown with a note on the Replay screen.
+- `h` (held rows only): send the hold too, or send one short press.
 - `x`: send the selected key now, to see what it does.
-- `enter`: go to [Replay](#replay).
+- `enter`: go to [Replay](#replay). Only when there is a Power key and every key can be sent.
+
+The first recorded key is taken to be Power (the Record screen asks for Power first): it is named Power and marked as a toggle, with a yellow note until the person renames it or picks another Power key with `w`. A rename applies to the key everywhere it appears. `x` needs the learning program; when the port is busy, the screen says sending is off.
 
 Warnings, each on the row it concerns:
 
@@ -460,7 +464,7 @@ Each step is built, tested on the Pico, and this spec updated before the next.
    7. **Test the install routes**: the Windows `.msi` guidance in the Windows VM (UTM), the install script on a Linux machine or VM.
    8. **Spec and RESUME** updated, then commit.
 3. ✅ **Serial link and Record**: built and tested by hand with the remote and the projector `2026-11-29` (`link.py` BridgeLink, `recording.py`, `screens/record_screen.py`). Tested without the remote: connects to the learning program, space starts, rows and repeats and noise counted from fed messages, s stops, escape goes back and Checks runs again. Until Profiles exists (step 6), `enter` on Checks goes straight to Record.
-4. **Edit**.
+4. ✅ **Edit**: built and checked by hand `2026-11-29` (`sequence.py`, `screens/edit_screen.py`). Record's `s` opens it. Tested without the Pico: waits, rename (also refused when the name is taken), delete keeps the other times, make Power with the confirm, hold on and off, escape back.
 5. **Replay**: five runs on the AliExpress YG300.
 6. **Profiles**: home screen, save, load, the first two profiles.
 7. **Changes to main/**: protocol-generic sending and the markers, tested with a real power-on. The Power and input split is already in.

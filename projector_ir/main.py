@@ -58,7 +58,8 @@ def main() -> int:
 
     class ProjectorIr(App):
         TITLE = "projector_ir"
-        last_recording = None        # set by Record, read by Edit (build step 4)
+        last_recording = None        # set by Record
+        last_sequence = None         # set by Edit, read by Replay (build step 5)
 
         def on_mount(self) -> None:
             self.push_screen(ChecksScreen(args.port))
