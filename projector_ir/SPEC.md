@@ -81,12 +81,13 @@ projector_ir/
   SPEC.md          this file
   main.py          starts the tool
   pyproject.toml   uv project (uv init --bare, packages added with uv add)
+  uv.lock          exact package versions, made by uv
   checks.py        dependency checks and install actions
-  link.py          serial link to the learning program
+  link.py          serial link to the learning program (find, open, hello)
   profiles.py      load and save profiles
   config_block.py  reads and writes the block in config.h
   build.py         arduino-cli build, BOOTSEL reset, copy to the drive
-  screens/         one file per screen
+  screens/         one file per screen (checks_screen.py so far)
   bridge/          the learning program for the Pico (bridge.ino)
   profiles/        one JSON file per projector
   builds/          built .uf2 files, gitignored
@@ -128,15 +129,15 @@ Always the first screen. Each check is one line with a dot (see [Screen rules](#
 **Layer 0: guide only, never installed by the tool.**
 
 1. **Terminal and uv**: if the tool runs, these are there. The README has the install line for uv per OS.
-2. **Package manager** (info, not needed): brew on macOS, winget on Windows. Shown so people know which install route the next layer will offer. If brew is missing, we do not install brew.
+2. **Install route for arduino-cli** (info, not needed): only shown while arduino-cli is missing. brew on macOS, Arduino's install script on Linux, Arduino's `.msi` installer on Windows. If brew is missing, we do not install brew.
 
 **Layer 1: checked, installed after a yes.**
 
 1. **Arduino command line (arduino-cli)**, needed. Found on `PATH` with `arduino-cli version`.
-   - Missing, brew present: offer `brew install arduino-cli`.
-   - Missing, winget present: offer `winget install ArduinoSA.CLI`.
-   - Missing on Linux: offer Arduino's install script into `~/.local/bin`.
-   - None of these: show the link to Arduino's install page, nothing else.
+   - Missing on macOS, brew present: offer `brew install arduino-cli`.
+   - Missing on Linux, curl present: offer Arduino's install script with `BINDIR=~/.local/bin` (by default the script installs into a `bin` folder inside the current folder). Found there but not on `PATH`: yellow, the tool uses it from there.
+   - Missing on Windows: point to Arduino's install page for the 64 bit `.msi` installer, nothing else. A winget package (`ArduinoSA.CLI`) exists, but it is made by a third party and Arduino does not maintain or list it (checked on `2026-11-29`), so we do not offer it.
+   - Otherwise: show the link to Arduino's install page, nothing else.
 2. **Pico board support (rp2040:rp2040)**, needed. Read from `arduino-cli core list`. Missing: offer to install it, passing the board manager URL on the command only, so the person's arduino-cli settings stay untouched:
 
    ```bash
@@ -146,7 +147,7 @@ Always the first screen. Each check is one line with a dot (see [Screen rules](#
 
 3. **PicoDVI library (PicoDVI - Adafruit Fork)** and **IR library (IRremote)**, needed. Read from `arduino-cli lib list`. Missing: offer `arduino-cli lib install`, which also pulls their dependencies.
 
-No pinning: whatever is installed is used, a missing one is installed at its latest version. arduino-cli and the Arduino IDE share the same folders by default, so anything installed through the IDE counts. Each line shows the version found, and a dim note shows the version we tested with (core `6.0.0`, PicoDVI `1.3.2`, IRremote `4.7.1`).
+No pinning: whatever is installed is used, a missing one is installed at its latest version. arduino-cli and the Arduino IDE share the same folders by default, so anything installed through the IDE counts. Each line shows the version found. A dim note shows the version we tested with only when the installed one differs (arduino-cli `1.6.0`, core `6.4.0`, PicoDVI `1.3.2`, IRremote `4.7.1`).
 
 **Layer 2: checked and explained, never fixed by the tool.**
 
@@ -448,13 +449,13 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 
 1. ✅ **Learning program**: [bridge/](bridge/) with the JSON messages, tested with a plain serial monitor against the YG300 remote on `2026-11-28`. The 50 ms wait after sending is still open.
 2. **Checks**: the screen and `--check`. The plan:
-   1. **Bridge fix first**: the 50 ms wait after sending, since this screen already talks to the learning program.
-   2. **Verify**: the winget package name and Arduino's Linux install script, against their official pages.
-   3. **Mock**: the screen at real density in four states (all green, arduino-cli missing, Pico running komorebi, port busy), one round of corrections.
-   4. **Project setup** (by you): `uv init --bare` in `projector_ir/`, then `uv add textual pyserial`.
-   5. **Build**: `main.py`, `checks.py`, the Checks screen.
-   6. **Test on the Mac**: all green with the learning program; Pico unplugged (red); komorebi on the Pico (grey); serial monitor open (in use); `--check` and its exit codes. The install routes cannot be tested here, since everything is installed.
-   7. **Test the install routes**: winget in the Windows VM (UTM), the install script on a Linux machine or VM.
+   1. ✅ **Bridge fix first**: the 50 ms wait after sending (compiled, flash and test pending).
+   2. ✅ **Verify**: brew and Arduino's Linux install script confirmed on Arduino's install page; winget dropped (third party).
+   3. ✅ **Mock**: four states rendered with Rich, then built as the real screen instead of a throwaway mock (`2026-11-29`).
+   4. ✅ **Project setup**: `uv init --bare`, `uv add textual pyserial` (Textual 8.2.8, pyserial 3.5).
+   5. ✅ **Build**: `main.py`, `checks.py`, `link.py`, `screens/checks_screen.py`.
+   6. **Test on the Mac** (done headless: all green, arduino-cli missing, port busy, `--check` exit codes `0` and `1`; still to do by hand): all green with the learning program; Pico unplugged (red); komorebi on the Pico (grey); serial monitor open (in use); `--check` and its exit codes. The install routes cannot be tested here, since everything is installed.
+   7. **Test the install routes**: the Windows `.msi` guidance in the Windows VM (UTM), the install script on a Linux machine or VM.
    8. **Spec and RESUME** updated, then commit.
 3. **Serial link and Record**.
 4. **Edit**.
@@ -469,7 +470,6 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 ## Open points
 
 - [ ] Bridge: wait 50 ms after each send before the receiver comes back on. Today it reports one tiny frame (`"raw":[150]`) right after every send, the receiver settling after our own LED (the LED and the receiver sit side by side).
-- [ ] Check the winget package name `ArduinoSA.CLI` and the Linux install script path before writing the install actions.
 - [ ] Tab completion for bash and zsh: worth it for two arguments started through `uv run`?
 - [ ] Building into a temporary copy, with `w` to write the repo default: confirm.
 - [ ] Raw keys assume a 38 kHz carrier, since the receiver cannot measure it. Fine until a remote proves otherwise.

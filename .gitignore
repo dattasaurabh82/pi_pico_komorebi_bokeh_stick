@@ -4,3 +4,12 @@ build/
 
 # Jay Doscher reference images, private, never publish
 enclosure/assets/doscher/
+
+# projector_ir: uv environment and built firmware
+projector_ir/.venv/
+projector_ir/builds/
+__pycache__/
+
+# test-only leftovers: files the Claude app saves, screenshot and logger scripts
+Claude outputs/
+context/tui_shots/

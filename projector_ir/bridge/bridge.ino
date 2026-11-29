@@ -142,7 +142,10 @@ static bool protocolByName(const char* name, decode_type_t& out) {
 }
 
 // ---------- sending ----------
-// The receiver is stopped while the LED is on, so we do not hear ourselves.
+// The receiver is stopped while the LED is on, so we do not hear ourselves,
+// and stays off a little longer: right after the LED stops, a receiver next
+// to it still reports one short frame ("raw":[150]) while it settles.
+static const uint32_t SETTLE_AFTER_SEND_MS = 50;
 
 static void sendKey() {
   long id = 0, address = 0, command = 0, repeats = 0;
@@ -166,6 +169,7 @@ static void sendKey() {
   uint32_t t0 = micros();
   size_t ok = IrSender.write(&d, (int_fast8_t)repeats);
   uint32_t took = micros() - t0;
+  delay(SETTLE_AFTER_SEND_MS);
   IrReceiver.start();
 
   if (!ok) { sendError("send: IRremote cannot send this protocol"); return; }
@@ -185,6 +189,7 @@ static void sendRawKey() {
   uint32_t t0 = micros();
   IrSender.sendRaw(rawSend, (uint_fast16_t)n, (uint_fast8_t)khz);
   uint32_t took = micros() - t0;
+  delay(SETTLE_AFTER_SEND_MS);
   IrReceiver.start();
 
   Serial.printf("{\"t\":\"sent\",\"id\":%ld,\"took_us\":%lu}\n", id, (unsigned long)took);

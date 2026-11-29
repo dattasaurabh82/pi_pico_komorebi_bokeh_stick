@@ -57,7 +57,7 @@ rendered falloffs into true soft penumbra.
 Requires arduino-cli with the Raspberry Pi Pico/RP2040/RP2350 (Earle
 Philhower) core, NOT the Mbed core, and the "PicoDVI - Adafruit Fork"
 library, plus the "IRremote" library (Library Manager). Verified with
-core 6.0.0, PicoDVI 1.3.2 and IRremote 4.7.1.
+core 6.4.0 (arduino-cli 1.6.0), PicoDVI 1.3.2 and IRremote 4.7.1.
 
 ```bash
 cd main
