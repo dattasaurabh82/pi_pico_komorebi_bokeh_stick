@@ -376,16 +376,16 @@ sky.*           SkyClient: fetches, clock, keepalive, reconnects, staleness
 
 ```
 main/            current installation sketch (build this)
-komorebi/        variant A, first anchored-dapple baseline (frozen)
-komorebi_noise/  variant C, morphing noise-field style (frozen reference)
-tests/           proven experiments, setup notes, troubleshooting, fallback plans
+tests/           proven experiments, the frozen variants A and C, setup notes, troubleshooting, fallback plans
 projector_ir/    terminal tool: record a projector's remote, build and flash komorebi with it
 evening_schedule.md  spec: light and projector on and off by the clock
 assets/          diagrams (SVG sources + rendered PNGs)
 ```
 
-Variant history and comparisons: see commit log. A/C are kept diffable
-against `main/` on purpose.
+Variant history and comparisons: see commit log. Variants A
+([tests/komorebi](tests/komorebi/komorebi.ino)) and C
+([tests/komorebi_noise](tests/komorebi_noise/komorebi_noise.ino)) are
+kept diffable against `main/` on purpose.
 
 ---
 

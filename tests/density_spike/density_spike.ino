@@ -1,5 +1,5 @@
 // komorebi_sized — variant B: anchored breathing dapples in 3 size classes
-// with slight ellipticity. Evolves komorebi/ v2; diff against it to compare.
+// with slight ellipticity. Evolves ../komorebi/ v2; diff against it to compare.
 
 #include <PicoDVI.h>
 
