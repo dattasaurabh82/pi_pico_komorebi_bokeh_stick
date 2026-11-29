@@ -119,7 +119,7 @@ flowchart LR
 1. **The learning program** runs on the Pico while you set things up. It hears the remote through the receiver, sends keys through the LED, and shows a still test picture on HDMI ("HDMI OK"), so you can see when the projector has reached the HDMI input.
 2. **Record** writes down which keys you pressed and when, counted from the moment the projector got power.
 3. **Edit** and **Replay** turn that into a sequence the Pico can send by itself.
-4. **Build and flash** puts the sequence into komorebi and flashes it. From then on, every real power-on sends it.
+4. **Build and flash** puts the sequence into komorebi and flashes it. From then on komorebi sends it at the [evening schedule](../evening_schedule.md)'s start time and after a real power-on inside its window, and the off presses at its off time.
 
 ---
 
@@ -308,7 +308,7 @@ Press 'b' on Profiles. The tool:
 4. **Flashes** when you press 'f': it restarts the Pico into its USB drive mode (BOOTSEL), waits for the `RP2350` drive and copies the file onto it. The Pico restarts with komorebi by itself.
 
 > [!Important]
-> **The restart after flashing is not a power-on.** komorebi only sends the IR keys after a real power-on: switch the Pico and the projector off and on together to see it work.
+> **The restart after flashing is not a power-on.** komorebi sends the IR keys after a real power-on inside the schedule's window (16:00 to 21:00 by default) or at its start time: switch the Pico and the projector off and on together, inside the window, to see it work.
 
 **Make a profile the default**: 'w' writes the profile into the repo's own [main/config.h](../main/config.h), so a build from the Arduino IDE has it too. It shows the change first, line by line, and asks. Only the lines between the `// >>> projector_ir` and `// <<< projector_ir` markers change. Commit the file yourself afterwards.
 
