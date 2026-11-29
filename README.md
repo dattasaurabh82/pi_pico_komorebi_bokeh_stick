@@ -6,6 +6,8 @@ dapples (sunlight through foliage) onto a wall. Everything is generated
 procedurally on the microcontroller: no video files, no computer. With
 WiFi it quietly learns what the sky outside is doing and, by default,
 gives back what the day withholds (see "A lamp that answers the sky").
+By the clock it switches itself and the projector on in the evening and
+off at night (see "Evening schedule").
 
 Best viewed with the projector slightly defocused: the optical blur turns the
 rendered falloffs into true soft penumbra.
@@ -24,8 +26,8 @@ rendered falloffs into true soft penumbra.
 - One momentary button (GP7 to GND) and a KY-040 rotary encoder
   (GP6/8/9), see below.
 - An IR LED (5 mm, 940 nm, generic) on GP21 (pin 27), cathode to GND,
-  no resistor. It wakes the projector at power-on and, if needed,
-  switches it to HDMI, see
+  no resistor. It switches the projector on and off and, if needed,
+  to HDMI, see
   [Projector: HDMI at power-on](#projector-hdmi-at-power-on).
 - Optional: an IR receiver (VS1838B) on GP22, only for learning a
   remote's codes with [tests/ir_capture](tests/README.md#spikes-in-this-folder).
@@ -224,23 +226,29 @@ Each key names its IRremote protocol (`"NEC"` here), so remotes with
 other protocols work too, and keys no protocol matches are sent as raw
 timings.
 
-Power is sent 3 s after power-on. Source 8 s after Power, then each key
-after the one before. Set `PROJECTOR_SELECT_INPUT` to `false` for a
+Power goes out at the start time of the [evening schedule](#evening-schedule-on-at-1600-off-at-2100),
+or after a switch-on inside its window. Source 8 s after Power, then each
+key after the one before. Set `PROJECTOR_SELECT_INPUT` to `false` for a
 projector that finds HDMI by itself: it then gets Power only.
 
 `PROJECTOR_OFF_PRESSES` says how to switch the projector off: 1 for the
 AliExpress YG300 (Power is a plain toggle), 2 for the Kleinanzeigen one
-(the first press asks to confirm). Nothing switches it off yet; the
-[evening schedule](evening_schedule.md) will, at its off time.
+(the first press asks to confirm). The
+[evening schedule](#evening-schedule-on-at-1600-off-at-2100) sends them at
+its off time.
 
-Power goes out in `setup()`, before WiFi. The input keys go out from the
-render loop, so the light starts as usual while the projector boots.
+At the start time Power goes out in `setup()`, before WiFi. After a
+switch-on it goes out once NTP has set the clock, about 15 s in, because
+the clock decides whether the projector should be on at all. The input
+keys go out from the render loop, so the light starts as usual while the
+projector boots.
 Each key takes about 68 ms on core 0; the video core is not disturbed
 (see [tests/ir_dvi_spike](tests/README.md#spikes-in-this-folder)).
 
-**It runs only on a real power-on**, Pico and projector switched on
-together. Power is one toggle code, so a second Power would switch the
-projector off: a sigh, watchdog, portal or flash reboot sends nothing.
+**Power is one toggle code**, so the Pico sends it only at a real
+switch-on (Pico and projector switched on together), at the start time
+and at the off time. A sigh, watchdog, portal or flash reboot sends
+nothing.
 
 > [!Warning]
 > **Not for projectors that switch themselves on after a power loss.** The Power key would switch them off.
@@ -261,6 +269,50 @@ and flashes it, or writes it into the block in `config.h` above.
 
 The codes of the YG300 remote are also in
 [tests/README.md](tests/README.md#ir-codes-yg300-remote).
+
+## Evening schedule: on at 16:00, off at 21:00
+
+The piece runs by itself, by the clock. At the start time the light and
+the projector come on; at the off time the light breathes out, the
+projector gets its off presses, and the Pico rests until the next day's
+start time: no video, WiFi off, a slow clock. The full spec, the tests
+and what we measured on the way are in
+[evening_schedule.md](evening_schedule.md).
+
+The settings sit in [main/config.h](main/config.h), next to the
+projector block:
+
+```cpp
+constexpr bool    SCHEDULE_ENABLED       = true;      // false: run all the time, as before
+constexpr uint8_t SCHEDULE_START[2]      = {16, 0};   // hour, minute: light and projector on
+constexpr uint8_t SCHEDULE_OFF[2]        = {21, 0};   // hour, minute: both off, the Pico rests
+constexpr bool    SCHEDULE_SKIP_WEEKENDS = false;     // true for the office: no Saturday, Sunday
+#define SCHEDULE_TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3"   // Berlin
+```
+
+A start equal to the off time means all the time; an off time earlier
+than the start is a window past midnight.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Running: switched on inside the window,<br/>or no clock
+  [*] --> Resting: switched on outside the window,<br/>no IR
+  Running --> Running: sigh every 3 h, no IR
+  Running --> Resting: off time, fade out,<br/>projector off, restart
+  Running --> Resting: restart outside the window,<br/>projector off first
+  Resting --> Running: start time, restart, Power
+  Resting --> Running: inside the window after<br/>the times changed, Power
+  Resting --> Resting: weekend skipped
+```
+
+The clock comes from NTP at every boot and is kept in the RP2350's
+always-on timer, which survives a restart, so a resting Pico knows the
+time without WiFi. Local time, summer time included, comes from the time
+zone rule. Without WiFi at switch-on there is no clock: the piece then
+runs all the time, as before.
+
+> [!Warning]
+> **The Pico never sees the projector, IR goes one way.** If someone switches the projector off with the remote, the off press at 21:00 switches it on again. Leave the remote alone, or switch everything off and on once.
 
 ## A lamp that answers the sky (in progress)
 
@@ -360,14 +412,15 @@ live-traffic code path (keepalive, hourly fetch, reconnects) is still in
 ## Code layout (main/)
 
 ```
-main.ino        thin orchestrator: projector::boot() → wifi.boot() → display → inputs → engine → swap
+main.ino        thin orchestrator: schedule (rest?) → wifi.boot() → clock → schedule (run?) → projector::boot() → display → inputs → engine → swap
 config.h        every pin, limit, tuning constant, WiFi name/timeouts, IR sequence
 engine.*        KomorebiEngine: dapples, palette, fades, announcements
 render.*        fx:: sprite/vignette tables, additive scaled blit
 controls.*      RotaryEncoder (ISR quadrature) + ClickButton grammar
 params.h        the three user values + capped adjustment
 wifi_portal.*   boot-time connect / captive portal / forget-and-reboot
-projector.*     IR keys that switch the projector to HDMI at power-on
+projector.*     IR keys that switch the projector on (and to HDMI) and off
+schedule.*      evening schedule: clock in the always-on timer, window, Running / Resting
 sky_core.*      pure sky maths: JSON scan, sun position, model, decay (host-tested)
 sky.*           SkyClient: fetches, clock, keepalive, reconnects, staleness
 ```
