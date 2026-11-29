@@ -1,0 +1,50 @@
+{
+  "name": "test",
+  "projector": "YG300",
+  "keys": {
+    "Power": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0xA8",
+      "toggle": true
+    },
+    "Source": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x97"
+    },
+    "Up": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x95"
+    },
+    "OK": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x9E"
+    }
+  },
+  "power": {
+    "key": "Power",
+    "wait_ms": 2000
+  },
+  "input": [
+    {
+      "key": "Source",
+      "wait_ms": 5400
+    },
+    {
+      "key": "Up",
+      "wait_ms": 1400
+    },
+    {
+      "key": "OK",
+      "wait_ms": 1000
+    }
+  ],
+  "replay": {
+    "runs": 1,
+    "on_hdmi": 1,
+    "last_on_hdmi": "2026-11-29"
+  }
+}
