@@ -156,3 +156,19 @@ class BridgeLink:
                 self.port.close()
             except (serial.SerialException, OSError):
                 pass
+
+
+def open_bridge(port_override: str | None, on_message, on_closed) -> tuple["BridgeLink | None", str]:
+    """Finds the Pico and opens the learning program on it.
+    Returns (link, "") or (None, why): "no_pico", "busy" or "no_program"."""
+    device = port_override
+    if not device:
+        picos = find_picos()
+        device = picos[0].device if picos else None
+    if not device:
+        return None, "no_pico"
+    lk = BridgeLink(device, on_message, on_closed)
+    pr = lk.open()
+    if pr.program != BRIDGE_PROGRAM:
+        return None, "busy" if pr.error == "busy" else "no_program"
+    return lk, ""
