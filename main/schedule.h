@@ -1,4 +1,4 @@
-// schedule.h: the evening schedule (evening_schedule/README.md).
+// schedule.h: the evening schedule (evening_schedule.md).
 // Two states: Running (the piece, as before) and Resting (no video, WiFi
 // off, 48 MHz, waiting for the start time). A change of state is a restart.
 // The time from NTP is kept in the RP2350's always-on timer, which keeps

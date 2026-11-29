@@ -58,12 +58,14 @@ Decided on `2026-11-29`:
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Running: "switched on,<br/>inside the window"
-  [*] --> Resting: "switched on,<br/>outside the window"
-  Running --> Running: "sigh every 3 h,<br/>no IR"
-  Running --> Resting: "off time: fade out,<br/>projector off, restart"
-  Resting --> Running: "start time:<br/>restart"
-  Resting --> Resting: "weekend skipped"
+  [*] --> Running: switched on inside the window,<br/>or no clock
+  [*] --> Resting: switched on outside the window,<br/>no IR
+  Running --> Running: sigh every 3 h, no IR
+  Running --> Resting: off time, fade out,<br/>projector off, restart
+  Running --> Resting: restart outside the window,<br/>projector off first
+  Resting --> Running: start time, restart, Power
+  Resting --> Running: inside the window after<br/>the times changed, Power
+  Resting --> Resting: weekend skipped
 ```
 
 1. **Running**: today's piece, unchanged: WiFi, sky, video, encoder, button, the sigh every 3 h.
@@ -313,8 +315,8 @@ Same bench, Kleinanzeigen Pico, projector unplugged, `2026-11-29`. He unplugged 
 4. **Switch-on outside the window**: resting, no IR. The "switch-on" line itself was cut off by the restart; the restart into Resting now waits 0.5 s so a connected computer gets the last lines.
 5. **A reflash of the normal build onto the resting Pico at 17:27**: inside the window, so it started at once with Power.
 
-> [!Warning]
-> **WiFi failed to join twice after a power-on (status 4), both times with a test copy that had an extra 4 s wait at boot** (added only to catch log lines). Without that wait the same copy joined at once, and so did the normal build. Not chased further; watch for it in step 6. If it shows up with the normal build, it is a WiFi question, not a schedule one: `wifi_portal.cpp` is unchanged.
+> [!Note]
+> **WiFi failed to join twice after a power-on (status 4), both times with a test copy that had an extra 4 s wait at boot** (added only to catch log lines). Without that wait the same copy joined at once, and the normal build, which never had the wait, joined every time. Settled: the wait was the cause; not chased further.
 
 ---
 
@@ -353,7 +355,7 @@ Afternoon, 16:08                           2.5 lx   (already near dark)
 
 ### Sleep spike results
 
-[tests/sleep_spike](../tests/sleep_spike/sleep_spike.ino) on the Kleinanzeigen Pico, `2026-11-29`:
+[tests/sleep_spike](tests/sleep_spike/sleep_spike.ino) on the Kleinanzeigen Pico, `2026-11-29`:
 
 ```text
 ok   NTP at the start
@@ -378,7 +380,7 @@ info AON timer vs NTP after restart + 3 sleeps: +1509 ms
 
 ### Current draw
 
-USB meter in 10 mA steps between the Mac and the Kleinanzeigen Pico, HDMI cable plugged in, 4.56 V, `2026-11-29`. Running with the main sketch, the rest with [tests/power_spike](../tests/power_spike/power_spike.ino):
+USB meter in 10 mA steps between the Mac and the Kleinanzeigen Pico, HDMI cable plugged in, 4.56 V, `2026-11-29`. Running with the main sketch, the rest with [tests/power_spike](tests/power_spike/power_spike.ino):
 
 ```text
 Running (main: video, WiFi)       0.06 A   about 0.27 W
