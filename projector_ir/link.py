@@ -18,7 +18,8 @@ from serial.tools import list_ports
 RASPBERRY_PI_VID = 0x2E8A
 BAUD = 115200
 HELLO_TIMEOUT_S = 2.0
-BRIDGE_PROGRAM = "projector_ir bridge"
+LEARNING_PROGRAM = "projector_ir learning program"
+OLD_PROGRAM_NAMES = ("projector_ir bridge",)   # what version 2 of the learning program said
 
 
 @dataclass
@@ -45,7 +46,7 @@ class Probe:
     """What opening the port and saying hello found out."""
     opened: bool
     error: str = ""          # "busy", "permission", or the OS message
-    program: str = ""        # BRIDGE_PROGRAM, or "" when nothing answered
+    program: str = ""        # LEARNING_PROGRAM, or "" when nothing answered
     version: int = 0
 
 
@@ -80,14 +81,14 @@ def probe(device: str) -> Probe:
                     msg = json.loads(line.decode("utf-8", "replace"))
                 except ValueError:
                     continue            # komorebi log lines and the like
-                if msg.get("t") == "hello" and msg.get("program") == BRIDGE_PROGRAM:
-                    return Probe(True, program=BRIDGE_PROGRAM, version=int(msg.get("version", 0)))
+                if msg.get("t") == "hello" and msg.get("program") in (LEARNING_PROGRAM, *OLD_PROGRAM_NAMES):
+                    return Probe(True, program=LEARNING_PROGRAM, version=int(msg.get("version", 0)))
         return Probe(True)
     finally:
         port.close()
 
 
-_OPEN: set = set()          # every BridgeLink that holds the port right now
+_OPEN: set = set()          # every LearningLink that holds the port right now
 
 
 def close_all() -> None:
@@ -97,7 +98,7 @@ def close_all() -> None:
         lk.close()
 
 
-class BridgeLink:
+class LearningLink:
     """An open connection to the learning program, for Record and Replay.
 
     A reader thread turns every line into a message and hands it to
@@ -112,13 +113,13 @@ class BridgeLink:
         self.on_closed = on_closed
         self.port: serial.Serial | None = None
         self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._read, daemon=True, name="bridge-reader")
+        self._thread = threading.Thread(target=self._read, daemon=True, name="learning-reader")
         self._next_id = 0
 
     def open(self) -> Probe:
         """Opens the port and checks that the learning program answers."""
         pr = probe(self.device)            # same rules as the Checks screen
-        if not pr.opened or pr.program != BRIDGE_PROGRAM:
+        if not pr.opened or pr.program != LEARNING_PROGRAM:
             return pr
         kwargs = {"exclusive": True} if os.name == "posix" else {}
         self.port = serial.Serial(self.device, BAUD, timeout=0.1, **kwargs)
@@ -170,7 +171,7 @@ class BridgeLink:
                 pass
 
 
-def open_bridge(port_override: str | None, on_message, on_closed) -> tuple["BridgeLink | None", str]:
+def open_learning(port_override: str | None, on_message, on_closed) -> tuple["LearningLink | None", str]:
     """Finds the Pico and opens the learning program on it.
     Returns (link, "") or (None, why): "no_pico", "busy" or "no_program"."""
     device = port_override
@@ -179,8 +180,8 @@ def open_bridge(port_override: str | None, on_message, on_closed) -> tuple["Brid
         device = picos[0].device if picos else None
     if not device:
         return None, "no_pico"
-    lk = BridgeLink(device, on_message, on_closed)
+    lk = LearningLink(device, on_message, on_closed)
     pr = lk.open()
-    if pr.program != BRIDGE_PROGRAM:
+    if pr.program != LEARNING_PROGRAM:
         return None, "busy" if pr.error == "busy" else "no_program"
     return lk, ""

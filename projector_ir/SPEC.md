@@ -83,14 +83,14 @@ projector_ir/
   pyproject.toml   uv project (uv init --bare, packages added with uv add)
   uv.lock          exact package versions, made by uv
   checks.py        dependency checks and install actions
-  link.py          serial link to the learning program (find, open, hello, BridgeLink)
+  link.py          serial link to the learning program (find, open, hello, LearningLink)
   recording.py     turns received frames into rows: names, held keys, noise
   sequence.py      Power and input steps with waits, from a recording, changed on Edit
   profiles.py      reads and writes the profile files (profiles/)
   config_block.py  reads and writes the block in config.h
-  build.py         arduino-cli build, BOOTSEL reset, copy to the drive
-  screens/         one file per screen (checks_screen.py, profiles_screen.py with Save, record_screen.py, edit_screen.py, replay_screen.py)
-  bridge/          the learning program for the Pico (bridge.ino)
+  build.py         arduino-cli build in a temporary copy, BOOTSEL reset, copy to the drive
+  screens/         one file per screen (checks_screen.py, profiles_screen.py with Save, record_screen.py, edit_screen.py, replay_screen.py, build_screen.py)
+  ir_learning/     the learning program for the Pico (ir_learning.ino)
   profiles/        one JSON file per projector
   builds/          built .uf2 files, gitignored
 ```
@@ -181,9 +181,9 @@ Under the list: the selected profile's keys with their times after power-on, the
 
 ### Learning program
 
-Shown when the Pico does not run the [learning program](#the-learning-program-on-the-pico) and the next step needs it (Record, Replay). One action: build [bridge/](bridge/) and flash it the [usual way](#building-and-flashing). Afterwards the check turns green.
+`l` on Profiles opens [Build and flash](#build-and-flash) for the [learning program](#the-learning-program-on-the-pico): it builds [ir_learning/](ir_learning/) (in a temporary copy, as `builds/learning_program.uf2`) and flashes it the [usual way](#building-and-flashing). Record and Replay point there when the learning program does not answer. Afterwards the check turns green.
 
-It also states the wiring it expects: IR receiver output on GP22 (pin 29), receiver VCC on 3V3 OUT (pin 36); IR LED anode on GP21 (pin 27), cathode on GND.
+The wiring it expects: IR receiver output on GP22 (pin 29), receiver VCC on 3V3 OUT (pin 36); IR LED anode on GP21 (pin 27), cathode on GND; the DVI Sock as for komorebi.
 
 ### Record
 
@@ -345,7 +345,7 @@ The first two profiles come from what we already know:
 
 ## The learning program on the Pico
 
-[bridge/bridge.ino](bridge/bridge.ino) merges what `ir_capture` and `ir_send` do, and (version 2) draws a still test picture on HDMI once at start; core 1 keeps sending it, core 0 only does IR and serial. No WiFi. IR receiver on GP22, IR LED on GP21 at 12 mA drive, IRremote with the LED feedback off (the Pico 2 W's LED sits on the WiFi chip).
+[ir_learning/ir_learning.ino](ir_learning/ir_learning.ino) (called "bridge" until `2026-11-29`) merges what `ir_capture` and `ir_send` do, and (version 2) draws a still test picture on HDMI once at start; core 1 keeps sending it, core 0 only does IR and serial. No WiFi. IR receiver on GP22, IR LED on GP21 at 12 mA drive, IRremote with the LED feedback off (the Pico 2 W's LED sits on the WiFi chip).
 
 > [!Note]
 > Tested on `2026-11-28` with the AliExpress YG300 and its remote: every key received with the right code, a held key as repeats, Power, Source, Up, OK sent by protocol switched the projector on and to HDMI, Power sent as raw timings switched it on, garbage and an unsupported protocol answered with `error`. One fix open: see [Open points](#open-points).
@@ -355,7 +355,7 @@ It talks JSON, one message per line, at 115200 baud. Raw frames are limited to 2
 From the Pico to the tool:
 
 ```json
-{ "t": "hello", "program": "projector_ir bridge", "version": 2, "receiver_pin": 22, "led_pin": 21, "picture": true }
+{ "t": "hello", "program": "projector_ir learning program", "version": 3, "receiver_pin": 22, "led_pin": 21, "picture": true }
 { "t": "rx", "protocol": "NEC", "address": "0x00", "command": "0xA8", "repeat": false }
 { "t": "rx", "protocol": "RAW", "seen_as": "UNKNOWN", "khz": 38, "raw": [9000, 4500, 560, 560] }
 { "t": "sent", "id": 7, "took_us": 67800 }
@@ -445,8 +445,9 @@ From our conventions for terminal tools:
 - **Readable names**: "Arduino command line (arduino-cli)", "IR library (IRremote)", not package names alone.
 - **Values come from the system**: versions, ports and drives are read, never written into the tool.
 - **Footer**: one key per line, as "key: what it does".
+- **Keys while working**: during a build, a flash or an install every key does nothing, `q` and `ctrl+q` included, and presses are dropped, not saved up. The footer then says "Working, keys wait until it is done." in yellow and shows the keys greyed out; they turn white again when the work is done. A flash stopped halfway would leave the Pico waiting in BOOTSEL.
 - **Keys in screen text** are in single quotes ("Press 's' when the picture is on HDMI"). The footer lists them without quotes.
-- **Nothing for developers on screen**: no file paths or protocol dumps. The full serial traffic goes to a log file in `builds/`.
+- **Nothing for developers on screen**: no protocol dumps. The one exception is the Build and flash screen, which shows arduino-cli's output in a scroll box, because that is what explains a failed build.
 - **No cost when not running**, and little CPU while running: the serial link is read on events, not polled in a tight loop.
 - **Mock first**: each screen gets a finished mock at real density and one round of corrections before it is built.
 
@@ -468,7 +469,7 @@ From our conventions for terminal tools:
 
 Each step is built, tested on the Pico, and this spec updated before the next.
 
-1. ✅ **Learning program**: [bridge/](bridge/) with the JSON messages, tested with a plain serial monitor against the YG300 remote on `2026-11-28`. The 50 ms wait after sending is still open.
+1. ✅ **Learning program**: [ir_learning/](ir_learning/) with the JSON messages, tested with a plain serial monitor against the YG300 remote on `2026-11-28`. The 50 ms wait after sending is still open.
 2. ✅ **Checks**: the screen and `--check`, committed `2026-11-29`. The plan:
    1. ✅ **Bridge fix first**: the 50 ms wait after sending (compiled, flash and test pending).
    2. ✅ **Verify**: brew and Arduino's Linux install script confirmed on Arduino's install page; winget dropped (third party).
@@ -478,21 +479,21 @@ Each step is built, tested on the Pico, and this spec updated before the next.
    6. **Test on the Mac** (done headless: all green, arduino-cli missing, port busy, `--check` exit codes `0` and `1`; still to do by hand): all green with the learning program; Pico unplugged (red); komorebi on the Pico (grey); serial monitor open (in use); `--check` and its exit codes. The install routes cannot be tested here, since everything is installed.
    7. **Test the install routes**: the Windows `.msi` guidance in the Windows VM (UTM), the install script on a Linux machine or VM.
    8. **Spec and RESUME** updated, then commit.
-3. ✅ **Serial link and Record**: built and tested by hand with the remote and the projector `2026-11-29` (`link.py` BridgeLink, `recording.py`, `screens/record_screen.py`). Tested without the remote: connects to the learning program, space starts, rows and repeats and noise counted from fed messages, s stops, escape goes back and Checks runs again. Until Profiles exists (step 6), `enter` on Checks goes straight to Record.
+3. ✅ **Serial link and Record**: built and tested by hand with the remote and the projector `2026-11-29` (`link.py` LearningLink, `recording.py`, `screens/record_screen.py`). Tested without the remote: connects to the learning program, space starts, rows and repeats and noise counted from fed messages, s stops, escape goes back and Checks runs again. Until Profiles exists (step 6), `enter` on Checks goes straight to Record.
 4. ✅ **Edit**: built and checked by hand `2026-11-29` (`sequence.py`, `screens/edit_screen.py`). Record's `s` opens it. Tested without the Pico: waits, rename (also refused when the name is taken), delete keeps the other times, make Power with the confirm, hold on and off, escape back.
 5. ✅ **Replay**: built and checked by hand `2026-11-29` (`screens/replay_screen.py`, tally in `sequence.py`). Edit's `enter` opens it and hands the port over. After his first check: one key (`space`) starts and stops a recording, the five-run rule is gone (just a tally), `x` on Replay, and the learning program version 2 shows the test picture. Checks says yellow "older version" for version 1. Receiving IR while the test picture runs works too (checked by hand).
 6. ✅ **Profiles**: built and checked by hand `2026-11-29` (`profiles.py`, `screens/profiles_screen.py` with Profiles and Save, the first two profiles in `profiles/`). Checks' `enter` now goes to Profiles. Tested with a stand-in for the Pico: both files load and save back unchanged, a Power-only profile goes Edit, Replay, Save and is selected afterwards, a bad name is refused, a saved profile opens in Edit. `b` waits for build step 8.
 7. ✅ **Changes to main/**: protocol-generic sending and the markers, built `2026-11-29`, compiles with input on and off, real power-on on the AliExpress YG300 sent Power at 3.1 s, then Source, Up, OK and landed on HDMI.
-8. **Build and flash**: temporary copy, `builds/`, BOOTSEL reset, the `w` key.
+8. ✅ **Build and flash**: built and checked by hand `2026-11-29` (`config_block.py`, `build.py`, `screens/build_screen.py`; `b` and `l` on Profiles). The block written for `yg300-aliexpress` is identical to the one in `main/config.h`. Built komorebi with the Kleinanzeigen profile and with a test profile holding a SAMSUNG Power key and a raw key held three frames (both compile; `main/config.h` untouched). Flashed the learning program from the tool onto the Pico (1200 baud, drive found, version 3 answered). `w` shows the change as a diff before writing. The learning program folder is now `ir_learning/` (was `bridge/`); it says "projector_ir learning program", the tool also accepts the old name. Checked by hand: komorebi flashed from the tool, real power-on landed on HDMI, learning program flashed back with `l`.
 9. **Docs**: `projector_ir/README.md`, a section in the main [README](../README.md) that links here, a note in [tests/README.md](../tests/README.md) that this tool replaces `ir_capture` and `ir_send`.
 
 ---
 
 ## Open points
 
-- [ ] Bridge: wait 50 ms after each send before the receiver comes back on. Today it reports one tiny frame (`"raw":[150]`) right after every send, the receiver settling after our own LED (the LED and the receiver sit side by side).
+- [x] Learning program: wait 50 ms after each send before the receiver comes back on. Today it reports one tiny frame (`"raw":[150]`) right after every send, the receiver settling after our own LED (the LED and the receiver sit side by side).
 - [ ] Tab completion for bash and zsh: worth it for two arguments started through `uv run`?
-- [ ] Building into a temporary copy, with `w` to write the repo default: confirm.
+- [x] Building into a temporary copy, with `w` to write the repo default (built `2026-11-29`).
 - [ ] Raw keys assume a 38 kHz carrier, since the receiver cannot measure it. Fine until a remote proves otherwise.
 - [ ] Finding the drive on Windows and Linux: test on both.
 - [ ] Textual in the Windows terminal: test colours and keys.

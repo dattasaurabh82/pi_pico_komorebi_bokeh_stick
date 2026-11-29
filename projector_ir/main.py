@@ -65,6 +65,12 @@ def main() -> int:
         saved_profile = ""           # name just saved, Profiles selects it
         going_home = False           # Save is popping back to Profiles: screens on the way stay offline
 
+        async def action_quit(self) -> None:
+            """q and ctrl+q: ignored while a screen builds, flashes or installs."""
+            if getattr(self.screen, "keys_locked", False):
+                return
+            self.exit()
+
         def on_mount(self) -> None:
             self.push_screen(ChecksScreen(args.port))
 

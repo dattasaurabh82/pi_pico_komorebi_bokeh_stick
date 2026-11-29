@@ -49,7 +49,7 @@ class ReplayScreen(Screen):
         super().__init__()
         self.seq = seq
         self.port_override = port_override
-        self.link: link.BridgeLink | None = None
+        self.link: link.LearningLink | None = None
         self.state = "connecting"   # connecting, no_link, ready, sending, asking, lost
         self.why = ""
         self.t0 = 0.0
@@ -84,7 +84,7 @@ class ReplayScreen(Screen):
 
     @work(thread=True, exclusive=True, group="link")
     def connect(self) -> None:
-        lk, why = link.open_bridge(self.port_override,
+        lk, why = link.open_learning(self.port_override,
                                    on_message=lambda m, t: self.app.call_from_thread(self.on_message, m),
                                    on_closed=lambda w: self.app.call_from_thread(self.on_lost, w))
         self.app.call_from_thread(self.connected, lk, why)
@@ -187,7 +187,7 @@ class ReplayScreen(Screen):
             keys = [("escape", "back")]
         elif st in ("no_link", "lost"):
             why = {"no_pico": "No Pico found.", "busy": "Another program holds the Pico's port.",
-                   "no_program": "The learning program does not answer."}.get(self.why, f"Connection lost: {self.why}.")
+                   "no_program": "The learning program does not answer ('l' on Profiles flashes it)."}.get(self.why, f"Connection lost: {self.why}.")
             status.append(f" ● {why} Fix it, then press 'r'.", style="bold red")
             keys = [("r", "connect again"), ("escape", "back")]
         elif st == "ready":

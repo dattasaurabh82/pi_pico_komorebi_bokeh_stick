@@ -42,7 +42,7 @@ class RecordScreen(Screen):
     def __init__(self, port_override: str | None = None):
         super().__init__()
         self.port_override = port_override
-        self.link: link.BridgeLink | None = None
+        self.link: link.LearningLink | None = None
         self.state = "connecting"    # connecting, no_pico, no_program, ready, recording, stopped, lost
         self.problem = ""
         self.rec = Recording()
@@ -81,14 +81,14 @@ class RecordScreen(Screen):
         if not device:
             self.app.call_from_thread(self.set_state, "no_pico")
             return
-        lk = link.BridgeLink(device,
+        lk = link.LearningLink(device,
                              on_message=lambda m, t: self.app.call_from_thread(self.on_message, m, t),
                              on_closed=lambda why: self.app.call_from_thread(self.on_lost, why))
         pr = lk.open()
-        if pr.program == link.BRIDGE_PROGRAM and not self.is_current:
+        if pr.program == link.LEARNING_PROGRAM and not self.is_current:
             lk.close()                     # left the screen meanwhile: let go of the port
             return
-        if pr.program != link.BRIDGE_PROGRAM:
+        if pr.program != link.LEARNING_PROGRAM:
             self.problem = {"busy": "Another program holds the Pico's port, often the Arduino IDE serial monitor. Close it."}.get(
                 pr.error, pr.error) if not pr.opened else ""
             self.app.call_from_thread(self.set_state, "no_program")
@@ -146,8 +146,8 @@ class RecordScreen(Screen):
         elif st == "no_program":
             status.append(" ● The learning program does not answer.", style="bold red")
             intro.append(self.problem + "\n" if self.problem else
-                         "Record needs the learning program on the Pico (projector_ir/bridge).\n"
-                         "Flashing it from here comes with build step 8. Until then, upload it with the Arduino IDE.\n")
+                         "Record needs the learning program on the Pico.\n"
+                         "Go back with 'escape' and press 'l' on Profiles to flash it.\n")
             intro.append("Then press 'r'.", style="grey50")
             keys = [("r", "try again"), ("escape", "back to Profiles")]
         elif st == "lost":

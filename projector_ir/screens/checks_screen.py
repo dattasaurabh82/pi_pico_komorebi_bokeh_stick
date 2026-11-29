@@ -159,12 +159,11 @@ class ChecksScreen(Screen):
         if not self.busy and not blocking:
             keys.append(("enter", "continue to Profiles"))
         keys.append(("q", "quit"))
-        foot = Text()
-        for n, (k, what) in enumerate(keys):
-            foot.append(k, style="bold"); foot.append(": " + what)
-            if n < len(keys) - 1:
-                foot.append("\n")
-        self.query_one("#footer", Static).update(foot)
+        if self.installing:                # what comes back afterwards, greyed out meanwhile
+            keys = [("up/down", "select a line, its details show under the list"),
+                    ("r", "check again, takes a few seconds"), ("q", "quit")]
+        from screens.profiles_screen import footer_text
+        self.query_one("#footer", Static).update(footer_text(keys, working=self.installing))
 
     def select_first_problem(self) -> None:
         vis = self.visible()
@@ -209,7 +208,14 @@ class ChecksScreen(Screen):
 
     # ---------- keys ----------
 
+    @property
+    def keys_locked(self) -> bool:
+        """The app's quit (q, ctrl+q) asks this: no quitting halfway through an install."""
+        return self.installing
+
     def action_move(self, step: int) -> None:
+        if self.installing:
+            return
         self.selected += step
         self.refresh_view()
 
