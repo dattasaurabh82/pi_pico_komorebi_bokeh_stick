@@ -14,5 +14,9 @@
     "wait_ms": 3000
   },
   "input": [],
-  "notes": "Finds HDMI by itself after Power. Verified on the wall with main/ on 2026-11-28."
+  "power_off": {
+    "presses": 2,
+    "gap_ms": 1500
+  },
+  "notes": "Finds HDMI by itself after Power. Verified on the wall with main/ on 2026-11-28. Switching off needs Power twice: the first press asks to confirm (tested by hand with projector_ir on 2026-11-29)."
 }

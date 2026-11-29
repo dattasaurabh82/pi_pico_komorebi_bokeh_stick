@@ -94,7 +94,9 @@ def render(p: Profile) -> str:
     def row(s: Step) -> str:
         return f"&{ident[id(s.key)]},"
 
-    out.append(f"constexpr ProjectorStep PROJECTOR_POWER = {{{row(seq.power)} {int(round(seq.power.wait_s * 1000))}, {seq.power.repeats}}};\n\n")
+    out.append(f"constexpr ProjectorStep PROJECTOR_POWER = {{{row(seq.power)} {int(round(seq.power.wait_s * 1000))}, {seq.power.repeats}}};\n")
+    out.append(f"constexpr uint8_t       PROJECTOR_OFF_PRESSES = {seq.off_presses};   // Power presses to switch off\n")
+    out.append(f"constexpr uint32_t      PROJECTOR_OFF_GAP_MS  = {int(round(seq.off_gap_s * 1000))};\n\n")
     out.append(f"constexpr bool          PROJECTOR_SELECT_INPUT = {'true' if seq.inputs else 'false'};\n")
     out.append("constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {\n")
     if seq.inputs:

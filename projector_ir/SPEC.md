@@ -42,7 +42,7 @@ The tool turns this into one guided path. People do the job once by hand, the Pi
 ## What differs from projector to projector
 
 1. **The remote**: protocol (ours is NEC; Sony, RC5, Samsung and others exist; some remotes match none), address, key codes.
-2. **The power key**: one toggle code (ours) or separate On and Off codes.
+2. **The power key**: one toggle code (ours) or separate On and Off codes. **Switching off** may need a second press: the Kleinanzeigen YG300 asks to confirm, the AliExpress one switches off at once.
 3. **Boot time**: how long until it takes keys after Power. Ours took Source 7 s after Power.
 4. **Finding HDMI**: some projectors find the HDMI signal by themselves after Power (our Kleinanzeigen YG300), others start on their first input (our AliExpress YG300s).
 5. **The input menu**: opens on the first input or the current one, wraps or not, needs OK or switches after a pause, or the remote has a direct HDMI key.
@@ -216,6 +216,7 @@ Keys:
 - `r`: rename the key. The name goes into the profile and the log lines.
 - `t` (Power row only): mark Power as a toggle (one code for on and off). Shown with a note on the Replay screen.
 - `h` (held rows only): send the hold too, or send one short press.
+- `f` (Power row only): switching off needs Power twice (the projector asks to confirm), or once. Shown under the Power row as "To switch off: ...". Does not touch the Replay tally.
 - `x`: send the selected key now, to see what it does.
 - `enter`: go to [Replay](#replay). Only when there is a Power key and every key can be sent.
 
@@ -237,6 +238,7 @@ The waits a person recorded are their human reaction times, so they are on the s
 4. Each answer is tallied: "Since the last change: worked in 2 of 3 Replay runs". There is no required number of runs: people decide when it is reliable enough. After a `n` the screen suggests adjusting the waits in [Edit](#edit).
 5. `escape` during a run stops it (not counted) and goes back to Edit. `enter` goes on to Save at any time.
 7. Before a run, `up` / `down` and `x` send single keys, to check each one alone.
+8. Before a run, `f` switches the projector off the way komorebi will at its off time: Power once, or twice 1.5 s apart. Use it while the projector is on.
 
 Only one screen holds the Pico's port at a time: Edit lets go of it before Replay opens, and takes it back on return. A screen left while it was still connecting closes that connection again.
 
@@ -320,6 +322,7 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
     { "key": "Up", "wait_ms": 1500 },
     { "key": "OK", "wait_ms": 1500 }
   ],
+  "power_off": { "presses": 1, "gap_ms": 1500 },
   "replay": {
     "runs": 3,
     "on_hdmi": 3,
@@ -332,6 +335,7 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
 - **`address` and `command`** are hex strings, so people can compare them with what the receiver showed.
 - **`power`** is always there: the key and its wait from power-on.
 - **`input`** is the list of keys that pick HDMI. An empty list `[]` means Power only.
+- **`power_off`**: how to switch the projector off, for the [evening schedule](../evening_schedule/README.md). `presses` is 1, or 2 for a projector that asks to confirm; `gap_ms` is the time between the two. Missing in an older file: one press.
 - **A raw key** has `"protocol": "RAW"`, `"khz": 38` and `"raw"`: the mark and space lengths in microseconds, starting with a mark.
 - **`keys`** lists the keys the profile uses. A new recording names every code that any saved profile knows (Power comes out as Power, not "key 1").
 - **`repeats`** on a power or input entry: the hold, when one is kept.
@@ -391,6 +395,8 @@ constexpr ProjectorKey IR_KEY_UP     = {"Up",     "NEC", 0x00, 0x95, nullptr, 0}
 constexpr ProjectorKey IR_KEY_OK     = {"OK",     "NEC", 0x00, 0x9E, nullptr, 0};
 
 constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 3000, 0};
+constexpr uint8_t       PROJECTOR_OFF_PRESSES = 1;   // Power presses to switch off
+constexpr uint32_t      PROJECTOR_OFF_GAP_MS  = 1500;
 
 constexpr bool          PROJECTOR_SELECT_INPUT = true;
 constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
@@ -419,6 +425,8 @@ Done in [build step 7](#build-order), `2026-11-29`:
 1. **`config.h`**: `ProjectorKey` (name, protocol, address, command, raw pointer, raw length) and `ProjectorStep` (key pointer, wait, repeats), defined above the markers with the comments that explain them. `IR_NEC_ADDRESS` and the unused key constants are gone (the YG300 codes stay in `tests/README.md`). The markers go around the block, which holds only what the tool writes.
 2. **`projector.cpp`**: sends by protocol with `IrSender.write()` (for NEC that is the same `sendNEC()` as before), raw keys with `IrSender.sendRaw()` at 38 kHz, with the repeats asked for. The log line names the protocol, and says so when IRremote cannot send one.
 3. **Unchanged**: the cold-boot rule (keys only after a real power-on), Power in `setup()` before WiFi, the input keys from `loop()`, the IR LED wiring.
+
+Added `2026-11-29`, for the [evening schedule](../evening_schedule/README.md): `PROJECTOR_OFF_PRESSES` and `PROJECTOR_OFF_GAP_MS` in the block, and `projector::switchOff()`, which sends Power that many times from `loop()` without blocking. Compiled with both YG300 profiles; nothing calls it yet.
 
 ---
 

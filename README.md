@@ -209,6 +209,8 @@ constexpr ProjectorKey IR_KEY_SOURCE = {"Source", "NEC", 0x00, 0x97, nullptr, 0}
 // ... Up, OK
 
 constexpr ProjectorStep PROJECTOR_POWER = {&IR_KEY_POWER, 3000, 0};
+constexpr uint8_t       PROJECTOR_OFF_PRESSES = 1;   // Power presses to switch off
+constexpr uint32_t      PROJECTOR_OFF_GAP_MS  = 1500;
 
 constexpr bool          PROJECTOR_SELECT_INPUT = true;
 constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
@@ -225,6 +227,11 @@ timings.
 Power is sent 3 s after power-on. Source 8 s after Power, then each key
 after the one before. Set `PROJECTOR_SELECT_INPUT` to `false` for a
 projector that finds HDMI by itself: it then gets Power only.
+
+`PROJECTOR_OFF_PRESSES` says how to switch the projector off: 1 for the
+AliExpress YG300 (Power is a plain toggle), 2 for the Kleinanzeigen one
+(the first press asks to confirm). Nothing switches it off yet; the
+[evening schedule](evening_schedule/README.md) will, at its off time.
 
 Power goes out in `setup()`, before WiFi. The input keys go out from the
 render loop, so the light starts as usual while the projector boots.

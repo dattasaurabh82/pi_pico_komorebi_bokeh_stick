@@ -14,6 +14,15 @@ constexpr size_t N_INPUT = sizeof(PROJECTOR_INPUT_SEQUENCE) / sizeof(PROJECTOR_I
 bool active = false;
 size_t next = 0;
 uint32_t lastSentMs = 0;
+bool irReady = false;
+uint8_t offLeft = 0;          // off presses still to send
+
+void irBegin() {
+  if (irReady) return;
+  IrSender.begin(PIN_IR_LED);
+  gpio_set_drive_strength(PIN_IR_LED, GPIO_DRIVE_STRENGTH_12MA); // LED straight on the pin
+  irReady = true;
+}
 
 bool protocolByName(const char* name, decode_type_t& out) {
   for (int i = 0; i <= (int)OTHER; i++) {
@@ -59,8 +68,7 @@ namespace projector {
 
 void boot(bool coldBoot) {
   if (!coldBoot) { LOGE("[proj] not a power-on: no IR, the projector should still be on\n"); return; }
-  IrSender.begin(PIN_IR_LED);
-  gpio_set_drive_strength(PIN_IR_LED, GPIO_DRIVE_STRENGTH_12MA); // LED straight on the pin
+  irBegin();
   if (PROJECTOR_SELECT_INPUT)
     LOGE("[proj] power-on: %s at %lu ms, then %u input keys\n",
          PROJECTOR_POWER.key->name, (unsigned long)PROJECTOR_POWER.waitMs, (unsigned)N_INPUT);
@@ -75,6 +83,11 @@ void boot(bool coldBoot) {
 }
 
 void tick(uint32_t nowMs) {
+  if (offLeft && nowMs - lastSentMs >= PROJECTOR_OFF_GAP_MS) {
+    send(PROJECTOR_POWER);
+    if (--offLeft == 0) LOGE("[proj] done: the projector should be off\n");
+    return;
+  }
   if (!active) return;
   const ProjectorStep& s = PROJECTOR_INPUT_SEQUENCE[next];
   if (nowMs - lastSentMs < s.waitMs) return;
@@ -83,6 +96,16 @@ void tick(uint32_t nowMs) {
     active = false;
     LOGE("[proj] done: input keys sent, the projector should be on HDMI\n");
   }
+}
+
+void switchOff(uint32_t nowMs) {
+  (void)nowMs;
+  irBegin();
+  active = false;                       // no input keys after this
+  LOGE("[proj] switching off: %s x%u, %lu ms apart\n", PROJECTOR_POWER.key->name,
+       (unsigned)PROJECTOR_OFF_PRESSES, (unsigned long)PROJECTOR_OFF_GAP_MS);
+  send(PROJECTOR_POWER);
+  offLeft = PROJECTOR_OFF_PRESSES > 1 ? PROJECTOR_OFF_PRESSES - 1 : 0;
 }
 
 }
