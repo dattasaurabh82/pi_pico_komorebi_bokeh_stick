@@ -72,6 +72,9 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   straight to the anode, no resistor, no transistor. On boot: Power, 10 s, Power. Serial keys
   resend single codes (`p s u d l r o m x`, `a` reruns the boot sequence).
   PASS on the AliExpress YG300: Power, Source, Up, OK switched it to HDMI.
+- For a new projector or remote, use [projector_ir](../projector_ir/README.md)
+  instead of `ir_capture` and `ir_send`: it records, replays, saves a
+  profile and builds `main/` with it.
 - `ir_dvi_spike` (Pico 2 W) sends IR while the DVI video runs, the same
   way `main/` will. 15 s baseline, then one key every 3 s for 5 min,
   frame meter and the video core's late-scanline counter on serial.
