@@ -82,6 +82,14 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   scanlines, no watchdog reboot, 58.7 fps between sends. Each send takes
   67.8 ms on core 0, so the animation pauses for one 83 ms frame; the
   video core keeps showing the last frame.
+- `sleep_spike` (Pico 2 W, BH1750 on GP2 / GP3) the checks for the
+  [evening schedule](../evening_schedule/README.md) in one automatic run of
+  about 4 minutes: light rest at 48 MHz with WiFi off, the always-on timer
+  on the low-power oscillator against the crystal (as is and corrected),
+  WiFi and NTP timing with local time and weekday, a watchdog restart
+  (do the power manager's scratch registers and the timer survive?), three
+  20 s deep sleeps (Pstate) woken by the timer, NTP again for the drift.
+  Prints a summary every 15 s at the end; 'r' runs it again.
 - `flash.sh <sketch_dir>` compile + 1200-baud reset + wait for the RP2350
   volume + copy. Use this; arduino-cli's own upload scan gives up before
   the volume mounts on macOS.

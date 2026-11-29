@@ -224,13 +224,17 @@ constexpr uint8_t  PIN_PROJECTOR_12V = 20;   // Option A only: MOSFET gate (free
 
 ## Open decisions
 
-- [ ] **Projector power**: Option A (12 V switch), B (IR checked by the sensor) or C (IR only).
-- [ ] **Sunset fallback**: start at sunset plus N minutes even if the room never reads dark (a lamp switched on early)? Off by default?
-- [ ] **The fan**: should the blower follow the projector (with Option A, on the switched 12 V side), or keep running with the Pico?
+Decided on `2026-11-29`:
+
+- [x] **Projector power**: Option C for now, IR only. Option A, the 12 V switch, goes to [Later, not now](#later-not-now).
+- [x] **Sunset fallback**: yes. It starts at sunset plus N minutes even if the room never reads dark (a lamp switched on early).
+- [x] **The fan**: keeps running with the Pico for now. Switching it with the projector goes to [Later, not now](#later-not-now).
 
 ---
 
 ## To check before the spec
+
+The quick ones run in one go in [tests/sleep_spike](../tests/sleep_spike/sleep_spike.ino): scratch registers, the AON timer, deep sleep, the reset reason after a wake, light rest, WiFi and NTP timing.
 
 - [ ] **YG300 off by IR**: does one Power switch it off, or does it ask for a second press? Test with 'x' on projector_ir's Replay screen while the projector runs.
 - [ ] **Light levels**: BH1750 readings on the cage, facing up and facing down, in the office and the living room: daylight, evening with lamps, dark, and with the projector running.
@@ -251,3 +255,5 @@ constexpr uint8_t  PIN_PROJECTOR_12V = 20;   // Option A only: MOSFET gate (free
 
 - **Power cuts**: rare here. After a cut, the scratch registers are empty and the Pico starts in Waiting, while the projector is in standby. With Option A this is safe. Without it, check again later.
 - **Manual start and stop** with the surprise button while resting or running.
+- **Switch the projector's 12 V** with a logic-level MOSFET on GP20 (Option A), so the Pico always knows whether the projector is on, and nothing draws standby power.
+- **The blower fan follows the projector**, on the same switch.
