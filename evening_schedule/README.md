@@ -22,6 +22,7 @@ Spec written `2026-11-29`. No code yet. It replaces the first proposal, which st
 - [Step 2 test](#step-2-test)
 - [Step 3 test](#step-3-test)
 - [Step 4 test](#step-4-test)
+- [Step 5 test](#step-5-test)
 - [Later, not now](#later-not-now)
 - [Background](#background)
   - [The first plan, by the light sensor](#the-first-plan-by-the-light-sensor)
@@ -79,9 +80,10 @@ stateDiagram-v2
 A switch-on (power-on, empty scratch registers) decides the state:
 
 1. **WiFi and the clock**: `wifi.boot()` as today (portal included, when no network is saved), then NTP.
-2. **Inside the window**, and not a skipped weekend day: Running. Power goes out as today, then the input keys.
+2. **Inside the window**, and not a skipped weekend day: Running. Power goes out once the clock is known, after NTP (about 15 s after switch-on instead of 3 s), then the input keys.
 3. **Outside the window**: Resting. No IR: the projector stays in standby.
-4. **No clock** (no WiFi, no NTP): Running, all the time, like today's piece. The log says why.
+4. **No clock** (no WiFi, no NTP): Running, all the time, like today's piece. The log says why. Power goes out after the portal gives up (3 minutes when the network cannot be joined).
+5. **A restart while Running that lands outside the window** (a sigh a few seconds before the off time, or the first boot with a clock after a run without one): the projector is on, so it gets its off presses first, then the Pico rests.
 
 > [!Note]
 > **After a switch-on the projector is taken to be in standby.** That holds when the Pico and the projector are switched on together. The Pico never sees the projector; IR is one way.
@@ -188,7 +190,7 @@ New lines start with `[sched]`. Planned:
 - [x] **2. Clock** (`2026-11-29`): `main/schedule.h` / `schedule.cpp`, `schedule::clockAfterBoot()` after the boot's NTP in `main.ino`, `SCHEDULE_TIMEZONE` in `config.h`, the clock in the log at boot and every 10 min. Tested on the Kleinanzeigen Pico, see [Step 2 test](#step-2-test).
 - [x] **3. Resting** (`2026-11-29`): the state in the scratch registers, `schedule::restIfResting()` first in `setup()`, `schedule::restNow()`, the slow loop with a log line a minute, the restart into Running at the start time with Power (`schedule::takeStartFlag()`), `schedule::insideWindow()` and `schedule::nextStart()` (weekends, summer time, a window past midnight). `SCHEDULE_ENABLED`, `SCHEDULE_START`, `SCHEDULE_OFF`, `SCHEDULE_SKIP_WEEKENDS` in `config.h`. Nothing goes into Resting by itself yet: that is steps 4 and 5. See [Step 3 test](#step-3-test).
 - [x] **4. Off time** (`2026-11-29`): `schedule::offDue()` once a second while Running (true when the clock leaves the window), the sigh fade as the off fade, `projector::switchOff()` and `projector::offBusy()`, then `schedule::restNow()`. A sigh does not start or restart while the off is pending. Resting inside the window (the times changed) starts at once. See [Step 4 test](#step-4-test).
-- [ ] **5. Switch-on**: the window and weekend decision, "no clock" and "schedule off".
+- [x] **5. Switch-on** (`2026-11-29`): `schedule::restIfOutsideWindow(coldBoot)` right after the clock; Power for a switch-on moved after NTP; a restart while Running outside the window switches the projector off first; "no clock", "schedule off" and "start equals off" run all the time. See [Step 5 test](#step-5-test).
 - [ ] **6. Bench tests**: below, on both projectors.
 - [ ] **7. Docs**: main README (a new section, the projector section, the config block), `config.h` comments, RESUME.
 
@@ -283,6 +285,36 @@ Same bench, Kleinanzeigen Pico, projector unplugged (the IR only shows in the lo
 4. **Fixed on the way, resting inside the window**: the normal build flashed onto a resting Pico at 17:02 (inside 16:00 to 21:00) would have waited until the next day. It now starts at once, with Power.
 5. **Fixed on the way, NTP after that start**: the time from the always-on timer was put on the system clock before NTP could answer, so NTP was skipped and the log said "+0 ms off" while the clock was 9 s ahead. Now the system clock stays unset there, and NTP ran: "+9063 ms off", corrected.
 6. **The real projectors**, both, come in [step 6](#bench-tests).
+
+---
+
+## Step 5 test
+
+Same bench, Kleinanzeigen Pico, projector unplugged, `2026-11-29`. He unplugged and replugged the USB cable for each switch-on:
+
+```text
+17:16:51 [sched] switch-on (Sunday 17:16): inside 16:00 to 21:00, running
+17:16:51 [proj] 15512 ms: sent Power (NEC 0x00 0xA8)
+...
+17:17:53 [sched] restart (Sunday 17:17) while running, outside 18:00 to 21:00: projector off, then resting
+17:17:58 [sched] resting until Sunday 18:00: no video, WiFi off, 48 MHz
+...
+17:21:53 [wifi] portal timed out, starting offline
+17:21:53 [sched] no clock (no NTP): running all the time, no off time until a boot gets the clock
+17:21:53 [proj] 201441 ms: sent Power (NEC 0x00 0xA8)
+...
+17:25:45 [boot] power-on / normal reset
+17:26:51 [sched] resting (Sunday 17:26), next start Sunday 18:00 (in 0 h 34 min)
+```
+
+1. **Switch-on inside the window** (normal build): running, Power 15.5 s after switch-on, after NTP. A power-on clears the always-on timer ("set", not "off").
+2. **Restart while running, outside the window** (a reflash with the window moved to 18:00): projector off (one press), then resting until 18:00.
+3. **No clock**: the network could not be joined (see below), the portal waited 3 minutes, then running all the time, with Power.
+4. **Switch-on outside the window**: resting, no IR. The "switch-on" line itself was cut off by the restart; the restart into Resting now waits 0.5 s so a connected computer gets the last lines.
+5. **A reflash of the normal build onto the resting Pico at 17:27**: inside the window, so it started at once with Power.
+
+> [!Warning]
+> **WiFi failed to join twice after a power-on (status 4), both times with a test copy that had an extra 4 s wait at boot** (added only to catch log lines). Without that wait the same copy joined at once, and so did the normal build. Not chased further; watch for it in step 6. If it shows up with the normal build, it is a WiFi question, not a schedule one: `wifi_portal.cpp` is unchanged.
 
 ---
 

@@ -45,6 +45,18 @@ bool offDue();
 // the start flag set, so the projector gets Power.
 void restIfResting();
 
+// Call in setup() right after clockAfterBoot(), before projector::boot()
+// for a switch-on. Decides whether this boot runs:
+//  - schedule off, start equal to off, or no clock: runs (all the time).
+//  - inside the window: runs.
+//  - outside the window: rests. After a switch-on the projector is in
+//    standby, so no IR; after a restart while Running (a sigh just past the
+//    off time, or the first clock after a boot without one) the projector is
+//    on, so it is switched off first. Then it restarts into Resting and does
+//    not return.
+// coldBoot: a real power-on.
+void restIfOutsideWindow(bool coldBoot);
+
 // Restart into Resting (after the off time).
 void restNow();
 
