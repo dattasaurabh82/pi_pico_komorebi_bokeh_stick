@@ -1,0 +1,253 @@
+# Evening schedule: proposal
+
+The piece should run by itself in the office or the living room. Nobody touches it. It starts when the room gets dark in the evening, switches the projector and the light off at a set time, and does the same the next day.
+
+This is a design proposal, written `2026-11-29`. There is no code yet. The open checks at the end decide the details before we write a spec.
+
+## Contents
+
+- [What we want](#what-we-want)
+- [Decided](#decided)
+- [Findings](#findings)
+  - [Can the Pico 2 W sleep?](#can-the-pico-2-w-sleep)
+  - [Is deep sleep worth it?](#is-deep-sleep-worth-it)
+  - [Holes in the first plan](#holes-in-the-first-plan)
+- [Proposal](#proposal)
+  - [Three states](#three-states)
+  - [Every state change is a restart](#every-state-change-is-a-restart)
+  - [Waiting for evening](#waiting-for-evening)
+  - [Running](#running)
+  - [Done for today](#done-for-today)
+  - [The clock](#the-clock)
+  - [The projector's power state](#the-projectors-power-state)
+  - [Resting: two phases](#resting-two-phases)
+  - [Settings in config.h](#settings-in-configh)
+- [Open decisions](#open-decisions)
+- [To check before the spec](#to-check-before-the-spec)
+- [Later, not now](#later-not-now)
+
+---
+
+## What we want
+
+1. **Daytime**: the Pico rests. Every few minutes it reads the room's light.
+2. **The room gets dark** in the evening: the projector comes on, the light starts.
+3. **Off time**, say 21:00: the projector and the light go off, the Pico rests again.
+4. **Next day**: the same again.
+
+---
+
+## Decided
+
+Decided on `2026-11-29`:
+
+1. **The sensor sits on the cage.** The BH1750 module mounts on the top plate (facing up) or the bottom plate (facing down), depending on how the cage hangs. It sees the room either way. We test the readings later, not now.
+2. **One Pico does it all.** DVI, IR and the BH1750 on the same Pico 2 W.
+3. **Off time**: a fixed clock time, in `config.h`.
+4. **Earliest start**: an optional clock time in `config.h`. Before it, a dark rainy afternoon does not start the piece.
+5. **Weekends**: a true/false in `config.h`. Office: skip Saturday and Sunday. Home: run every day.
+6. **Not now**: power cuts (rare here, noted under [Later, not now](#later-not-now)) and the surprise button as a manual start or stop.
+
+---
+
+## Findings
+
+### Can the Pico 2 W sleep?
+
+**Yes.** The RP2350 has an always-on timer (the **AON timer**) in its power manager that can wake the chip from its lowest power state. The RP2040 could not do this without an external clock.
+
+**Our core already has it.** The rp2040 core `6.4.0` on the Mac ships the Pico SDK's `pico_low_power`, `pico_aon_timer` and `hardware_powman`, and `libpico.a` contains the functions:
+
+```text
+low_power_sleep_until_aon_timer
+low_power_dormant_until_aon_timer
+low_power_pstate_until_aon_timer
+low_power_pstate_until_gpio_pin_state
+aon_timer_set_time, aon_timer_get_time, aon_timer_enable_alarm
+powman_timer_set_1khz_tick_source_lposc_with_hz
+```
+
+**There is no Arduino wrapper.** The arduino-pico feature request for RP2350 deep sleep (issue 2528) is still open. We would call the SDK functions directly, as we already do for the watchdog.
+
+**Rough currents**, from the SDK header `pico/low_power.h` in that core, measured on a Pico 2 (not the W) from VSYS at 5.2 V:
+
+```text
+Sleep                  5.9 mA
+Dormant                3.3 mA
+Pstate (SRAM0 on)      0.25 mA
+Pstate (all SRAM off)  0.18 mA
+```
+
+> [!Important]
+> **Three catches.**
+>
+> **Pstate wakes up as a restart.** The program runs from the top again; only the power manager's scratch registers and persistent data survive. The SDK uses the last two of those scratch registers itself.
+>
+> **The wake timer runs from the low-power oscillator, which is not precise.** On another RP2350 board a 60 s sleep woke after about 75 s (Pimoroni forum). Fine for "check again in 10 minutes". **Not a clock for "off at 21:00".**
+>
+> **USB serial is gone while it sleeps, and the W's WiFi chip was not part of those measurements.**
+
+### Is deep sleep worth it?
+
+**Not at first.** The Pico runs from the wall, so a few milliamps saved do not matter. What matters is that the projector is really off and dark during the day and the night.
+
+We have never measured what the Pico draws while it runs the light. One reading with a USB meter in each state would settle how much resting saves.
+
+### Holes in the first plan
+
+1. **After the off time the room is still dark.** "Dark means start" would switch it straight back on at 21:01. It needs a **done for today** state that only ends the next morning.
+2. **The projector lights up the room.** Once it runs, the sensor reads brighter. We read the light only while the projector is off, and once it runs it stays on until the off time.
+3. **Power is one toggle code, and the Pico cannot see the projector.** If someone uses the remote, or a key is missed, the off-time Power would switch the projector on. See [The projector's power state](#the-projectors-power-state).
+4. **The off time, earliest start and weekends need the real time**, and the wake timer is no clock. See [The clock](#the-clock).
+5. **A cloud or a person's shadow** can dip the reading for a moment. One dark reading must not start the piece: a few in a row, and two thresholds (dark below one value, bright above a higher one).
+6. **A lamp switched on before dusk** can keep the room from ever reading dark. A fallback could start it at sunset plus some minutes anyway; we already fetch today's sunset. Open decision.
+7. **In summer it may never run.** In Berlin the sun sets after 21:00 in June, so with a fixed 21:00 off time the room is never dark before the off time. That is the correct behaviour, but it should be a known one.
+8. **The video cannot simply pause.** PicoDVI starts once in `setup()`, and all WiFi must happen before it starts (the flash and WiFi rules in the main README). Going from light to no light and back is easiest as a restart.
+
+---
+
+## Proposal
+
+### Three states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting: "first switch-on"
+  Waiting --> Waiting: "bright, or before<br/>earliest start"
+  Waiting --> Running: "dark N times in a row,<br/>clock says go"
+  Waiting --> Done: "dark, but weekend skipped<br/>or past the off time"
+  Running --> Running: "sigh every 3 h"
+  Running --> Done: "off time"
+  Done --> Waiting: "daylight N times,<br/>or the morning time"
+```
+
+1. **Waiting for evening**: projector off, no video, the Pico rests and reads the light every few minutes.
+2. **Running**: projector on, the light runs as it does today, sigh included.
+3. **Done for today**: projector off, no video, the Pico rests until the next morning.
+
+### Every state change is a restart
+
+**The state lives in the power manager's scratch registers**, never in flash (the flash rule). Every change of state writes the new state and restarts the Pico, the way the sigh already does.
+
+- **Waiting to Running**: restart, then the normal boot: WiFi and sky first, then Power and the input keys, then the video.
+- **Running to Done**: the light fades out like a sigh, Power goes out by IR, restart into Done. No video starts.
+- **Done to Waiting**: no restart needed, both rest the same way.
+
+**The first switch-on has no state in the registers and starts in Waiting**, with the projector assumed in standby. This replaces today's rule "a real power-on sends Power".
+
+### Waiting for evening
+
+Every few minutes (setting):
+
+1. **Read the light.** Wake the BH1750, one high-resolution reading (about 120 ms), sleep it again.
+2. **Bright**: reset the dark count, rest again.
+3. **Dark**: count it. Below N in a row, rest again.
+4. **Dark N times in a row**: join WiFi, set the clock by NTP, check the clock rules:
+   - **Weekend and weekends skipped**: go to Done.
+   - **Before the earliest start**: rest, check again next time.
+   - **At or after the off time**: go to Done.
+   - **Otherwise**: go to Running.
+
+### Running
+
+As today, with two changes:
+
+- **Power and the input keys go out at the start of Running**, not only after a power-on. A sigh or watchdog restart while Running sends nothing, as today.
+- **At the off time**: fade out, send Power (twice if the projector asks for a confirmation, to check), and restart into Done.
+
+The light sensor is not used for decisions while Running. It can still be logged.
+
+> [!Note]
+> **If there is no clock** (no WiFi that evening), the off time cannot be checked. A maximum run time (setting) stops the evening anyway.
+
+### Done for today
+
+Every few minutes:
+
+1. **Read the light.** Bright N times in a row means a new day: go to Waiting.
+2. **Or the morning time** (setting, for a room that never gets bright, like an office without windows): go to Waiting.
+
+Daylight is the main signal, so a drifting clock in Done does little harm.
+
+### The clock
+
+**NTP sets the clock at every start of Running**, as the sky already does. The crystal keeps it exact while Running.
+
+**While resting, two cases:**
+
+- **Phase 1 (light rest, no Pstate)**: the crystal keeps running, so the clock stays exact. The clock from the last NTP carries through Waiting and Done.
+- **Phase 2 (Pstate)**: only the AON timer runs, on the imprecise oscillator. Either we measure the oscillator against the crystal before going to sleep and tell the timer its real speed (`powman_timer_set_1khz_tick_source_lposc_with_hz`), or we join WiFi for NTP before each clock decision. To check.
+
+**The clock is needed only at decision points**: dark detected in Waiting (earliest start, weekend, off time), the off time in Running, and the morning time in Done. All in local time, with the offset Open-Meteo already gives us.
+
+### The projector's power state
+
+**The problem**: Power is one toggle code, and the Pico has no way to see whether the projector is on.
+
+**Option A, recommended: switch the projector's 12 V.** The projector already runs from the 12 V brick through the terminal block. A logic-level MOSFET (or a relay module) on that line, on one free GPIO:
+
+- **On**: 12 V on, the projector comes up in standby, then the existing Power sequence, the same one that already works after power is applied.
+- **Off**: Power by IR, a short wait for the fan, then 12 V off.
+- **Gain**: the state is always known, no standby draw, and the blower fan could follow the projector too.
+
+**Option B: IR only, checked with the light sensor.** After Power, check whether the reading jumps. The sensor sits on the cage, so it may see the projector's light. Fragile; depends on how the cage hangs.
+
+**Option C: IR only, trusted.** Works as long as nobody touches the remote.
+
+### Resting: two phases
+
+1. **Phase 1, light rest**: no video, WiFi off, the clock turned down, a read every few minutes, everything else idle. USB serial keeps working for debugging, the clock stays exact. Build and test the logic this way first.
+2. **Phase 2, Pstate**: deep sleep between reads, wake by the AON timer, every wake a restart into Waiting or Done. Only once phase 1 runs well, and only if the measured saving is worth it.
+
+### Settings in config.h
+
+Names and values are a first proposal; the values come from the light tests.
+
+```cpp
+// --- Evening schedule ---
+constexpr bool     SCHEDULE_ENABLED        = true;   // false: run all the time, as today
+constexpr uint16_t SCHEDULE_DARK_LUX       = 15;     // below this the room counts as dark (to measure)
+constexpr uint16_t SCHEDULE_BRIGHT_LUX     = 80;     // above this the room counts as bright (to measure)
+constexpr uint8_t  SCHEDULE_READS_IN_A_ROW = 3;      // readings in a row before dark or bright counts
+constexpr uint8_t  SCHEDULE_CHECK_MINUTES  = 5;      // how often to read the light while resting
+
+constexpr uint8_t  SCHEDULE_EARLIEST_START[2] = {16, 0};  // never start before 16:00; {0, 0} = no limit
+constexpr uint8_t  SCHEDULE_OFF_TIME[2]       = {21, 0};  // projector and light off at 21:00
+constexpr uint8_t  SCHEDULE_MORNING_TIME[2]   = {6, 0};   // Done ends at 06:00 even without daylight
+constexpr bool     SCHEDULE_SKIP_WEEKENDS     = false;    // true for the office: no Saturday, Sunday
+constexpr uint8_t  SCHEDULE_MAX_RUN_HOURS     = 6;        // stop anyway when there is no clock
+
+constexpr uint8_t  PIN_PROJECTOR_12V = 20;   // Option A only: MOSFET gate (free pin, to check)
+```
+
+---
+
+## Open decisions
+
+- [ ] **Projector power**: Option A (12 V switch), B (IR checked by the sensor) or C (IR only).
+- [ ] **Sunset fallback**: start at sunset plus N minutes even if the room never reads dark (a lamp switched on early)? Off by default?
+- [ ] **The fan**: should the blower follow the projector (with Option A, on the switched 12 V side), or keep running with the Pico?
+
+---
+
+## To check before the spec
+
+- [ ] **YG300 off by IR**: does one Power switch it off, or does it ask for a second press? Test with 'x' on projector_ir's Replay screen while the projector runs.
+- [ ] **Light levels**: BH1750 readings on the cage, facing up and facing down, in the office and the living room: daylight, evening with lamps, dark, and with the projector running.
+- [ ] **Projector light on the sensor**: how much the reading rises when the projector runs, cage facing up and down. Sets the bright threshold for Done and decides whether Option B is possible.
+- [ ] **Current draw**: Pico (and Sock, fan) in Running and in light rest, with a USB meter. Decides whether phase 2 is worth it.
+- [ ] **Projector current at 12 V**: sizes the MOSFET for Option A.
+- [ ] **Free GPIO** for the MOSFET gate: GP20 looks free (GP21 is the IR LED, GP22 the IR receiver); check against the wiring sketch.
+- [ ] **Restarts keep the scratch registers**: the power manager's scratch registers survive a watchdog restart and a Pstate wake. Which ones the core or SDK already uses.
+- [ ] **AON timer across a watchdog restart**: does it keep the time, so Done keeps its clock without NTP?
+- [ ] **Reset reason after a Pstate wake**: what `rp2040.getResetReason()` reports, so a wake is not taken for a first switch-on.
+- [ ] **WiFi chip in Pstate**: what the Pico 2 W's CYW43 draws, and how long WiFi plus NTP takes at each start of Running.
+- [ ] **Light rest without video**: the clock turned down, WiFi off, then a restart into Running brings DVI up at 252 MHz as today.
+- [ ] **Summer**: with a 21:00 off time, how many weeks the room is never dark early enough. Fine, but write it in the README.
+
+---
+
+## Later, not now
+
+- **Power cuts**: rare here. After a cut, the scratch registers are empty and the Pico starts in Waiting, while the projector is in standby. With Option A this is safe. Without it, check again later.
+- **Manual start and stop** with the surprise button while resting or running.
