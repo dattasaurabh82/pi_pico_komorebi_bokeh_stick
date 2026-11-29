@@ -98,9 +98,9 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 // the rest of the day. NTP at boot is kept in the RP2350's always-on timer,
 // which survives a restart (sigh, watchdog); local time comes from the POSIX
 // time zone rule below (summer time included, no network needed).
-// Build step 3 of 7: Resting and the start time. The off time and the
-// switch-on decision come in steps 4 and 5; until then nothing goes into
-// Resting by itself.
+// Build step 4 of 7: Resting, the start time and the off time (breathe out,
+// projector off, rest). The switch-on decision comes in step 5: until then a
+// switch-on outside the window runs as before, until the next off time.
 constexpr bool    SCHEDULE_ENABLED       = true;      // false: run all the time, as before
 constexpr uint8_t SCHEDULE_START[2]      = {16, 0};   // hour, minute: light and projector on
 constexpr uint8_t SCHEDULE_OFF[2]        = {21, 0};   // hour, minute: both off, the Pico rests

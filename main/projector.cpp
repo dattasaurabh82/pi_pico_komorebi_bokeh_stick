@@ -108,4 +108,6 @@ void switchOff(uint32_t nowMs) {
   offLeft = PROJECTOR_OFF_PRESSES > 1 ? PROJECTOR_OFF_PRESSES - 1 : 0;
 }
 
+bool offBusy() { return offLeft > 0; }
+
 }

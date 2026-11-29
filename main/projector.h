@@ -16,7 +16,10 @@ void tick(uint32_t nowMs);
 
 // Switch the projector off: Power PROJECTOR_OFF_PRESSES times,
 // PROJECTOR_OFF_GAP_MS apart (2 for projectors that ask to confirm). The
-// first press goes out now, a second one from tick(). Not called yet: for the
+// first press goes out now, a second one from tick(). Called at the
 // evening schedule's off time (evening_schedule/README.md).
 void switchOff(uint32_t nowMs);
+
+// True while off presses are still to be sent.
+bool offBusy();
 }

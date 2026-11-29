@@ -21,6 +21,7 @@ Spec written `2026-11-29`. No code yet. It replaces the first proposal, which st
 - [Bench tests](#bench-tests)
 - [Step 2 test](#step-2-test)
 - [Step 3 test](#step-3-test)
+- [Step 4 test](#step-4-test)
 - [Later, not now](#later-not-now)
 - [Background](#background)
   - [The first plan, by the light sensor](#the-first-plan-by-the-light-sensor)
@@ -108,7 +109,7 @@ Today's piece, with these changes:
 6. **At the start time**, on a day that is not skipped: the state becomes Running, and the Pico restarts.
 7. **The encoder and the button do nothing** while resting.
 
-A watchdog restart while resting comes back resting, with no IR.
+A watchdog restart while resting comes back resting, with no IR. Resting **inside** the window happens only after the times were changed and the Pico restarted: it then starts at once, as at the start time, with Power.
 
 ---
 
@@ -186,7 +187,7 @@ New lines start with `[sched]`. Planned:
 - [x] **1. Spec**: this document (`2026-11-29`).
 - [x] **2. Clock** (`2026-11-29`): `main/schedule.h` / `schedule.cpp`, `schedule::clockAfterBoot()` after the boot's NTP in `main.ino`, `SCHEDULE_TIMEZONE` in `config.h`, the clock in the log at boot and every 10 min. Tested on the Kleinanzeigen Pico, see [Step 2 test](#step-2-test).
 - [x] **3. Resting** (`2026-11-29`): the state in the scratch registers, `schedule::restIfResting()` first in `setup()`, `schedule::restNow()`, the slow loop with a log line a minute, the restart into Running at the start time with Power (`schedule::takeStartFlag()`), `schedule::insideWindow()` and `schedule::nextStart()` (weekends, summer time, a window past midnight). `SCHEDULE_ENABLED`, `SCHEDULE_START`, `SCHEDULE_OFF`, `SCHEDULE_SKIP_WEEKENDS` in `config.h`. Nothing goes into Resting by itself yet: that is steps 4 and 5. See [Step 3 test](#step-3-test).
-- [ ] **4. Off time**: the off fade, `projector::switchOff()`, restart into Resting.
+- [x] **4. Off time** (`2026-11-29`): `schedule::offDue()` once a second while Running (true when the clock leaves the window), the sigh fade as the off fade, `projector::switchOff()` and `projector::offBusy()`, then `schedule::restNow()`. A sigh does not start or restart while the off is pending. Resting inside the window (the times changed) starts at once. See [Step 4 test](#step-4-test).
 - [ ] **5. Switch-on**: the window and weekend decision, "no clock" and "schedule off".
 - [ ] **6. Bench tests**: below, on both projectors.
 - [ ] **7. Docs**: main README (a new section, the projector section, the config block), `config.h` comments, RESUME.
@@ -256,6 +257,32 @@ Same bench, `2026-11-29`. A temp copy of `main/` with the start set a few minute
 2. **At the start time**: restart into Running, Power at once (the projector was unplugged for this test), NTP (23 ms off after 3 minutes of rest), the input keys, the light.
 3. **A restart while resting comes back resting**: a reflash during Resting booted straight back into Resting, no IR, no WiFi.
 4. **Fixed on the way**: the boot after the start-time restart said "WATCHDOG REBOOT: the loop stalled", because the restart goes through the watchdog. It now says "restart from Resting at the start time".
+
+---
+
+## Step 4 test
+
+Same bench, Kleinanzeigen Pico, projector unplugged (the IR only shows in the log), `2026-11-29`. Temp copies of `main/` with the window around the current time:
+
+```text
+16:57:01 [sched] off time 16:57: breathing out, then the projector off (Power x1)
+16:57:01 [proj] 96465 ms: sent Power (NEC 0x00 0xA8)
+16:57:01 [sched] restart into Resting
+16:57:06 [sched] resting until Monday 16:44: no video, WiFi off, 48 MHz
+...
+17:02:01 [proj] switching off: Power x2, 1500 ms apart
+17:02:01 [proj] 189294 ms: sent Power (NEC 0x00 0xA8)
+17:02:02 [proj] 190877 ms: sent Power (NEC 0x00 0xA8)
+17:02:02 [sched] restart into Resting
+17:02:07 [sched] resting until Monday 16:59: no video, WiFi off, 48 MHz
+```
+
+1. **One press** (AliExpress block, logic only): fade, Power once, Resting until the next day's start.
+2. **Two presses** (Kleinanzeigen block): after a rest and a start at 16:59, at 17:02 Power twice, 1.6 s apart, then Resting.
+3. **The fade is the sigh's**: under a second from "breathing out" to the first press. Longer if wanted, later.
+4. **Fixed on the way, resting inside the window**: the normal build flashed onto a resting Pico at 17:02 (inside 16:00 to 21:00) would have waited until the next day. It now starts at once, with Power.
+5. **Fixed on the way, NTP after that start**: the time from the always-on timer was put on the system clock before NTP could answer, so NTP was skipped and the log said "+0 ms off" while the clock was 9 s ahead. Now the system clock stays unset there, and NTP ran: "+9063 ms off", corrected.
+6. **The real projectors**, both, come in [step 6](#bench-tests).
 
 ---
 
