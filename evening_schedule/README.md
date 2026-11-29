@@ -238,14 +238,14 @@ The quick ones ran in one go in [tests/sleep_spike](../tests/sleep_spike/sleep_s
 
 Open:
 
-- [ ] **Light levels**: BH1750 readings on the cage, facing up and facing down, in the office and the living room: daylight, evening with lamps, dark, and with the projector running. So far: dark room 1.7 lx, lamp on 50 to 97 lx (`2026-11-29`, night). Daylight still to see; the morning threshold must sit above lamp level.
-- [ ] **Projector light on the sensor**: how much the reading rises when the projector runs, cage facing up and down. Sets the bright threshold for Done.
+- [ ] **Light levels, the rest**: dusk (when the room starts to count as dark), and your lamps measured facing up and facing down. So far in [Light levels](#light-levels).
 - [ ] **Reset reason string after a Pstate wake**: what `rp2040.getResetReason()` says was not captured (the wake reports were printed before USB came back). We do not need it: the power manager's `chip_reset` register marks the wake (see below).
 - [ ] **A restart from light rest into Running** brings DVI up at 252 MHz as today.
 - [ ] **Summer**: with a 21:00 off time, how many weeks the room is never dark early enough. Fine, but write it in the README.
 
 Done:
 
+- [x] **Projector light on the sensor**: none, even in the dark. These LCD projectors are dim and the picture lands far from the cage (`2026-11-29`). The sensor may be read while the projector runs.
 - [x] **Current draw** (`2026-11-29`, USB meter with 10 mA steps between the Mac and the Kleinanzeigen Pico, HDMI cable plugged in, 4.56 V): see [Current draw](#current-draw). Deep sleep saves nothing this meter can see, so **phase 2 is dropped**: we build light rest only.
 - [x] **Off by IR, per projector**: the Kleinanzeigen YG300 needs Power twice (the first press asks to confirm), the AliExpress one switches off with one press (`2026-11-29`). The profile keeps it (`power_off`), the tool sets it with 'f' on Edit and tries it with 'f' on Replay, and `main/` has `PROJECTOR_OFF_PRESSES` and `projector::switchOff()`.
 - [x] **Scratch registers survive a watchdog restart and a Pstate wake.** The core uses none of the power manager's 8 scratch registers; the SDK takes 6 and 7 for Pstate, so 0 to 5 are ours.
@@ -253,6 +253,24 @@ Done:
 - [x] **A Pstate wake is recognisable**: the `HAD_SWCORE_PD` bit in `chip_reset`, plus our own state in the scratch registers. A first switch-on shows `HAD_POR` and empty scratch registers.
 - [x] **Light rest works**: clock at 48 MHz, WiFi off, USB alive, light read every 10 s.
 - [x] **WiFi plus NTP takes 13 to 15 s** (join about 10 s).
+
+### Light levels
+
+BH1750 on the bench in the living room, `2026-11-29`:
+
+```text
+Dark room (night)                1.7 lx
+Lamps on (night, orientation not noted)   50 to 97 lx
+Midday daylight, facing down     37.5 lx   (12:30, steady)
+Midday daylight, facing up      231 lx     (12:32, sliding 235 to 230)
+```
+
+1. **Dark is easy.** 1.7 lx sits far below everything else, facing up or down: the dark threshold can be low (a few lx) and safe.
+2. **Facing up, daylight reads more than twice the brightest lamp reading so far.** A morning threshold around 150 lx could tell daylight from lamps. Not trusted until the lamps are measured facing up too.
+3. **Facing down, daylight reads below lamp level.** A hanging cage (sensor facing down) cannot tell morning from a lamp: there, Done ends by the morning time setting, not by the sensor.
+4. **So the morning rule depends on how the cage is mounted.** Either a setting for the mounting, or the morning time as the main rule with daylight only as an early exit when it is clearly brighter than any lamp.
+
+Next: a dusk log from the afternoon into the evening (he says when), lamps switched on and off once, facing up and facing down.
 
 ### Current draw
 
