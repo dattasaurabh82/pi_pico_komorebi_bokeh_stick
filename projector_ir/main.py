@@ -25,7 +25,7 @@ def print_checks(port: str | None) -> int:
             word = "skip" if c.needed else "info"
         else:
             word = WORD[c.state]
-        found = c.found + (f" ({c.note})" if c.note and c.note != "info" else "")
+        found = c.found + (f" ({c.note})" if c.note else "")
         print(f"{word:<5} {c.name:<38} {found}")
         if c.state in ("bad", "look"):
             for line in c.detail:
@@ -58,6 +58,7 @@ def main() -> int:
 
     class ProjectorIr(App):
         TITLE = "projector_ir"
+        last_recording = None        # set by Record, read by Edit (build step 4)
 
         def on_mount(self) -> None:
             self.push_screen(ChecksScreen(args.port))
