@@ -234,20 +234,58 @@ Decided on `2026-11-29`:
 
 ## To check before the spec
 
-The quick ones run in one go in [tests/sleep_spike](../tests/sleep_spike/sleep_spike.ino): scratch registers, the AON timer, deep sleep, the reset reason after a wake, light rest, WiFi and NTP timing.
+The quick ones ran in one go in [tests/sleep_spike](../tests/sleep_spike/sleep_spike.ino) on `2026-11-29`, on the Kleinanzeigen Pico with the BH1750, in about 3 minutes. Results under [Sleep spike results](#sleep-spike-results).
+
+Open:
 
 - [ ] **YG300 off by IR**: does one Power switch it off, or does it ask for a second press? Test with 'x' on projector_ir's Replay screen while the projector runs.
-- [ ] **Light levels**: BH1750 readings on the cage, facing up and facing down, in the office and the living room: daylight, evening with lamps, dark, and with the projector running.
-- [ ] **Projector light on the sensor**: how much the reading rises when the projector runs, cage facing up and down. Sets the bright threshold for Done and decides whether Option B is possible.
-- [ ] **Current draw**: Pico (and Sock, fan) in Running and in light rest, with a USB meter. Decides whether phase 2 is worth it.
-- [ ] **Projector current at 12 V**: sizes the MOSFET for Option A.
-- [ ] **Free GPIO** for the MOSFET gate: GP20 looks free (GP21 is the IR LED, GP22 the IR receiver); check against the wiring sketch.
-- [ ] **Restarts keep the scratch registers**: the power manager's scratch registers survive a watchdog restart and a Pstate wake. Which ones the core or SDK already uses.
-- [ ] **AON timer across a watchdog restart**: does it keep the time, so Done keeps its clock without NTP?
-- [ ] **Reset reason after a Pstate wake**: what `rp2040.getResetReason()` reports, so a wake is not taken for a first switch-on.
-- [ ] **WiFi chip in Pstate**: what the Pico 2 W's CYW43 draws, and how long WiFi plus NTP takes at each start of Running.
-- [ ] **Light rest without video**: the clock turned down, WiFi off, then a restart into Running brings DVI up at 252 MHz as today.
+- [ ] **Light levels**: BH1750 readings on the cage, facing up and facing down, in the office and the living room: daylight, evening with lamps, dark, and with the projector running. So far: dark room 1.7 lx, lamp on 50 to 97 lx (`2026-11-29`, night). Daylight still to see; the morning threshold must sit above lamp level.
+- [ ] **Projector light on the sensor**: how much the reading rises when the projector runs, cage facing up and down. Sets the bright threshold for Done.
+- [ ] **Current draw**: Pico (and Sock, fan) in Running, in light rest and in deep sleep, with a USB meter. Decides whether phase 2 is worth it.
+- [ ] **WiFi chip in Pstate**: what the Pico 2 W's CYW43 draws while the RP2350 sleeps.
+- [ ] **Reset reason string after a Pstate wake**: what `rp2040.getResetReason()` says was not captured (the wake reports were printed before USB came back). We do not need it: the power manager's `chip_reset` register marks the wake (see below).
+- [ ] **A restart from light rest into Running** brings DVI up at 252 MHz as today.
 - [ ] **Summer**: with a 21:00 off time, how many weeks the room is never dark early enough. Fine, but write it in the README.
+
+Done:
+
+- [x] **Scratch registers survive a watchdog restart and a Pstate wake.** The core uses none of the power manager's 8 scratch registers; the SDK takes 6 and 7 for Pstate, so 0 to 5 are ours.
+- [x] **The AON timer keeps running across a watchdog restart**, so Done keeps its clock without NTP.
+- [x] **A Pstate wake is recognisable**: the `HAD_SWCORE_PD` bit in `chip_reset`, plus our own state in the scratch registers. A first switch-on shows `HAD_POR` and empty scratch registers.
+- [x] **Light rest works**: clock at 48 MHz, WiFi off, USB alive, light read every 10 s.
+- [x] **WiFi plus NTP takes 13 to 15 s** (join about 10 s).
+
+### Sleep spike results
+
+```text
+ok   NTP at the start
+ok   USB alive during light rest (48 MHz, WiFi off)
+info LPOSC as is: -146034 ppm = -525.7 s per hour; measured 27983 Hz
+info LPOSC corrected: -449 ppm = -1.6 s per hour
+ok   scratch registers survive a watchdog restart
+ok   AON timer keeps running across a watchdog restart
+ok   deep sleep 1 woke by itself (AON says 21.0 s incl. boot)
+ok   deep sleep 2 woke by itself (AON says 21.0 s incl. boot)
+ok   deep sleep 3 woke by itself (AON says 21.1 s incl. boot)
+ok   NTP at the end
+info AON timer vs NTP after restart + 3 sleeps: +1509 ms
+```
+
+1. **Deep sleep works from the Arduino core.** Three 20 s Pstate sleeps, each woken by the AON timer by itself. The BH1750 reads fine right after each wake: 181 ms from power-up to a value.
+2. **The low-power oscillator is far off.** It runs at 27983 Hz, not 32768: uncorrected, the AON timer would lose about 9 minutes per hour while asleep.
+3. **Correcting it works while awake**: measured against the crystal and fed back, the error drops to -449 ppm (1.6 s per hour). Pstate uses that value too, through the SDK's `powman_timer_get_lposc_calib_freq()`, which the spike overrides.
+4. **Across sleeps it held less well**: after a watchdog restart and three 20 s sleeps, the AON timer was 1.5 s ahead of NTP. This run cannot say which step added it; most likely the oscillator runs at another speed while the chip sleeps.
+5. **Local time and weekday** come out right with a time zone rule (CET/CEST): `05:31 CET, Sunday (weekend)`. The main sketch uses the offset from Open-Meteo instead; both work.
+6. **Serial output right after a wake is lost**: the Pico prints before the Mac has the port back. Results that matter must be kept in the scratch registers and reported later, as the spike does.
+
+> [!Important]
+> **What this means for the design.**
+>
+> **Phase 1, light rest, is confirmed.** The crystal keeps running, so the clock stays exact through Waiting and Done.
+>
+> **Phase 2, deep sleep, works, but its clock is only good for "check again in a few minutes".** Before a clock decision (earliest start, weekend, off time, morning time), it needs NTP again, about 15 s of WiFi.
+>
+> **We build phase 1 first.**
 
 ---
 
