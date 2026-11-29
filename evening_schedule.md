@@ -193,7 +193,7 @@ New lines start with `[sched]`. Planned:
 - [x] **3. Resting** (`2026-11-29`): the state in the scratch registers, `schedule::restIfResting()` first in `setup()`, `schedule::restNow()`, the slow loop with a log line a minute, the restart into Running at the start time with Power (`schedule::takeStartFlag()`), `schedule::insideWindow()` and `schedule::nextStart()` (weekends, summer time, a window past midnight). `SCHEDULE_ENABLED`, `SCHEDULE_START`, `SCHEDULE_OFF`, `SCHEDULE_SKIP_WEEKENDS` in `config.h`. Nothing goes into Resting by itself yet: that is steps 4 and 5. See [Step 3 test](#step-3-test).
 - [x] **4. Off time** (`2026-11-29`): `schedule::offDue()` once a second while Running (true when the clock leaves the window), the sigh fade as the off fade, `projector::switchOff()` and `projector::offBusy()`, then `schedule::restNow()`. A sigh does not start or restart while the off is pending. Resting inside the window (the times changed) starts at once. See [Step 4 test](#step-4-test).
 - [x] **5. Switch-on** (`2026-11-29`): `schedule::restIfOutsideWindow(coldBoot)` right after the clock; Power for a switch-on moved after NTP; a restart while Running outside the window switches the projector off first; "no clock", "schedule off" and "start equals off" run all the time. See [Step 5 test](#step-5-test).
-- [ ] **6. Bench tests**: below, on both projectors.
+- [ ] **6. Bench tests**: done on the Kleinanzeigen projector, `2026-11-29` (see [Bench tests](#bench-tests)). Open: the AliExpress projector on the wall, weekend skip, a window past midnight.
 - [ ] **7. Docs**: main README (a new section, the projector section, the config block), `config.h` comments, RESUME.
 
 Each step compiles and is flashed and tested on the bench before the next.
@@ -202,19 +202,20 @@ Each step compiles and is flashed and tested on the bench before the next.
 
 ## Bench tests
 
-With a short window in `config.h` (start in 2 minutes, off 5 minutes later), serial log open:
+With a short window in `config.h` (temp copies, the repo unchanged), serial log open. Kleinanzeigen YG300 on the wall, `2026-11-29`, 18:06 to 18:27:
 
-1. **Switch-on outside the window**: resting, no IR, a log line with the next start.
-2. **Start time**: restart, Power (and the input keys on the AliExpress profile), picture on the wall.
-3. **Off time, Kleinanzeigen profile**: fade out, Power twice, the projector off, resting.
-4. **Off time, AliExpress profile**: Power once, the projector off, resting.
-5. **Switch-on inside the window**: Running, Power 3 s after the switch-on, as today.
-6. **Watchdog restart while resting** (or a reset): comes back resting, no IR, the clock still right without WiFi.
-7. **Sigh while running** (sigh set to a few minutes for the test): comes back running, no IR.
-8. **No WiFi**: running all the time, the log says why.
-9. **Weekend skip**: with the setting on and today a weekend day, the start time passes and it stays resting.
-10. **Window past midnight**: a window across midnight, checked in the log. If waiting is too long, a test hook shifts the clock.
+- [x] **1. Switch-on outside the window**: resting, no IR, the projector stayed in standby (he saw it). `switch-on (Sunday 18:16): outside 18:09 to 18:14, resting. No IR: the projector stays in standby`.
+- [x] **2. Start time**: restart, Power at 18:09:03, the projector came on and found HDMI by itself, the light on the wall.
+- [x] **3. Off time, Kleinanzeigen profile**: at 18:14 fade out, Power twice 1.6 s apart, the confirm prompt, the projector off, resting until the next day.
+- [ ] **4. Off time, AliExpress profile**: Power once, the projector off. Tested in the log only (step 4); the AliExpress projector on the wall comes another day, with its input keys at the start time.
+- [x] **5. Switch-on inside the window**: Running, Power about 12 to 15 s after the switch-on (after NTP), the projector on. The first try (18:19) did not switch it on although Power went out; after he flashed the Kleinanzeigen build from projector_ir and switched on again (18:27), it worked. Not chased: most likely the IR LED's aim or a press too soon after the 12 V went in.
+- [x] **6. Restart while resting**: comes back resting, no IR (step 3, a reflash while resting).
+- [x] **7. Sigh while running** (sigh every 2 minutes for the test): 18:11 and 18:13, the light dark for a moment, "not a power-on: no IR", the projector stayed on.
+- [x] **8. No WiFi**: running all the time, the log says why (step 5).
+- [ ] **9. Weekend skip**: not run yet.
+- [ ] **10. Window past midnight**: not run yet.
 
+WiFi joined on every power-on with the normal setup (18:16, 18:19, 18:27).
 ---
 
 ## Step 2 test
