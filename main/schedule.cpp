@@ -4,6 +4,8 @@
 #include <sys/time.h>
 #include "pico/aon_timer.h"
 #include "hardware/powman.h"
+#include "hardware/watchdog.h"
+#include "hardware/clocks.h"
 #include "config.h"
 #include "log.h"
 
@@ -12,6 +14,9 @@ namespace {
 // the state (Running / Resting, from step 3) in bits 0-7.
 constexpr uint32_t MAGIC       = 0x5CED0000u;
 constexpr uint32_t F_CLOCK     = 1u << 8;     // the always-on timer holds NTP time
+constexpr uint32_t F_START     = 1u << 9;     // restarted from Resting at the start time
+constexpr uint32_t STATE_MASK  = 0xFFu;
+constexpr uint32_t ST_RUNNING  = 1, ST_RESTING = 2;
 constexpr time_t   SANE_EPOCH  = 1700000000;  // after Nov 2023: a real time
 
 bool clock_ = false;
@@ -20,6 +25,23 @@ bool ours() { return (powman_hw->scratch[0] & 0xFFFF0000u) == MAGIC; }
 void setFlag(uint32_t f) {
   if (!ours()) powman_hw->scratch[0] = MAGIC;
   powman_hw->scratch[0] |= f;
+}
+void clearFlag(uint32_t f) { if (ours()) powman_hw->scratch[0] &= ~f; }
+uint32_t stateNow() { return ours() ? (powman_hw->scratch[0] & STATE_MASK) : 0; }
+void setState(uint32_t st) {
+  if (!ours()) powman_hw->scratch[0] = MAGIC;
+  powman_hw->scratch[0] = (powman_hw->scratch[0] & ~STATE_MASK) | st;
+}
+
+int minuteOfDay(const struct tm& t) { return t.tm_hour * 60 + t.tm_min; }
+int startMin() { return SCHEDULE_START[0] * 60 + SCHEDULE_START[1]; }
+int offMin()   { return SCHEDULE_OFF[0] * 60 + SCHEDULE_OFF[1]; }
+bool weekend(int wday) { return wday == 0 || wday == 6; }
+
+void fmtLocal(time_t t, char* out, size_t n) {
+  static const char* WD[] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+  struct tm lt; localtime_r(&t, &lt);
+  snprintf(out, n, "%s %02d:%02d", WD[lt.tm_wday], lt.tm_hour, lt.tm_min);
 }
 
 bool aonTime(struct timespec& ts) {
@@ -79,6 +101,97 @@ bool localTime(struct tm& out) {
   time_t t = time(nullptr);
   localtime_r(&t, &out);
   return true;
+}
+
+bool insideWindow(time_t t) {
+  if (!SCHEDULE_ENABLED || startMin() == offMin()) return true;   // all the time
+  tzOnce();
+  struct tm lt; localtime_r(&t, &lt);
+  int m = minuteOfDay(lt), s = startMin(), o = offMin();
+  bool in;
+  int startDay = lt.tm_wday;
+  if (s < o) in = m >= s && m < o;
+  else {                                   // window past midnight
+    in = m >= s || m < o;
+    if (m < o) startDay = (lt.tm_wday + 6) % 7;   // it started yesterday
+  }
+  return in && !(SCHEDULE_SKIP_WEEKENDS && weekend(startDay));
+}
+
+time_t nextStart(time_t t) {
+  if (!SCHEDULE_ENABLED || startMin() == offMin()) return 0;
+  tzOnce();
+  struct tm base; localtime_r(&t, &base);
+  for (int d = 0; d <= 8; d++) {
+    struct tm c = base;
+    c.tm_mday += d; c.tm_hour = SCHEDULE_START[0]; c.tm_min = SCHEDULE_START[1]; c.tm_sec = 0;
+    c.tm_isdst = -1;                       // let mktime work out summer time
+    time_t ct = mktime(&c);
+    if (ct <= t) continue;
+    struct tm chk; localtime_r(&ct, &chk);
+    if (SCHEDULE_SKIP_WEEKENDS && weekend(chk.tm_wday)) continue;
+    return ct;
+  }
+  return 0;
+}
+
+void restIfResting() {
+  if (stateNow() != ST_RESTING) return;
+  if (!SCHEDULE_ENABLED) {
+    LOGE("[sched] was resting, but the schedule is off now: running\n");
+    setState(ST_RUNNING);
+    return;
+  }
+  clockAfterBoot(false);                   // the time from the always-on timer, no WiFi
+  time_t start = clock_ ? nextStart(time(nullptr)) : 0;
+  if (!start) {
+    LOGE("[sched] was resting, but %s: running all the time\n", clock_ ? "there is no window" : "there is no clock");
+    setState(ST_RUNNING);
+    return;
+  }
+  char when[32]; fmtLocal(start, when, sizeof when);
+  LOGE("[sched] resting until %s: no video, WiFi off, 48 MHz\n", when);
+  Serial.flush();
+  set_sys_clock_khz(48000, true);
+  rp2040.wdt_begin(8000);
+  uint32_t lastLog = millis();
+  for (;;) {
+    rp2040.wdt_reset();
+    time_t now = time(nullptr);
+    if (now >= start) {
+      fmtLocal(now, when, sizeof when);
+      LOGE("[sched] start time (%s): running, restart\n", when);
+      setState(ST_RUNNING);
+      setFlag(F_START);
+      Serial.flush();
+      delay(100);
+      watchdog_reboot(0, 0, 10);
+      for (;;) {}
+    }
+    if (millis() - lastLog >= 60000) {
+      lastLog = millis();
+      long mins = (long)(start - now + 59) / 60;
+      char nowS[32]; fmtLocal(now, nowS, sizeof nowS);
+      LOGE("[sched] resting (%s), next start %s (in %ld h %02ld min)\n", nowS, when, mins / 60, mins % 60);
+    }
+    delay(1000);
+  }
+}
+
+void restNow() {
+  if (!SCHEDULE_ENABLED) return;
+  LOGE("[sched] restart into Resting\n");
+  setState(ST_RESTING);
+  Serial.flush();
+  delay(100);
+  watchdog_reboot(0, 0, 10);
+  for (;;) {}
+}
+
+bool takeStartFlag() {
+  bool f = ours() && (powman_hw->scratch[0] & F_START);
+  clearFlag(F_START);
+  return f;
 }
 
 void logClock(const char* source) {
