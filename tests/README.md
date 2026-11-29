@@ -32,6 +32,10 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
 
 ## Spikes in this folder
 
+- `komorebi` variant A, the first anchored-dapple baseline (frozen). Kept
+  diffable against `main/`.
+- `komorebi_noise` variant C, the morphing noise-field style (frozen
+  reference). Kept diffable against `main/`.
 - `hello_world` the first working video, DVIGFX16
 - `dvigfx8_test` paletted double-buffered canvas, chosen for the piece
 - `density_spike` how many dapples before additive blowout (8 to 28)
