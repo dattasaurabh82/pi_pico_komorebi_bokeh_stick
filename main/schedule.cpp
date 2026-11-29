@@ -135,11 +135,31 @@ time_t nextStart(time_t t) {
   return 0;
 }
 
+bool offDue() {
+  static int8_t was = -1;                  // inside the window at the last check (-1: not yet)
+  if (!SCHEDULE_ENABLED || !clock_ || startMin() == offMin()) return false;
+  bool in = insideWindow(time(nullptr));
+  if (was < 0) { was = in; return false; }
+  bool due = was && !in;
+  was = in;
+  return due;
+}
+
 void restIfResting() {
   if (stateNow() != ST_RESTING) return;
   if (!SCHEDULE_ENABLED) {
     LOGE("[sched] was resting, but the schedule is off now: running\n");
     setState(ST_RUNNING);
+    return;
+  }
+  struct timespec kept;
+  if (aonTime(kept) && insideWindow(kept.tv_sec)) {
+    // Resting inside the window: only after a change of the times and a
+    // reflash or restart. Start now, as at the start time. The system clock
+    // is left unset here, so the boot's NTP really runs.
+    LOGE("[sched] resting, but inside the window now: running\n");
+    setState(ST_RUNNING);
+    setFlag(F_START);
     return;
   }
   clockAfterBoot(false);                   // the time from the always-on timer, no WiFi

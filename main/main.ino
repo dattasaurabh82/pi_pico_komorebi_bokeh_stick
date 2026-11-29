@@ -216,12 +216,29 @@ void loop() {
   static uint32_t lastSkyLog = 0;
   if (now - lastSkyLog > 600000) { lastSkyLog = now; skyc.logStatus(Serial); schedule::logClock("every 10 min"); }
 
+  // --- schedule: the off time. Breathe out, projector off, restart into Resting ---
+  static bool offPending = false, offSent = false;
+  static uint32_t lastSchedCheck = 0;
+  if (!offPending && now - lastSchedCheck >= 1000) {
+    lastSchedCheck = now;
+    if (schedule::offDue()) {
+      offPending = true;
+      LOGE("[sched] off time %02u:%02u: breathing out, then the projector off (%s x%u)\n",
+           SCHEDULE_OFF[0], SCHEDULE_OFF[1], PROJECTOR_POWER.key->name, (unsigned)PROJECTOR_OFF_PRESSES);
+    }
+  }
+  if (offPending && !offSent) {
+    if (!engine.surpriseBusy()) engine.startSigh();   // no-op while a fade runs; the sigh fade is the off fade
+    if (engine.sighDone()) { projector::switchOff(now); offSent = true; }
+  }
+  if (offSent && !projector::offBusy()) schedule::restNow();
+
   // --- the sigh: breathe out, reboot with dials kept, fetch fresh sky pre-DVI ---
-  if (SKY_SIGH_MINUTES && now > SKY_SIGH_MINUTES * 60000UL && !engine.surpriseBusy() && !engine.sighDone()) {
+  if (!offPending && SKY_SIGH_MINUTES && now > SKY_SIGH_MINUTES * 60000UL && !engine.surpriseBusy() && !engine.sighDone()) {
     LOGE("[sigh] %lu min up: breathing out, will reboot to refresh the sky\n", now / 60000UL);
     engine.startSigh();
   }
-  if (engine.sighDone()) {
+  if (!offPending && engine.sighDone()) {
     saveStateForReboot();
     Serial.flush();
     delay(100);

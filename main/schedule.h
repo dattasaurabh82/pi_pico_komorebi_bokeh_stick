@@ -33,13 +33,19 @@ bool insideWindow(time_t t);
 // the schedule is off or has no window.
 time_t nextStart(time_t t);
 
+// Call about once a second while Running. True once, when the clock crosses
+// from inside the window to outside it: the off time.
+bool offDue();
+
 // ---- states ----
 // Call first in setup(), right after Serial.begin(). When the state is
 // Resting and the clock is known, this rests until the start time and then
-// restarts into Running: it does not return. Otherwise it returns at once.
+// restarts into Running: it does not return. Otherwise it returns at once;
+// resting inside the window (the times changed) returns as Running with
+// the start flag set, so the projector gets Power.
 void restIfResting();
 
-// Restart into Resting (from the off time, step 4).
+// Restart into Resting (after the off time).
 void restNow();
 
 // True once after a restart from Resting at the start time: the projector
