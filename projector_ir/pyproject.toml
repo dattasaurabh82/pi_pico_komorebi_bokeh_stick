@@ -6,3 +6,8 @@ dependencies = [
     "pyserial>=3.5",
     "textual>=8.2.8",
 ]
+
+[tool.uv.workspace]
+members = [
+    "assets/skybox_vis",
+]
