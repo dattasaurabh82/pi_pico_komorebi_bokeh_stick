@@ -1,5 +1,5 @@
 // SPIKE: can the Pico 2 W rest, sleep and keep time the way the evening
-// schedule needs (evening_schedule/README.md)? No DVI, no projector.
+// schedule needs (evening_schedule.md)? No DVI, no projector.
 // One automatic run, about 4 minutes, no keys needed:
 //
 //   0  start report, BH1750 reading, WiFi + NTP, local time and weekday,

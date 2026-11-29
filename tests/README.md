@@ -83,7 +83,7 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   67.8 ms on core 0, so the animation pauses for one 83 ms frame; the
   video core keeps showing the last frame.
 - `sleep_spike` (Pico 2 W, BH1750 on GP2 / GP3) the checks for the
-  [evening schedule](../evening_schedule/README.md) in one automatic run of
+  [evening schedule](../evening_schedule.md) in one automatic run of
   about 4 minutes: light rest at 48 MHz with WiFi off, the always-on timer
   on the low-power oscillator against the crystal (as is and corrected),
   WiFi and NTP timing with local time and weekday, a watchdog restart
@@ -94,7 +94,7 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   27983 Hz, not 32768 (-14.6 %); corrected it is -449 ppm while awake,
   but the timer was still 1.5 s ahead of NTP after the three sleeps.
   WiFi plus NTP: 13 to 15 s. Details in
-  [evening_schedule](../evening_schedule/README.md#sleep-spike-results).
+  [evening_schedule](../evening_schedule.md#sleep-spike-results).
 - `power_spike` (Pico 2 W) current draw in each resting state, for a USB
   meter between the computer and the Pico: awake idle at 150 MHz, light
   rest at 48 MHz, WiFi joined, deep sleep (Pstate). 40 s each, every phase

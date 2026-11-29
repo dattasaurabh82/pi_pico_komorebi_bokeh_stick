@@ -335,7 +335,7 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
 - **`address` and `command`** are hex strings, so people can compare them with what the receiver showed.
 - **`power`** is always there: the key and its wait from power-on.
 - **`input`** is the list of keys that pick HDMI. An empty list `[]` means Power only.
-- **`power_off`**: how to switch the projector off, for the [evening schedule](../evening_schedule/README.md). `presses` is 1, or 2 for a projector that asks to confirm; `gap_ms` is the time between the two. Missing in an older file: one press.
+- **`power_off`**: how to switch the projector off, for the [evening schedule](../evening_schedule.md). `presses` is 1, or 2 for a projector that asks to confirm; `gap_ms` is the time between the two. Missing in an older file: one press.
 - **A raw key** has `"protocol": "RAW"`, `"khz": 38` and `"raw"`: the mark and space lengths in microseconds, starting with a mark.
 - **`keys`** lists the keys the profile uses. A new recording names every code that any saved profile knows (Power comes out as Power, not "key 1").
 - **`repeats`** on a power or input entry: the hold, when one is kept.
@@ -426,7 +426,7 @@ Done in [build step 7](#build-order), `2026-11-29`:
 2. **`projector.cpp`**: sends by protocol with `IrSender.write()` (for NEC that is the same `sendNEC()` as before), raw keys with `IrSender.sendRaw()` at 38 kHz, with the repeats asked for. The log line names the protocol, and says so when IRremote cannot send one.
 3. **Unchanged**: the cold-boot rule (keys only after a real power-on), Power in `setup()` before WiFi, the input keys from `loop()`, the IR LED wiring.
 
-Added `2026-11-29`, for the [evening schedule](../evening_schedule/README.md): `PROJECTOR_OFF_PRESSES` and `PROJECTOR_OFF_GAP_MS` in the block, and `projector::switchOff()`, which sends Power that many times from `loop()` without blocking. Compiled with both YG300 profiles; nothing calls it yet.
+Added `2026-11-29`, for the [evening schedule](../evening_schedule.md): `PROJECTOR_OFF_PRESSES` and `PROJECTOR_OFF_GAP_MS` in the block, and `projector::switchOff()`, which sends Power that many times from `loop()` without blocking. Compiled with both YG300 profiles. Called at the off time since schedule build step 4.
 
 ---
 

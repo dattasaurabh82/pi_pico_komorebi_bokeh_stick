@@ -401,7 +401,7 @@ Shortened from [yg300-aliexpress.json](profiles/yg300-aliexpress.json), with Up 
 - **`keys`**: the keys the profile uses. `protocol` is IRremote's name for it (`NEC`, `SAMSUNG`, `SONY`, ...) or `RAW`; a raw key has `khz` and `raw` (the mark and space lengths in microseconds) instead of `address` and `command`.
 - **`power`**: the Power key and its wait from power-on. Always there.
 - **`input`**: the keys that pick HDMI, each with its wait. An empty list `[]` means Power only. A held key has `repeats`.
-- **`power_off`**: how to switch it off: `presses` 1, or 2 when the projector asks to confirm, `gap_ms` apart. For the [evening schedule](../evening_schedule/README.md).
+- **`power_off`**: how to switch it off: `presses` 1, or 2 when the projector asks to confirm, `gap_ms` apart. For the [evening schedule](../evening_schedule.md).
 - **`replay`**: the tally from the last Replay runs, when there were any.
 
 The full description, also of the block the tool writes into `config.h`, is in the [spec](SPEC.md#profiles).

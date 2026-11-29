@@ -231,7 +231,7 @@ projector that finds HDMI by itself: it then gets Power only.
 `PROJECTOR_OFF_PRESSES` says how to switch the projector off: 1 for the
 AliExpress YG300 (Power is a plain toggle), 2 for the Kleinanzeigen one
 (the first press asks to confirm). Nothing switches it off yet; the
-[evening schedule](evening_schedule/README.md) will, at its off time.
+[evening schedule](evening_schedule.md) will, at its off time.
 
 Power goes out in `setup()`, before WiFi. The input keys go out from the
 render loop, so the light starts as usual while the projector boots.
@@ -380,6 +380,7 @@ komorebi/        variant A, first anchored-dapple baseline (frozen)
 komorebi_noise/  variant C, morphing noise-field style (frozen reference)
 tests/           proven experiments, setup notes, troubleshooting, fallback plans
 projector_ir/    terminal tool: record a projector's remote, build and flash komorebi with it
+evening_schedule.md  spec: light and projector on and off by the clock
 assets/          diagrams (SVG sources + rendered PNGs)
 ```
 

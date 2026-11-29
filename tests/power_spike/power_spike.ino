@@ -1,5 +1,5 @@
 // SPIKE: current draw of the Pico 2 W in each resting state the evening
-// schedule could use (evening_schedule/README.md). Read a USB power meter
+// schedule could use (evening_schedule.md). Read a USB power meter
 // between the computer and the Pico while it runs. No DVI, no projector.
 //
 // One automatic run, phases of 40 s each, every phase announced on serial:

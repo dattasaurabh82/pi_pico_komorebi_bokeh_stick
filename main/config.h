@@ -93,7 +93,7 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 };
 // <<< projector_ir
 
-// ---------- Schedule: light and projector by the clock (evening_schedule/README.md) ----------
+// ---------- Schedule: light and projector by the clock (evening_schedule.md) ----------
 // Running between start and off time, Resting (no video, WiFi off, 48 MHz)
 // the rest of the day. NTP at boot is kept in the RP2350's always-on timer,
 // which survives a restart (sigh, watchdog); local time comes from the POSIX
