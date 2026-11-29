@@ -99,6 +99,9 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   meter between the computer and the Pico: awake idle at 150 MHz, light
   rest at 48 MHz, WiFi joined, deep sleep (Pstate). 40 s each, every phase
   announced on serial. Running (komorebi with DVI) is measured with `main/`.
+  Result (`2026-11-29`, meter in 10 mA steps): Running 0.06 A, awake 0.01 A,
+  light rest 0.00 A, WiFi joined 0.04 A, deep sleep 0.01 A. Deep sleep is
+  not worth it on mains power.
 - `flash.sh <sketch_dir>` compile + 1200-baud reset + wait for the RP2350
   volume + copy. Use this; arduino-cli's own upload scan gives up before
   the volume mounts on macOS.

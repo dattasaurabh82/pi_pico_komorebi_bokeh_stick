@@ -176,7 +176,7 @@ Daylight is the main signal, so a drifting clock in Done does little harm.
 **While resting, two cases:**
 
 - **Phase 1 (light rest, no Pstate)**: the crystal keeps running, so the clock stays exact. The clock from the last NTP carries through Waiting and Done.
-- **Phase 2 (Pstate)**: only the AON timer runs, on the imprecise oscillator. Either we measure the oscillator against the crystal before going to sleep and tell the timer its real speed (`powman_timer_set_1khz_tick_source_lposc_with_hz`), or we join WiFi for NTP before each clock decision. To check.
+- **Phase 2 (Pstate)**: only the AON timer runs, on the imprecise oscillator. Either we measure the oscillator against the crystal before going to sleep and tell the timer its real speed (`powman_timer_set_1khz_tick_source_lposc_with_hz`), or we join WiFi for NTP before each clock decision. Not needed now: phase 2 is dropped.
 
 **The clock is needed only at decision points**: dark detected in Waiting (earliest start, weekend, off time), the off time in Running, and the morning time in Done. All in local time, with the offset Open-Meteo already gives us.
 
@@ -197,7 +197,7 @@ Daylight is the main signal, so a drifting clock in Done does little harm.
 ### Resting: two phases
 
 1. **Phase 1, light rest**: no video, WiFi off, the clock turned down, a read every few minutes, everything else idle. USB serial keeps working for debugging, the clock stays exact. Build and test the logic this way first.
-2. **Phase 2, Pstate**: deep sleep between reads, wake by the AON timer, every wake a restart into Waiting or Done. Only once phase 1 runs well, and only if the measured saving is worth it.
+2. **Phase 2, Pstate**: deep sleep between reads, wake by the AON timer, every wake a restart into Waiting or Done. **Dropped** `2026-11-29`: it works, but saves nothing that matters on mains power (see [Current draw](#current-draw)).
 
 ### Settings in config.h
 
@@ -240,13 +240,13 @@ Open:
 
 - [ ] **Light levels**: BH1750 readings on the cage, facing up and facing down, in the office and the living room: daylight, evening with lamps, dark, and with the projector running. So far: dark room 1.7 lx, lamp on 50 to 97 lx (`2026-11-29`, night). Daylight still to see; the morning threshold must sit above lamp level.
 - [ ] **Projector light on the sensor**: how much the reading rises when the projector runs, cage facing up and down. Sets the bright threshold for Done.
-- [ ] **Current draw**: a USB meter between the Mac and the Kleinanzeigen Pico. Running from the main sketch, then [tests/power_spike](../tests/power_spike/power_spike.ino) for awake idle, light rest, WiFi joined and deep sleep (40 s each). Decides whether phase 2 is worth it, and shows what the WiFi chip adds.
 - [ ] **Reset reason string after a Pstate wake**: what `rp2040.getResetReason()` says was not captured (the wake reports were printed before USB came back). We do not need it: the power manager's `chip_reset` register marks the wake (see below).
 - [ ] **A restart from light rest into Running** brings DVI up at 252 MHz as today.
 - [ ] **Summer**: with a 21:00 off time, how many weeks the room is never dark early enough. Fine, but write it in the README.
 
 Done:
 
+- [x] **Current draw** (`2026-11-29`, USB meter with 10 mA steps between the Mac and the Kleinanzeigen Pico, HDMI cable plugged in, 4.56 V): see [Current draw](#current-draw). Deep sleep saves nothing this meter can see, so **phase 2 is dropped**: we build light rest only.
 - [x] **Off by IR, per projector**: the Kleinanzeigen YG300 needs Power twice (the first press asks to confirm), the AliExpress one switches off with one press (`2026-11-29`). The profile keeps it (`power_off`), the tool sets it with 'f' on Edit and tries it with 'f' on Replay, and `main/` has `PROJECTOR_OFF_PRESSES` and `projector::switchOff()`.
 - [x] **Scratch registers survive a watchdog restart and a Pstate wake.** The core uses none of the power manager's 8 scratch registers; the SDK takes 6 and 7 for Pstate, so 0 to 5 are ours.
 - [x] **The AON timer keeps running across a watchdog restart**, so Done keeps its clock without NTP.
@@ -254,7 +254,23 @@ Done:
 - [x] **Light rest works**: clock at 48 MHz, WiFi off, USB alive, light read every 10 s.
 - [x] **WiFi plus NTP takes 13 to 15 s** (join about 10 s).
 
-### Sleep spike results
+### Current draw
+
+Measured with the main sketch (Running) and [tests/power_spike](../tests/power_spike/power_spike.ino) (the rest, 40 s each):
+
+```text
+Running (main: video, WiFi)       0.06 A   about 0.27 W
+Awake, 150 MHz, WiFi off          0.01 A
+Light rest, 48 MHz, WiFi off      0.00 A   under 10 mA
+WiFi joined, idle                 0.04 A
+Deep sleep (Pstate)               0.01 A   at the edge of the meter's step
+```
+
+1. **The whole Pico is cheap to run.** Running all day is about 6.5 Wh, roughly 2.4 kWh a year.
+2. **Light rest and deep sleep look the same** on this meter: both at or under about 10 mA. What still draws in deep sleep (the board's regulator, the DVI Sock, the sensor) is not visible at this resolution.
+3. **WiFi is the biggest load after the video**: keep it off while resting, as planned.
+4. **What matters is the projector**, which light rest already switches off.
+
 
 ```text
 ok   NTP at the start
@@ -284,7 +300,7 @@ info AON timer vs NTP after restart + 3 sleeps: +1509 ms
 >
 > **Phase 2, deep sleep, works, but its clock is only good for "check again in a few minutes".** Before a clock decision (earliest start, weekend, off time, morning time), it needs NTP again, about 15 s of WiFi.
 >
-> **We build phase 1 first.**
+> **We build phase 1 only.** The current draw shows deep sleep would save nothing that matters (see [Current draw](#current-draw)).
 
 ---
 
@@ -292,5 +308,6 @@ info AON timer vs NTP after restart + 3 sleeps: +1509 ms
 
 - **Power cuts**: rare here. After a cut, the scratch registers are empty and the Pico starts in Waiting, while the projector is in standby. With Option A this is safe. Without it, check again later.
 - **Manual start and stop** with the surprise button while resting or running.
+- **Deep sleep (phase 2)**: works ([sleep spike](#sleep-spike-results)), but saves nothing visible on a USB meter. Only worth it on a battery.
 - **Switch the projector's 12 V** with a logic-level MOSFET on GP20 (Option A), so the Pico always knows whether the projector is on, and nothing draws standby power.
 - **The blower fan follows the projector**, on the same switch.
