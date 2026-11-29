@@ -86,10 +86,10 @@ projector_ir/
   link.py          serial link to the learning program (find, open, hello, BridgeLink)
   recording.py     turns received frames into rows: names, held keys, noise
   sequence.py      Power and input steps with waits, from a recording, changed on Edit
-  profiles.py      load and save profiles
+  profiles.py      reads and writes the profile files (profiles/)
   config_block.py  reads and writes the block in config.h
   build.py         arduino-cli build, BOOTSEL reset, copy to the drive
-  screens/         one file per screen (checks_screen.py, record_screen.py, edit_screen.py, replay_screen.py so far)
+  screens/         one file per screen (checks_screen.py, profiles_screen.py with Save, record_screen.py, edit_screen.py, replay_screen.py)
   bridge/          the learning program for the Pico (bridge.ino)
   profiles/        one JSON file per projector
   builds/          built .uf2 files, gitignored
@@ -171,10 +171,13 @@ A list of the profiles in [profiles/](profiles/), one line each: name, kind (Pow
 Keys:
 
 - `n`: new profile by recording (goes to [Record](#record)), for a projector that does not find HDMI by itself.
-- `o`: new Power-only profile, for a projector that finds HDMI by itself. Asks for a name, then for the Power key: press Power on the remote once, or pick the Power key of a saved profile (both our YG300 remotes send `0xA8`). Then goes to [Replay](#replay), because the Power wait needs testing too.
+- `o`: new Power-only profile, for a projector that finds HDMI by itself. Picks the Power key of a saved profile (both our YG300 remotes send `0xA8`), with a wait of 3 s, then goes to [Edit](#edit) and [Replay](#replay), because the Power wait needs testing too. A Power key no profile has yet: `n`, and record only Power.
 - `e`: edit the selected profile (goes to [Edit](#edit)).
-- `p`: replay the selected profile (goes to [Replay](#replay)).
+- `enter`: replay the selected profile (goes to [Replay](#replay)). `enter` is what people press on a selected row.
 - `b`: build and flash `main/` with the selected profile (goes to [Build and flash](#build-and-flash)).
+- `escape`: back to Checks.
+
+Under the list: the selected profile's keys with their times after power-on, the last run on HDMI and the notes. A file that cannot be read shows as a red row with the reason. Coming back to this screen reads the files again, and a profile just saved is selected. Nothing holds the Pico's port on this screen (or on Checks): showing it closes any connection still open, and the screens Save passes through on its way back stay offline.
 
 ### Learning program
 
@@ -254,12 +257,13 @@ The tool keeps the time, not the Pico: it sends each key over serial at the righ
 
 ### Save
 
-Asks two things, then writes the profile file:
+Replay's `enter` opens it. Asks three things, then writes the profile file and goes back to Profiles:
 
-1. **Profile name**, lower case with hyphens (for example `yg300-aliexpress`). It also names the built file.
+1. **Profile name**, lower case with hyphens (for example `yg300-aliexpress`). It also names the built file. A name another profile has is refused; when editing a profile, keeping its name overwrites it, a new name renames the file.
 2. **Projector name** as people would say it (for example "YG300 mini projector (AliExpress)"). Shown in the known-projector list in the README.
+3. **Notes**, optional.
 
-The kind (Power only, or Power and input) follows from the Input group: empty means Power only.
+The kind (Power only, or Power and input) follows from the Input group: empty means Power only. Saving from Replay also stores the tally.
 
 ### Build and flash
 
@@ -317,9 +321,9 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
     { "key": "OK", "wait_ms": 1500 }
   ],
   "replay": {
-    "runs": 5,
-    "on_hdmi": 5,
-    "last_on_hdmi": "2026-11-28"
+    "runs": 3,
+    "on_hdmi": 3,
+    "last_on_hdmi": "2026-11-29"
   },
   "notes": "Starts on the first input after power loss. The source list wraps, so Up lands on HDMI."
 }
@@ -329,7 +333,8 @@ One JSON file per projector in [profiles/](profiles/). The data shape:
 - **`power`** is always there: the key and its wait from power-on.
 - **`input`** is the list of keys that pick HDMI. An empty list `[]` means Power only.
 - **A raw key** has `"protocol": "RAW"`, `"khz": 38` and `"raw"`: the mark and space lengths in microseconds, starting with a mark.
-- **`keys`** keeps every key learned on this remote, also ones not used, so the next recording can name them.
+- **`keys`** lists the keys the profile uses. A new recording names every code that any saved profile knows (Power comes out as Power, not "key 1").
+- **`repeats`** on a power or input entry: the hold, when one is kept.
 
 The first two profiles come from what we already know:
 
@@ -475,7 +480,7 @@ Each step is built, tested on the Pico, and this spec updated before the next.
 3. ✅ **Serial link and Record**: built and tested by hand with the remote and the projector `2026-11-29` (`link.py` BridgeLink, `recording.py`, `screens/record_screen.py`). Tested without the remote: connects to the learning program, space starts, rows and repeats and noise counted from fed messages, s stops, escape goes back and Checks runs again. Until Profiles exists (step 6), `enter` on Checks goes straight to Record.
 4. ✅ **Edit**: built and checked by hand `2026-11-29` (`sequence.py`, `screens/edit_screen.py`). Record's `s` opens it. Tested without the Pico: waits, rename (also refused when the name is taken), delete keeps the other times, make Power with the confirm, hold on and off, escape back.
 5. ✅ **Replay**: built and checked by hand `2026-11-29` (`screens/replay_screen.py`, tally in `sequence.py`). Edit's `enter` opens it and hands the port over. After his first check: one key (`space`) starts and stops a recording, the five-run rule is gone (just a tally), `x` on Replay, and the learning program version 2 shows the test picture. Checks says yellow "older version" for version 1. Receiving IR while the test picture runs works too (checked by hand).
-6. **Profiles**: home screen, save, load, the first two profiles.
+6. ✅ **Profiles**: built and checked by hand `2026-11-29` (`profiles.py`, `screens/profiles_screen.py` with Profiles and Save, the first two profiles in `profiles/`). Checks' `enter` now goes to Profiles. Tested with a stand-in for the Pico: both files load and save back unchanged, a Power-only profile goes Edit, Replay, Save and is selected afterwards, a bad name is refused, a saved profile opens in Edit. `b` waits for build step 8.
 7. **Changes to main/**: protocol-generic sending and the markers, tested with a real power-on. The Power and input split is already in.
 8. **Build and flash**: temporary copy, `builds/`, BOOTSEL reset, the `w` key.
 9. **Docs**: `projector_ir/README.md`, a section in the main [README](../README.md) that links here, a note in [tests/README.md](../tests/README.md) that this tool replaces `ir_capture` and `ir_send`.

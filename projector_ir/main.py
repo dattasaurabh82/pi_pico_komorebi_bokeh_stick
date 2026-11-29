@@ -59,7 +59,11 @@ def main() -> int:
     class ProjectorIr(App):
         TITLE = "projector_ir"
         last_recording = None        # set by Record
-        last_sequence = None         # set by Edit, read by Replay (build step 5)
+        last_sequence = None         # set by Edit
+        current_profile = None       # the profile being edited or replayed, None for a new one
+        known_names = {}             # code -> key name from saved profiles, for Record
+        saved_profile = ""           # name just saved, Profiles selects it
+        going_home = False           # Save is popping back to Profiles: screens on the way stay offline
 
         def on_mount(self) -> None:
             self.push_screen(ChecksScreen(args.port))

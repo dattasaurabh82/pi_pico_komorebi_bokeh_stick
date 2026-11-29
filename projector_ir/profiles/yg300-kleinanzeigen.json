@@ -1,0 +1,18 @@
+{
+  "name": "yg300-kleinanzeigen",
+  "projector": "YG300 mini projector (Kleinanzeigen)",
+  "keys": {
+    "Power": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0xA8",
+      "toggle": true
+    }
+  },
+  "power": {
+    "key": "Power",
+    "wait_ms": 3000
+  },
+  "input": [],
+  "notes": "Finds HDMI by itself after Power. Verified on the wall with main/ on 2026-11-28."
+}

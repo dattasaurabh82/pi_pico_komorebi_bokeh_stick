@@ -157,7 +157,7 @@ class ChecksScreen(Screen):
         if not self.busy:
             keys.append(("r", "check again, takes a few seconds"))
         if not self.busy and not blocking:
-            keys.append(("enter", "continue to Record"))
+            keys.append(("enter", "continue to Profiles"))
         keys.append(("q", "quit"))
         foot = Text()
         for n, (k, what) in enumerate(keys):
@@ -238,12 +238,13 @@ class ChecksScreen(Screen):
     def action_continue(self) -> None:
         if self.busy or checks.blocking(self.items):
             return
-        # Until Profiles exists (build step 6), enter goes straight to Record.
-        from screens.record_screen import RecordScreen
-        self.app.push_screen(RecordScreen(self.port_override))
+        from screens.profiles_screen import ProfilesScreen
+        self.app.push_screen(ProfilesScreen(self.port_override))
 
     def on_screen_resume(self) -> None:
-        """First show, or back from Record: check (again)."""
+        """First show, or back from Profiles: check (again)."""
+        import link
+        link.close_all()                   # the port check needs a free port
         if not self.busy:
             self.busy = True               # set before the worker starts: no second run
             self.run_checks()

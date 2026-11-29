@@ -149,7 +149,7 @@ class EditScreen(Screen):
 
     def connected(self, lk, why: str) -> None:
         self.connecting = False
-        if not self.is_current:            # left the screen meanwhile: let go of the port
+        if self.app.screen is not self:    # left the screen meanwhile: let go of the port
             if lk:
                 lk.close()
             return
@@ -275,7 +275,7 @@ class EditScreen(Screen):
                 keys.append(("x", "send this key now, to see what it does"))
         if self.seq.power and all(s.key.sendable for s in steps):
             keys.append(("enter", "continue to Replay"))
-        keys += [("escape", "back to Checks, throws this sequence away"), ("q", "quit")]
+        keys += [("escape", "back, throws these changes away"), ("q", "quit")]
         foot = Text()
         for n, (k, what) in enumerate(keys):
             foot.append(k, style="bold"); foot.append(": " + what)
@@ -370,6 +370,8 @@ class EditScreen(Screen):
 
     def on_screen_resume(self) -> None:
         """First show, or back from Replay: open the link for 'x'."""
+        if getattr(self.app, "going_home", False):
+            return                         # only passing through on the way to Profiles
         self.note = ""
         self.start_connect()
         self.refresh_view()

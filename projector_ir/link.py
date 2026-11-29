@@ -87,6 +87,16 @@ def probe(device: str) -> Probe:
         port.close()
 
 
+_OPEN: set = set()          # every BridgeLink that holds the port right now
+
+
+def close_all() -> None:
+    """Lets go of the port, whatever screen opened it. Profiles and Checks call
+    this when they show: nothing should hold the port there."""
+    for lk in list(_OPEN):
+        lk.close()
+
+
 class BridgeLink:
     """An open connection to the learning program, for Record and Replay.
 
@@ -113,6 +123,7 @@ class BridgeLink:
         kwargs = {"exclusive": True} if os.name == "posix" else {}
         self.port = serial.Serial(self.device, BAUD, timeout=0.1, **kwargs)
         self.port.reset_input_buffer()
+        _OPEN.add(self)
         self._thread.start()
         return pr
 
@@ -148,6 +159,7 @@ class BridgeLink:
         return self._next_id
 
     def close(self) -> None:
+        _OPEN.discard(self)
         self._stop.set()
         if self._thread.is_alive():
             self._thread.join(timeout=1)

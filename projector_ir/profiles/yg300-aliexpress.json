@@ -1,0 +1,46 @@
+{
+  "name": "yg300-aliexpress",
+  "projector": "YG300 mini projector (AliExpress)",
+  "keys": {
+    "Power": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0xA8",
+      "toggle": true
+    },
+    "Source": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x97"
+    },
+    "Up": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x95"
+    },
+    "OK": {
+      "protocol": "NEC",
+      "address": "0x00",
+      "command": "0x9E"
+    }
+  },
+  "power": {
+    "key": "Power",
+    "wait_ms": 3000
+  },
+  "input": [
+    {
+      "key": "Source",
+      "wait_ms": 8000
+    },
+    {
+      "key": "Up",
+      "wait_ms": 1500
+    },
+    {
+      "key": "OK",
+      "wait_ms": 1500
+    }
+  ],
+  "notes": "Starts on the first input after a power loss. The source list wraps, so Up lands on HDMI. Verified on the wall with main/ on 2026-11-29."
+}

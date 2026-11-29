@@ -59,6 +59,7 @@ class RecordScreen(Screen):
         yield Static(id="footer")
 
     def on_mount(self) -> None:
+        self.rec = Recording(getattr(self.app, "known_names", {}) or {})   # keys known from saved profiles keep their names
         self.refresh_view()
         self.connect()
 
@@ -138,20 +139,20 @@ class RecordScreen(Screen):
         st = self.state
         if st == "connecting":
             status.append(" ◌ Connecting to the learning program.", style="grey50")
-            keys = [("escape", "back to Checks")]
+            keys = [("escape", "back to Profiles")]
         elif st == "no_pico":
             status.append(" ● No Pico found. Plug it in, then press 'r'.", style="bold red")
-            keys = [("r", "try again"), ("escape", "back to Checks")]
+            keys = [("r", "try again"), ("escape", "back to Profiles")]
         elif st == "no_program":
             status.append(" ● The learning program does not answer.", style="bold red")
             intro.append(self.problem + "\n" if self.problem else
                          "Record needs the learning program on the Pico (projector_ir/bridge).\n"
                          "Flashing it from here comes with build step 8. Until then, upload it with the Arduino IDE.\n")
             intro.append("Then press 'r'.", style="grey50")
-            keys = [("r", "try again"), ("escape", "back to Checks")]
+            keys = [("r", "try again"), ("escape", "back to Profiles")]
         elif st == "lost":
             status.append(f" ● Connection lost: {self.problem}. Plug the Pico back in, then press 'r'.", style="bold red")
-            keys = [("r", "connect again"), ("escape", "back to Checks")]
+            keys = [("r", "connect again"), ("escape", "back to Profiles")]
         elif st == "ready":
             intro.append("1. Switch the projector off at the wall.\n")
             intro.append("2. Press 'space' at the moment you switch it back on.\n")
@@ -165,18 +166,18 @@ class RecordScreen(Screen):
             else:
                 live.append(" ○ Receiver test: press any key on the remote, it shows here.", style="grey50")
             status.append(" ● Ready to record.", style="bold green")
-            keys = [("space", "start: the projector gets power now"), ("escape", "back to Checks")]
+            keys = [("space", "start: the projector gets power now"), ("escape", "back to Profiles")]
         elif st == "recording":
             now = time.monotonic() - self.t0
             intro.append("Use the remote now: Power first, then the keys that pick HDMI.\n"
                          "Press 'space' again when the projector shows the test picture \"HDMI OK\".")
             status.append(f" ◌ Recording, {seconds(now)} since power-on.", style="bold yellow")
-            keys = [("space", "stop: the test picture is on the wall, go to Edit"), ("escape", "back to Checks, throws this recording away")]
+            keys = [("space", "stop: the test picture is on the wall, go to Edit"), ("escape", "back to Profiles, throws this recording away")]
         elif st == "stopped":
             status.append(" ● No keys recorded.", style="bold red")
             intro.append("The receiver heard no key between start and stop. Point the remote at the receiver and try again.",
                          style="grey50")
-            keys = [("r", "record again"), ("escape", "back to Checks")]
+            keys = [("r", "record again"), ("escape", "back to Profiles")]
         if self.rec.noise and st in ("recording", "stopped"):
             status.append(f"\n   IR noise ignored: {self.rec.noise}", style="grey50")
         keys.append(("q", "quit"))
