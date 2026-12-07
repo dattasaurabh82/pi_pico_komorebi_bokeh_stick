@@ -29,9 +29,9 @@ More views are in [assets](assets): the underside with the seam strap and the tw
 8. [x] **Fastener models placed.** Done `2026-11-23`. Saurabh brought six models into `komorebi-box`. 108 copies sit on their places, see [Fastener models](#fastener-models).
 9. [x] **Sizes against the real projector, then the lips.** Done `2026-11-25`. The real projector did not fit front to back. The cage keeps its size, the lips changed, see [Projector stops](#projector-stops).
 10. [x] **Fourth review, after the first prints.** Done `2026-11-25`: clamp bars, M2.5 for the Pico, the terminal block, truss side panels, the blower, the Wago holder. See [Review, fourth round](#review-fourth-round).
-11. [ ] **Print what changed.** The list is in [Print again](#print-again).
+11. [x] **Print what changed.** Done `2026-12-07`: Saurabh printed everything. The list is in [Print again](#print-again).
 12. [ ] **Blower against the real heat sink.** Its place is a guess, see [Blower](#blower).
-13. [ ] **Assembly notes.**
+13. [x] **Assembly notes.** Done `2026-12-07`, see [ASSEMBLY.md](ASSEMBLY.md). The order is not tried on the real parts yet.
 
 ---
 
@@ -581,13 +581,16 @@ From `2026-11-23`, not checked again:
 - [ ] **IR receiver and LED against their models.** Pocket and seat follow the two Fusion models, not the real parts.
 - [ ] **Micro USB plug against the rear brace of the +X end frame.** By the numbers a plug body of 10 x 7 mm passes with about 1 mm, one of 11 mm touches. Measure the plug before printing that frame.
 - [ ] **Two M2.5 heads against the USB socket,** see [Checks](#checks).
+- [ ] **The Pico is a new group in `komorebi-box`.** Since `2026-12-04` it is `pi_pico_2w_hat_dvi_sock_hdmi`: the Pico with the DVI sock, the hat and two female headers. [What goes inside](#what-goes-inside) still names `PiPico2AndDVISock`. The hat covers two of the four M2.5 heads, so the hat goes on after the screws.
 - [ ] **M2.5 insert hole,** 4.0 or 3.8, see [Fasteners](#fasteners).
+- [ ] **Assembly order against the real parts.** From the model: the projector cannot go in from above, its focus lever hits the top flange of the +X end frame. The DC plug cannot go into its jack once the port end frame is on. So the port end frame goes on after the projector, with the blower on it, see [ASSEMBLY.md](ASSEMBLY.md#notes-on-the-order).
 - [ ] **Way of the DC plug's wires.** The plug ends 3.8 mm before the port end frame. The wires leave through the rear bay beside the post, or bend down behind it.
 - [ ] **Terminal block the right way round.** The four-wire end is at the rear now.
 - [ ] **Real size of the projector,** width, depth, height, and how far the lens ring stands out. Only the depth problem is known.
 - [ ] **PLA next to the projector's vents.** PLA gets soft at 55 to 60 degrees. The rear frame and the floor are 14 to 36 mm from the vents. Fine with the stock LED as far as we know, not checked with the brighter LED. PETG is the fallback. The blower bracket sits closest to the heat sink now.
 - [ ] **Which plug goes into the projector.** `HDMI-CY-17-UP` is plugged in now. Both CY models are 10.5 wide, which is mini HDMI size.
 - [ ] **Which front grill.** Truss bays or slot rows. Saurabh prints both and decides. Then the other one leaves the file and the docs.
+- [ ] **Front grill switched on in `komorebi-box`.** There the slot style is on and the truss style is off, the other way round from [Front grill](#front-grill). [ASSEMBLY.md](ASSEMBLY.md) shows the slot style for now.
 - [ ] **Grill in front of the projector's front vent.** Two braces and one post cross the vent, the rest is open. Not checked with the projector running.
 - [ ] **Head of the camera screw.** No model. A head up to 21 mm across clears the lip of the grill.
 - [ ] **[cad/build_cage.py](cad/build_cage.py) is behind the cage.** Bring it up to version 30 or retire it, see [Fusion traps](#fusion-traps).
@@ -599,6 +602,9 @@ From `2026-11-23`, not checked again:
 ## Print again
 
 What changed on `2026-11-25`, against the parts already printed.
+
+> [!Note]
+> All parts are printed, as of `2026-12-07`. The print list below is done. See [ASSEMBLY.md](ASSEMBLY.md#what-to-print).
 
 Print:
 
@@ -676,3 +682,19 @@ Change by hand on the printed parts:
 - Saurabh added an IR receiver and an IR LED. IR holder for them: an outer cap and an inner block, clamped through a slot of the port rear frame with two M3 x 12. No cage part changed. Both models edited: legs bent. 130 fastener models, 131 fasteners. `komorebi-cage` version 29, `komorebi-box` version 57.
 - [assets/cage-12-ir-holder-outside.png](assets/cage-12-ir-holder-outside.png) and [assets/cage-13-ir-holder-inside.png](assets/cage-13-ir-holder-inside.png) are new. The other pictures are from `2026-11-25` and do not show the IR holder.
 - In the slicer the two IR parts came in upside down and got supports. The print faces are written down now. The cap's three window lips hung flat by 1.2 mm: chamfered underneath, the cap is 6.6 deep. `komorebi-cage` version 30, `komorebi-box` version 59.
+
+### 2026-12-07
+
+- Assembly guide started, milestone A of three. New Fusion file `komorebi-assembly-guide` in `smartProjector / prototyping`. It links `komorebi-box` version 65 and `Alan Wrench`. The key is parked 5 m off the model. All exploded parts are temporary copies, no linked file is changed.
+- [cad/guide_model.json](cad/guide_model.json): every occurrence of `komorebi-box`, 737 rows, with its box. All 130 fastener copies sit on their rows of [cad/fasteners.json](cad/fasteners.json).
+- [cad/assembly_steps.json](cad/assembly_steps.json): step and sub-step of every part and every fastener row. Ten sections: 0 inserts, 1 on the bench, 2 floor, 3 frames onto the floor, 4 projector, 5 port end frame, 6 port bay, 7 top, 8 front grill, 9 modules. 63 screws and 68 inserts, 131 in all.
+- The order differs from the first plan in three places. The projector does not go in from above: its focus lever hits the top flange of the +X end frame. It slides in from the front, before the grill. The DC plug adapter cannot go into the jack once the port end frame is on: the frame is in the way after 3 mm. So the port end frame goes on after the projector, with the blower bracket, the blower and its clamp bar put on it on the bench. Their screws sit right under the plug. Checked in the model only, not tried on the real parts.
+- Scripts: [cad/build_guide_shots.py](cad/build_guide_shots.py), [cad/fusion_guide_shots.py](cad/fusion_guide_shots.py), [cad/annotate_assembly.py](cad/annotate_assembly.py). No soldering iron in any picture. Inserts are only marked with rings, dashed where the mouth of the hole faces away.
+- Fusion keeps `komorebi-assembly-guide` in perspective, an orthographic camera comes back as a perspective one. The pictures use a narrow perspective camera, 0.15 rad from top to bottom, and the annotate script projects the same way.
+- Pilot pictures: step 3 as before, exploded and after in [assets/assembly](assets/assembly), the insert map of the two end frames, and one part picture in [assets/parts](assets/parts). In the exploded picture of step 3 the floor is pulled down and the frames stay, so the bought parts on the rear frames keep their colours.
+- Raw screenshots go to `assets/assembly/raw` and `assets/parts/raw`. Both folders are in `.gitignore`.
+- Milestone B: all 70 pictures. Twelve steps with three pictures each, five insert maps, 22 part pictures, six fastener pictures, one picture of the finished cage. In an exploded picture the originals of the moved parts are hidden now. Joints and sketches are switched off in the guide file, a joint of the encoder had drawn a flag. The pictures are cut to the parts and the marks. Bought parts are not copied any more, they stay in place with an arrow.
+- A sweep of boolean tests froze Fusion for minutes. The order is now checked from the boxes only, see [cad/README.md](cad/README.md#traps).
+- Milestone C: [ASSEMBLY.md](ASSEMBLY.md) and [cad/README.md](cad/README.md) written, [README.md](README.md) brought up. The pictures show the slot grill, the one switched on in `komorebi-box`.
+- Correction round: step 6 split into terminal block, Wagos and buck converter, 13 picture triplets and 73 pictures now. Label lines go to the near edge of a part and never cross another tablet, [cad/annotate_assembly.py](cad/annotate_assembly.py) prints a line if one does or if a tablet lies on a moved or named part. The top plate arrows run from the plate underside to the frame flanges.
+- Found on the way, in Open points: the grill switched on in `komorebi-box` is the slot one, the Pico is a new group, the order constraints.

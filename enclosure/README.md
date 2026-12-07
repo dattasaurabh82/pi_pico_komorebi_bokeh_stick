@@ -2,14 +2,17 @@
 
 The printed open cage for the komorebi box: the YG300 projector, the Pico with its DVI sock, the controls and the light sensor.
 
-Start with [CAGE.md](CAGE.md). It says where the work stands.
+Start with [CAGE.md](CAGE.md). It says where the work stands. How to build the cage is in [ASSEMBLY.md](ASSEMBLY.md).
 
 ```text
 enclosure/
 ├── README.md
+├── ASSEMBLY.md
 ├── CAGE.md
 ├── DESIGN_LANGUAGE.md
 ├── assets/
+│   ├── assembly/
+│   ├── parts/
 │   ├── cage-01-front-right.png
 │   ├── cage-02-rear-left.png
 │   ├── cage-03-underside.png
@@ -25,9 +28,16 @@ enclosure/
 │   ├── cage-13-ir-holder-inside.png
 │   └── doscher/
 └── cad/
+    ├── README.md
+    ├── annotate_assembly.py
+    ├── assembly_steps.json
     ├── build_cage.py
-    ├── place_fasteners.py
-    └── fasteners.json
+    ├── build_guide_shots.py
+    ├── fasteners.json
+    ├── fusion_guide_shots.py
+    ├── guide_model.json
+    ├── guide_shots.json
+    └── place_fasteners.py
 ```
 
 > [!Important]
@@ -45,23 +55,33 @@ enclosure/
 8. **[CAGE.md](CAGE.md), [Checks](CAGE.md#checks) and [Fusion traps](CAGE.md#fusion-traps):** run the interference check, mind the traps.
 9. **[CAGE.md](CAGE.md), [Fasteners](CAGE.md#fasteners):** the counts for the shopping list. They come from [cad/fasteners.json](cad/fasteners.json).
 10. **[assets](assets), then the docs:** take the thirteen pictures again, update the numbers and the log in [CAGE.md](CAGE.md).
+11. **[ASSEMBLY.md](ASSEMBLY.md):** after a change of the cage, redo its pictures as [cad/README.md](cad/README.md#redo-the-pictures) says, then its counts.
 
 ## Documents
 
 | File Name | Highlights | Why it matters |
 | --- | --- | --- |
 | [CAGE.md](CAGE.md) | **Steps**, the rules for this cage, the numbers, what goes inside, the printed parts with their **seams**, the **front grill**, the **side panels** and the **blower**, **fasteners** with the total count, the four reviews, open points, what to **print again**, the log | The resume point. *Read it first* |
+| [ASSEMBLY.md](ASSEMBLY.md) | **The build guide:** what to print, the fasteners per step, the tools, the **insert maps**, nine steps with three pictures each, notes on the order | *The order is a proposal, not tried on the real parts yet* |
 | [DESIGN_LANGUAGE.md](DESIGN_LANGUAGE.md) | The design language of this cage, on its own: the **reference** with its images, where we differ, **our rules** for structure, the look, printed parts, fasteners and Fusion, the sources | Read it before modelling |
 
 ## CAD
 
 | File Name | Highlights | Why it matters |
 | --- | --- | --- |
+| [cad/README.md](cad/README.md) | Index of the CAD folder, **how to redo the pictures** and the Fusion traps of the picture scripts | Read it before taking pictures |
 | [cad/build_cage.py](cad/build_cage.py) | Builds the 13 printed parts of `2026-11-23` in the Fusion file `komorebi-cage`. All numbers in the **`P`** table at the top. The cage has 22 parts now | **Do not run it as it is.** It is behind the cage, see [Fusion traps](CAGE.md#fusion-traps). *A run would undo the work of `2026-11-25`* |
 | [cad/place_fasteners.py](cad/place_fasteners.py) | Places the fastener models in `komorebi-box`, in the component **`Fasteners`**. 130 copies of six models | Run it in the tab of `komorebi-box` after the link to the cage is on its latest version. *It can run again and again* |
+| [cad/assembly_steps.json](cad/assembly_steps.json) | **Step and sub-step** of every part and every fastener row, counts per step and inserts per part | The counts in [ASSEMBLY.md](ASSEMBLY.md) come from it |
+| [cad/guide_model.json](cad/guide_model.json) | **Every occurrence of `komorebi-box`** with its box, 737 rows, version 65 | The cameras and arrows of the pictures are fitted to it |
+| [cad/build_guide_shots.py](cad/build_guide_shots.py) | **The pictures as data:** steps, moves, labels, view angles. Writes [cad/guide_shots.json](cad/guide_shots.json) | The place to change a picture |
+| [cad/fusion_guide_shots.py](cad/fusion_guide_shots.py) | Takes the raw pictures in the Fusion file `komorebi-assembly-guide` | Run it from Fusion, a few steps at a time |
+| [cad/annotate_assembly.py](cad/annotate_assembly.py) | Cuts the pictures and draws the marks. Needs Pillow and numpy | Run it after the raw pictures |
 | [cad/fasteners.json](cad/fasteners.json) | **131 fasteners.** One row each: kind, group, seat point, the direction it goes in. `counts` at the top | Written by the build script on `2026-11-23`, the rows since then added by hand. The fastener models get placed from it |
 
 ## Pictures
+
+The pictures of [ASSEMBLY.md](ASSEMBLY.md) are in [assets/assembly](assets/assembly) and [assets/parts](assets/parts), from `2026-12-07`. Their raw screenshots are in `raw/` folders that are not in git.
 
 Screenshots from `komorebi-box`, taken on `2026-11-25`. They get taken again when the cage changes.
 
