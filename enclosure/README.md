@@ -90,7 +90,7 @@ Ready to print G-code for the cage parts, and one plate sheet per file. They are
 - **One part per file,** flat on the bed, in the middle of it.
 - **The numbers** are the ones of [What to print](ASSEMBLY.md#what-to-print).
 - **Sliced with PrusaSlicer 2.9.7:** printer `Original Prusa MINI & MINI+ - Copy`, print `0.15mm QUALITY @MINI`, 25 % gyroid infill, 5 mm brim, filament `Prusament PLA`, nozzle 215, bed 60.
-- **The plate sheets** are PDFs from [Plate Sheet](https://github.com/dattasaurabh82/plate_sheet): the whole bed, all details on. A sheet draws the part without its supports, the side column says if they are on.
+- **The plate sheets** are PDFs from [Plate Sheet](https://github.com/dattasaurabh82/plate_sheet): the whole bed, all details on. Supports show as dashed boxes, and the side column states how much filament they take.
 - **No. 10 has no file.** `Cage: front grill`, the truss one, was hidden in `komorebi-cage` that day and could not be exported.
 
 > [!Important]
