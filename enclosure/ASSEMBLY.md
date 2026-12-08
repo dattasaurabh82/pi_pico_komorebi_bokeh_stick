@@ -53,6 +53,7 @@ Directions as in the model: +Z is the lens side, the front. -Z is the rear, wher
 - **Sizes in mm,** from [CAGE.md](CAGE.md#printed-parts). How each part lies on the bed is there too.
 - **Two front grills, one place.** Both mount the same way. The pictures show the slot style, the one switched on in `komorebi-box`.
 - **The tripod adapter is not in the list.** It is the part `Bottom Adapter for Magic Arm Nut`, printed and tested before.
+- **G-code and plate sheets** for these parts are in [3d-printing](3d-printing). The list is in [README.md](README.md#print-files), the file numbers are the numbers of this table.
 
 ---
 

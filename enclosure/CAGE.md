@@ -698,3 +698,11 @@ Change by hand on the printed parts:
 - Milestone C: [ASSEMBLY.md](ASSEMBLY.md) and [cad/README.md](cad/README.md) written, [README.md](README.md) brought up. The pictures show the slot grill, the one switched on in `komorebi-box`.
 - Correction round: step 6 split into terminal block, Wagos and buck converter, 13 picture triplets and 73 pictures now. Label lines go to the near edge of a part and never cross another tablet, [cad/annotate_assembly.py](cad/annotate_assembly.py) prints a line if one does or if a tablet lies on a moved or named part. The top plate arrows run from the plate underside to the frame flanges.
 - Found on the way, in Open points: the grill switched on in `komorebi-box` is the slot one, the Pico is a new group, the order constraints.
+
+### 2026-12-08
+
+- G-code for 21 of the 22 printed parts and a plate sheet for each, in [3d-printing](3d-printing). The list is in [README.md](README.md#print-files). The file numbers follow [What to print](ASSEMBLY.md#what-to-print).
+- The parts were exported from `komorebi-cage` through `komorebi-box`, one part per file, and sliced with PrusaSlicer 2.9.7 from the command line: `Original Prusa MINI & MINI+ - Copy`, `0.15mm QUALITY @MINI`, 25 % infill, 5 mm brim, `Prusament PLA`.
+- Each part lies on the face with the least overhang. For the frames and the grill that is the outer face, for the brackets and the IR parts the faces written down in [Printed parts](#printed-parts).
+- Eight files have automatic supports on: the four frames, the slot grill, the blower bracket, the Wago bracket and the IR outer cap. That is against [4. Print flat, no supports](DESIGN_LANGUAGE.md#4-print-flat-no-supports), and the parts printed before had supports off. Open: keep the supports or slice these eight again without.
+- `Cage: front grill` was hidden in `komorebi-cage` and has no file.
