@@ -12,6 +12,16 @@ off at night (see "Evening schedule").
 Best viewed with the projector slightly defocused: the optical blur turns the
 rendered falloffs into true soft penumbra.
 
+> [!IMPORTANT]
+> **Updating a clone on another machine,** for example the Orange Pi: do not `git pull`. Always take the repo as it is on GitHub:
+>
+> ```bash
+> git fetch
+> git reset --hard origin/main
+> ```
+>
+> Changes made on that machine and not pushed are lost, so save them first.
+
 ## Hardware
 
 - Raspberry Pi Pico 2 W (RP2350 + CYW43439 WiFi). A plain Pico / Pico W
