@@ -9,6 +9,7 @@
 #include "config.h"
 #include "log.h"
 #include "projector.h"
+#include "place.h"
 
 namespace {
 // powman scratch[0]: MAGIC in the upper 16 bits, flags in bits 8-15,
@@ -60,16 +61,31 @@ void tzOnce() {
   done = true;
 }
 
-// The last of r, x, ? waiting on the serial port (0: none). Everything else,
-// line ends included, is dropped.
+// Serial keys. r, x and ? act at once. p starts a line (p Beijing): it ends
+// with Enter, or after 1.5 s of silence for a monitor that sends no line end,
+// and its text is then in line_. Returns the key (0: none). Everything else
+// is dropped.
+char    line_[64];
+uint8_t lineLen_ = 0;
+bool    collecting_ = false;
+uint32_t lastCharMs_ = 0;
+
 char readKey() {
   char k = 0;
   while (Serial.available()) {
     int c = Serial.read();
+    if (collecting_) {
+      lastCharMs_ = millis();
+      if (c == '\n' || c == '\r') { collecting_ = false; line_[lineLen_] = 0; return 'p'; }
+      if (lineLen_ < sizeof(line_) - 1) line_[lineLen_++] = (char)c;
+      continue;
+    }
     if (c == 'r' || c == 'R') k = 'r';
     else if (c == 'x' || c == 'X') k = 'x';
     else if (c == '?') k = '?';
+    else if (c == 'p' || c == 'P') { collecting_ = true; lineLen_ = 0; lastCharMs_ = millis(); k = 0; }
   }
+  if (collecting_ && millis() - lastCharMs_ > 1500) { collecting_ = false; line_[lineLen_] = 0; return 'p'; }
   return k;
 }
 
@@ -104,7 +120,8 @@ void logStatus(bool resting) {
       }
     }
   }
-  LOGE("[sched] keys: r run now (while resting), x end a run by hand, ? this\n");
+  place::logStatus(resting);
+  LOGE("[sched] keys: r run now (while resting), x end a run by hand, p <city> the sky's place, ? this\n");
 }
 }
 
@@ -212,6 +229,12 @@ void restIfResting() {
     setFlag(F_START);
     return;
   }
+  if (place::pending()) {
+    // p while resting: this start is only for the lookup. WiFi, the place,
+    // then restIfOutsideWindow() rests again. No IR: the state stays Resting.
+    LOGE("[sched] resting, a place waits: a start for the lookup, then resting again\n");
+    return;
+  }
   clockAfterBoot(false);                   // the time from the always-on timer, no WiFi
   time_t start = clock_ ? nextStart(time(nullptr)) : 0;
   if (!start) {
@@ -231,6 +254,13 @@ void restIfResting() {
     char key = readKey();                  // serial keys, see schedule.h
     if (key == '?') logStatus(true);
     if (key == 'x') LOGE("[sched] x: resting already, nothing to end\n");
+    if (key == 'p' && place::request(line_)) {
+      LOGE("[sched] p: restart for the lookup, then resting again. No IR\n");
+      Serial.flush();
+      delay(100);
+      watchdog_reboot(0, 0, 10);
+      for (;;) {}
+    }
     if (now >= start || key == 'r') {
       fmtLocal(now, when, sizeof when);
       if (key == 'r') {
@@ -312,23 +342,29 @@ bool takeStartFlag() {
   return f;
 }
 
-bool keysWhileRunning() {
+KeyAction keysWhileRunning() {
   char key = readKey();
-  if (!key) return false;
-  if (key == '?') { logStatus(false); return false; }
+  if (!key) return KeyAction::None;
+  if (key == '?') { logStatus(false); return KeyAction::None; }
   bool window = SCHEDULE_ENABLED && clock_ && startMin() != offMin();
   bool inside = window && insideWindow(time(nullptr));
   if (key == 'r') {
     LOGE("[sched] r: running already%s\n", (byHand_ && window && !inside) ? " (by hand)" : "");
-    return false;
+    return KeyAction::None;
+  }
+  if (key == 'p') {
+    if (!place::request(line_)) return KeyAction::None;
+    if (byHand_ && window && !inside) setFlag(F_HAND);   // the run by hand goes on after the restart
+    LOGE("[sched] p: restart to take the place. The light breathes out, the projector stays on\n");
+    return KeyAction::Restart;
   }
   // x
-  if (!window) { LOGE("[sched] x: running all the time, nothing to end\n"); return false; }
-  if (inside)  { LOGE("[sched] x: running by the clock, it ends at %02u:%02u\n", SCHEDULE_OFF[0], SCHEDULE_OFF[1]); return false; }
-  if (!byHand_) { LOGE("[sched] x: not a run by hand, nothing to end\n"); return false; }
+  if (!window) { LOGE("[sched] x: running all the time, nothing to end\n"); return KeyAction::None; }
+  if (inside)  { LOGE("[sched] x: running by the clock, it ends at %02u:%02u\n", SCHEDULE_OFF[0], SCHEDULE_OFF[1]); return KeyAction::None; }
+  if (!byHand_) { LOGE("[sched] x: not a run by hand, nothing to end\n"); return KeyAction::None; }
   byHand_ = false;
   LOGE("[sched] x: ending the run by hand\n");
-  return true;
+  return KeyAction::EndRun;
 }
 
 void logClock(const char* source) {

@@ -72,12 +72,19 @@ bool takeStartFlag();
 //     gets Power and the input keys. While Running: nothing.
 //  x  ends a run started with r: the off sequence, as at the off time, then
 //     Resting until the next start. During the window, or Resting: nothing.
-//  ?  the state, the clock, the window and the next start. Changes nothing.
+//  ?  the state, the clock, the window, the next start and the sky's place.
+//     Changes nothing.
+//  p  and a place, then Enter: which sky this unit shows (place.h), like
+//     p Beijing. The Pico restarts to take it: while Running the light
+//     breathes out and the projector stays on; while Resting it rests again
+//     after the lookup, with no IR.
 // A run by hand also ends by itself: the next restart (the sigh, a watchdog)
 // lands outside the window, switches the projector off and rests. One that
 // reaches the start time carries on as the evening and ends at the off time.
 //
-// Call every loop() while Running. True once, when x ends a run by hand: the
-// caller then does the off sequence.
-bool keysWhileRunning();
+// Call every loop() while Running. EndRun once, when x ends a run by hand: the
+// caller then does the off sequence. Restart once, when p set a place: the
+// caller breathes out and restarts, as for a sigh.
+enum class KeyAction : uint8_t { None, EndRun, Restart };
+KeyAction keysWhileRunning();
 }

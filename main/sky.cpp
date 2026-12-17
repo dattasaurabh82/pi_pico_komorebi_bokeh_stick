@@ -156,12 +156,20 @@ void SkyClient::setCredentials(const char* ssid, const char* pass) {
   strncpy(ssid_, ssid ? ssid : "", 32); strncpy(pass_, pass ? pass : "", 64);
 }
 
+void SkyClient::setPlace(float lat, float lon, const char* name) {
+  loc_ = sky::Location();
+  loc_.valid = true; loc_.lat = lat; loc_.lon = lon;   // utc offset: the weather reply brings it
+  strncpy(loc_.city, name ? name : "", sizeof(loc_.city) - 1);
+  placeGiven_ = true;
+}
+
 bool SkyClient::bootSync(uint32_t capMs) {
   uint32_t t0 = millis();
   if (WiFi.status() != WL_CONNECTED) { Serial.println("[sky] no wifi, neutral"); return false; }
   WiFi.noLowPowerMode();   // CYW43 power save between packets breaks outbound connects with DVI live
   NTP.begin(SKY_NTP_SERVER_1, SKY_NTP_SERVER_2);
-  runBlocking(Job::Location, capMs / 3);
+  if (placeGiven_) Serial.printf("[sky] place given (%s): the network is not asked for it\n", loc_.city);
+  else runBlocking(Job::Location, capMs / 3);
   NTP.waitSet(capMs - (millis() - t0) > 2000 ? capMs - (millis() - t0) : 2000);
   Serial.printf("[sky] ntp %s\n", haveTime() ? "set" : "NOT set");
   if (loc_.valid) runBlocking(Job::Weather, capMs > (millis() - t0) ? capMs - (millis() - t0) : 2000);

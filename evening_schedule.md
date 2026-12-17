@@ -128,7 +128,8 @@ For a look at the piece outside the window: after a flash at night, at a new pla
 
 1. **`r` while resting**: the piece runs now. The Pico restarts as at the start time: Power, the input keys, WiFi, the light.
 2. **`x`** ends that run: the light breathes out, the projector gets its off presses, the Pico rests until the next start time.
-3. **`?`** prints the state, the clock, the window and the next start. It changes nothing.
+3. **`?`** prints the state, the clock, the window, the next start and the sky's place. It changes nothing.
+4. **`p` and a place** sets which sky the unit shows, like `p Beijing`. That is its own topic: [sky_place.md](sky_place.md).
 
 ```text
 [sched] state: resting

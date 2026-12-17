@@ -44,6 +44,11 @@ public:
   // WiFi reconnect needs the credentials; give them once at boot.
   void setCredentials(const char* ssid, const char* pass);
 
+  // Give the place instead of asking the network for it (place.h). Call
+  // before bootSync(): ip-api is then not asked. Works without WiFi too:
+  // the sun is calculated from the place and the clock, only weather is missing.
+  void setPlace(float lat, float lon, const char* name);
+
   // Test hooks (spike only): refresh interval, override host/path.
   void setRefreshMs(uint32_t ms) { refreshMs_ = ms; if (wx_.valid) nextTryMs_ = wxFetchedMs_ + ms; }
   void setWeatherHost(const char* h) { wxHost_ = h; }
@@ -68,6 +73,7 @@ private:
   void buildWeatherPath(char* out, size_t cap) const;
 
   sky::Location loc_;
+  bool placeGiven_ = false;                      // loc_ came from setPlace(), not from ip-api
   sky::Weather  wx_;
   uint32_t wxFetchedMs_ = 0;                     // millis() of last good weather
   uint32_t nextTryMs_   = 0;

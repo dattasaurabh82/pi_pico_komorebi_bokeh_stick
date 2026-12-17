@@ -14,7 +14,7 @@
 // Selection falls back to warmth after SELECT_TIMEOUT_MS of inactivity.
 // Encoder long-press: forget the WiFi network, reboot into the portal.
 // Serial keys (115200): r run now while resting, x end that run, ? the state
-// (schedule.h).
+// (schedule.h), p <city> the sky this unit shows (place.h).
 
 #include <PicoDVI.h>
 #include "config.h"
@@ -25,6 +25,7 @@
 #include "sky.h"
 #include "projector.h"
 #include "schedule.h"
+#include "place.h"
 #include "log.h"
 
 // Subclass only to read the video core's late-scanline counter (protected).
@@ -107,13 +108,19 @@ void setup() {
   if (sighReboot)   LOGE("[boot] sigh reboot: dials restored (warmth %d breeze %d density %d contrast %d, %s)\n",
                          params.warmth, params.breeze, params.density, params.contrast, modeName());
   else if (startTime) LOGE("[boot] restart from Resting at the start time\n");
+  else if (place::pending()) LOGE("[boot] restart for a place asked over serial\n");
   else if (wdReboot) LOGE("[boot] WATCHDOG REBOOT: the loop stalled >8 s, last stage %lu (see log.h)\n", (unsigned long)lastStage);
   else               LOGE("[boot] power-on / normal reset\n");
+  // Which sky: a place asked for over serial is taken here (lookup, stored on
+  // the unit), then the stored one or the one in config.h goes to the sky
+  // layer. Still pre-DVI: it may write flash.
+  place::boot(skyc, wifi.connected());
   bool ntpOk = false;
   if (wifi.connected()) {
     skyc.setCredentials(wifi.ssid(), wifi.pass());
-    ntpOk = skyc.bootSync(10000);    // location, clock, weather. Still pre-DVI.
+    ntpOk = skyc.bootSync(10000);    // location (unless given), clock, weather. Still pre-DVI.
   }
+  place::noteNetwork(skyc);
   schedule::clockAfterBoot(ntpOk);   // keep NTP time across restarts, or get it back
   schedule::restIfOutsideWindow(coldBoot);   // outside the window: rest now (does not return)
   // A switch-on that runs gets Power now, after NTP (the clock decides first).
@@ -229,11 +236,16 @@ void loop() {
   static bool offPending = false, offSent = false;
   static uint32_t lastSchedCheck = 0;
   // Serial keys (schedule.h): x ends a run started by hand, the same way.
-  if (schedule::keysWhileRunning() && !offPending) {
+  // p set a place: breathe out and restart like a sigh, the start takes it.
+  static bool placeRestart = false;
+  schedule::KeyAction key = schedule::keysWhileRunning();
+  if (key == schedule::KeyAction::EndRun && !offPending) {
     offPending = true;
     LOGE("[sched] by hand: breathing out, then the projector off (%s x%u)\n",
          PROJECTOR_POWER.key->name, (unsigned)PROJECTOR_OFF_PRESSES);
   }
+  if (key == schedule::KeyAction::Restart) placeRestart = true;
+  if (placeRestart && !offPending && !engine.surpriseBusy() && !engine.sighDone()) engine.startSigh();
   if (!offPending && now - lastSchedCheck >= 1000) {
     lastSchedCheck = now;
     if (schedule::offDue()) {

@@ -378,6 +378,14 @@ Where the knowledge comes from, all free, no accounts, no keys:
   on, so it still knows where it is after moving house. The sun's height
   and direction are then computed on the board itself, no service needed.
 
+A unit can also be given another place, so two units side by side answer
+two skies. Over the serial port: `p Beijing`, `p Portland, US`, or
+`p 39.9042 116.4074 Beijing`, and `p auto` to go back to the network. The
+place is stored on the unit and survives a reflash. It only changes the
+sky; on and off still go by the clock of where the unit stands. Read the
+limits first, they are at the top of [sky_place.md](sky_place.md#limits-read-these-first):
+a typo can land in a real place, and setting a place restarts the unit.
+
 The hosts, paths, fields asked for and NTP servers are all in the "Sky
 sources" block of [main/config.h](main/config.h).
 
@@ -386,7 +394,8 @@ no data: neutral, both modes identical, the surprise button still works.
 Weather fetch failed: the last values are kept for a few hours, then the
 piece slowly returns to neutral. Nothing about the sky is ever written
 to flash (see the flash rule), so a cold offline boot is simply the
-piece you already have.
+piece you already have. The one exception is a place set with `p`: it is
+stored on the unit, written before the video starts.
 
 Status: live on the wall since 14 Sept 2026, in tuning. `SKY_INFLUENCE`
 in config.h sets how much the sky may push (1.0 while tuning, 0.3 is
@@ -446,7 +455,8 @@ controls.*      RotaryEncoder (ISR quadrature) + ClickButton grammar
 params.h        the three user values + capped adjustment
 wifi_portal.*   boot-time connect / captive portal / forget-and-reboot
 projector.*     IR keys that switch the projector on (and to HDMI) and off
-schedule.*      evening schedule: clock in the always-on timer, window, Running / Resting, serial keys r / x / ?
+schedule.*      evening schedule: clock in the always-on timer, window, Running / Resting, serial keys r / x / ? / p
+place.*         which sky the unit shows: p <city> over serial, the lookup, the place stored on the unit
 sky_core.*      pure sky maths: JSON scan, sun position, model, decay (host-tested)
 sky.*           SkyClient: fetches, clock, keepalive, reconnects, staleness
 ```
@@ -459,6 +469,7 @@ tests/           proven experiments, the frozen variants A and C, setup notes, t
 projector_ir/    terminal tool: record a projector's remote, build and flash komorebi with it
 flash.sh         compile and flash main/ or any sketch in tests/ (macOS, arduino-cli)
 evening_schedule.md  spec: light and projector on and off by the clock
+sky_place.md     spec: which sky a unit shows, set per unit over serial
 assets/          diagrams (SVG sources + rendered PNGs)
 ```
 

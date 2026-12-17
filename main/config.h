@@ -138,6 +138,19 @@ constexpr bool     SKY_DEFAULT_COMPLEMENT = true;
 // 0 = never. Sun and season stay live from the clock regardless.
 constexpr uint32_t SKY_SIGH_MINUTES = 180;
 
+// ---------- Sky place: which sky the piece shows (sky_place.md) ----------
+// Not where the unit stands: on and off go by the schedule's clock above.
+// The place decides the sun, the weather and the season the light answers.
+// Order: a place set on the unit over serial (p Beijing; stored on the unit,
+// kept across reflashing) > the fixed place here > the network (ip-api).
+constexpr bool        SKY_PLACE_FIXED = false;      // false: as before, the network decides
+constexpr float       SKY_PLACE_LAT   = 52.5200f;   // used when SKY_PLACE_FIXED is true
+constexpr float       SKY_PLACE_LON   = 13.4050f;
+constexpr const char* SKY_PLACE_NAME  = "Berlin";
+// The city lookup for p <city>: Open-Meteo geocoding, no key, plain HTTP.
+constexpr const char* SKY_GEOCODE_HOST = "geocoding-api.open-meteo.com";
+constexpr const char* SKY_GEOCODE_PATH = "/v1/search";
+
 // ---------- Sky sources (see README "A lamp that answers the sky") ----------
 // Plain HTTP on port 80, no TLS. sky_core.cpp reads the fields asked for here.
 
