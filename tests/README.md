@@ -106,9 +106,11 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   Result (`2026-11-29`, meter in 10 mA steps): Running 0.06 A, awake 0.01 A,
   light rest 0.00 A, WiFi joined 0.04 A, deep sleep 0.01 A. Deep sleep is
   not worth it on mains power.
-- `flash.sh <sketch_dir>` compile + 1200-baud reset + wait for the RP2350
-  volume + copy. Use this; arduino-cli's own upload scan gives up before
-  the volume mounts on macOS.
+- To compile and flash a spike, use [flash.sh](../flash.sh) in the repo
+  root: `./flash.sh tests/hdmi_probe`. It does the 1200-baud reset, waits
+  for the RP2350 volume and copies; arduino-cli's own upload scan gives up
+  before the volume mounts on macOS. It lived here as `tests/flash.sh`
+  until `2026-12-17`.
 
 ## IR codes (YG300 remote)
 

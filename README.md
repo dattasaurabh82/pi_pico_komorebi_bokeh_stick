@@ -66,26 +66,32 @@ rendered falloffs into true soft penumbra.
 
 ### Build and flash
 
-Requires arduino-cli with the Raspberry Pi Pico/RP2040/RP2350 (Earle
-Philhower) core, NOT the Mbed core, and the "PicoDVI - Adafruit Fork"
-library, plus the "IRremote" library (Library Manager). Verified with
-core 6.4.0 (arduino-cli 1.6.0), PicoDVI 1.3.2 and IRremote 4.7.1.
+Requires the Raspberry Pi Pico/RP2040/RP2350 (Earle Philhower) core, NOT
+the Mbed core, the "PicoDVI - Adafruit Fork" library and the "IRremote"
+library (Library Manager). Verified with core 6.5.0 (arduino-cli 1.6.0),
+PicoDVI 1.3.2 and IRremote 4.7.1.
 
-```bash
-cd main
-TMPDIR=/tmp arduino-cli compile --fqbn rp2040:rp2040:rpipico2w \
-  -u -p /dev/cu.usbmodem1131201 .
-```
+Three ways to get the program onto the Pico:
 
-`TMPDIR=/tmp` works around a macOS ctags bug in arduino-cli; the port
-name may change between replugs (`arduino-cli board list`). The CPU speed
-menu does not matter: PicoDVI sets 252 MHz itself. If serial upload hangs
-or the board is wedged: hold BOOTSEL while plugging in, then
+1. **Arduino IDE.** Open `main/main.ino`, pick the board Raspberry Pi Pico 2 W, Upload. The CPU speed menu does not matter: PicoDVI sets 252 MHz itself.
+2. **[flash.sh](flash.sh)**, on macOS with arduino-cli. It compiles and flashes any sketch of this repo:
 
-```bash
-TMPDIR=/tmp arduino-cli compile --fqbn rp2040:rp2040:rpipico2w --export-binaries .
-cp build/rp2040.rp2040.rpipico2w/main.ino.uf2 /Volumes/RP2350/NEW.UF2
-```
+   ```bash
+   ./flash.sh                                    # main/, the piece
+   ./flash.sh tests/hdmi_probe                   # any sketch folder
+   ./flash.sh main --port /dev/cu.usbmodem1101   # when more than one Pico is on USB
+   ```
+
+   It restarts the Pico into BOOTSEL by itself, waits for the `RP2350` drive and copies the `.uf2`. A failed build stops it: nothing is flashed, an older build is never used. With more than one Pico on USB it stops and lists the ports. `./flash.sh --help` prints this.
+3. **By hand**, when the board is wedged. Hold BOOTSEL while plugging in, then:
+
+   ```bash
+   cd main
+   TMPDIR=/tmp arduino-cli compile --fqbn rp2040:rp2040:rpipico2w --export-binaries .
+   cp build/rp2040.rp2040.rpipico2w/main.ino.uf2 /Volumes/RP2350/NEW.UF2
+   ```
+
+   `TMPDIR=/tmp` works around a macOS ctags bug in arduino-cli.
 
 Stored WiFi credentials live in the last 4 KB of flash and survive
 reflashing.
@@ -425,7 +431,7 @@ How this was found: `tests/sky_spike` with a `SPIKE_MODE` switch (no
 video / no video at 252 MHz / video live), a Mac-side log pinging the
 router and the weather API in parallel, a hardware watchdog with a
 "last stage" recorder in a scratch register, an overnight bisect with the
-radio off, and `tests/flash.sh` for reliable flashing on macOS. The
+radio off, and [flash.sh](flash.sh) for reliable flashing on macOS. The
 live-traffic code path (keepalive, hourly fetch, reconnects) is still in
 `sky.cpp` behind `SKY_LIVE_NET`, off.
 
@@ -451,6 +457,7 @@ sky.*           SkyClient: fetches, clock, keepalive, reconnects, staleness
 main/            current installation sketch (build this)
 tests/           proven experiments, the frozen variants A and C, setup notes, troubleshooting, fallback plans
 projector_ir/    terminal tool: record a projector's remote, build and flash komorebi with it
+flash.sh         compile and flash main/ or any sketch in tests/ (macOS, arduino-cli)
 evening_schedule.md  spec: light and projector on and off by the clock
 assets/          diagrams (SVG sources + rendered PNGs)
 ```

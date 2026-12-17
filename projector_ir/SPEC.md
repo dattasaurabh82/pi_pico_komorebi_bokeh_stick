@@ -432,7 +432,7 @@ Added `2026-11-29`, for the [evening schedule](../evening_schedule.md): `PROJECT
 
 ## Building and flashing
 
-The same approach as [tests/flash.sh](../tests/flash.sh), in Python so it runs on every OS:
+The same approach as [flash.sh](../flash.sh), in Python so it runs on every OS:
 
 1. **Build**: `arduino-cli compile --fqbn rp2040:rp2040:rpipico2w --export-binaries`. On macOS with `TMPDIR=/tmp` in the environment (the ctags bug noted in the [README](../README.md#build-and-flash)).
 2. **Into BOOTSEL**: open the Pico's serial port at 1200 baud and close it. The Pico core takes that as "reboot into BOOTSEL".
