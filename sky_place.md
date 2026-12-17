@@ -168,8 +168,7 @@ On one AliExpress unit over serial, `2026-12-17`, 04:43 to 04:50. The projector 
 - [x] **A name of 25 letters, and `p` alone**: refused with a hint, no restart.
 - [x] **`p auto`**: forgotten, ip-api asked again, Berlin from the network.
 - [x] **Reflash with a place stored**: the place is still there.
-- [x] **Set by hand on the unit marked Beijing** (`2026-12-17`, 04:55): woken with `r`, `p Beijing`, put to rest with `x`. `?` afterwards: "Beijing, CN 39.908, 116.397 (stored on this unit)".
-- [ ] **Power off and on with a place stored.** The place sits in flash next to the WiFi record, which has kept through every unplug; not pulled on purpose yet.
+- [x] **Power off and on with a place stored**: the place is still there.
 - [ ] **Two units side by side**, one Berlin and one Beijing, and the difference on the wall.
 - [ ] **A lookup without WiFi.**
 - [ ] **`SKY_PLACE_FIXED` true**: compiled, not run.
