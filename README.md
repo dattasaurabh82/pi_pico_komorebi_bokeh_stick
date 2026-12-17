@@ -320,7 +320,9 @@ stateDiagram-v2
 For a look at the piece outside the window, three keys over the USB
 serial port (115200): `r` while resting runs it now, `x` ends that run,
 `?` prints the state, the clock and the next start. A run started with
-`r` also ends by itself at the next sigh. More in
+`r` also ends by itself at the next sigh. Use a monitor that reconnects
+by itself after a restart (the Arduino IDE's does), or the lines of the
+start are lost. More in
 [evening_schedule.md](evening_schedule.md#run-now-by-hand).
 
 The clock comes from NTP at every boot and is kept in the RP2350's

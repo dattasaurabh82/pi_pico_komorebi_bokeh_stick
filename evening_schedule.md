@@ -152,7 +152,7 @@ What each key does in each state:
 4. **`r` takes the projector to be in standby**, as every start does. One that was switched on with the remote is switched off by it.
 5. **The keys are read from the first frame.** During the boot (WiFi, the portal, NTP) they wait.
 6. **No flash write, no WiFi**: the mark sits in the same scratch register as the state.
-7. **The start is in the log, if the monitor is back in time.** A restart drops the USB port. The Pico waits 2 s for the monitor to come back, then goes on; a monitor that reconnects later misses the first lines (Power, WiFi).
+7. **The start is in the log, if the monitor is back in time.** A restart drops the USB port. The Pico waits 2 s for the monitor to come back, then goes on; a monitor that reconnects later misses the first lines (Power, WiFi). The Arduino IDE's serial monitor reconnects by itself and shows the whole start. One that does not (Serial Monster on the Mac) shows nothing of it (`2026-12-17`).
 
 > [!Note]
 > **Resting is not sleep.** It is a loop at 48 MHz with USB alive, so the serial port answers while the Pico rests.
