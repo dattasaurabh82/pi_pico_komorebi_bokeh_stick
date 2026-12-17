@@ -55,10 +55,10 @@ rendered falloffs into true soft penumbra.
 
 ### Enclosure
 
-![alt text](<assets/3d Enclosure exploded.png>)
+<img src="enclosure/assets/assembly/hero.png" alt="The finished cage with the projector, seen from the front and the port end" width="720">
 
 >[!Tip]
-> The 3D printing enclosure items can be found here: [3D_files/draft](3D_files/draft)
+> The enclosure details [enclosure/README.md](enclosure/README.md)
 
 ---
 
