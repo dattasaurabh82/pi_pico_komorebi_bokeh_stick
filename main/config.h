@@ -101,6 +101,8 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 // A switch-on outside the window rests without IR; inside it runs and the
 // projector gets Power once the clock is known (after NTP, about 15 s).
 // Without a clock (no WiFi) it runs all the time, as before.
+// A look outside the window, over USB serial (115200): r while resting runs
+// it now, x ends that run, ? prints the state. No setting to change back.
 constexpr bool    SCHEDULE_ENABLED       = true;      // false: run all the time, as before
 constexpr uint8_t SCHEDULE_START[2]      = {16, 0};   // hour, minute: light and projector on
 constexpr uint8_t SCHEDULE_OFF[2]        = {21, 0};   // hour, minute: both off, the Pico rests

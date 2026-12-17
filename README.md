@@ -312,8 +312,16 @@ stateDiagram-v2
   Running --> Resting: restart outside the window,<br/>projector off first
   Resting --> Running: start time, restart, Power
   Resting --> Running: inside the window after<br/>the times changed, Power
+  Resting --> Running: r on serial, restart, Power
+  Running --> Resting: x on serial after r,<br/>projector off, restart
   Resting --> Resting: weekend skipped
 ```
+
+For a look at the piece outside the window, three keys over the USB
+serial port (115200): `r` while resting runs it now, `x` ends that run,
+`?` prints the state, the clock and the next start. A run started with
+`r` also ends by itself at the next sigh. More in
+[evening_schedule.md](evening_schedule.md#run-now-by-hand).
 
 The clock comes from NTP at every boot and is kept in the RP2350's
 always-on timer, which survives a restart, so a resting Pico knows the
@@ -430,7 +438,7 @@ controls.*      RotaryEncoder (ISR quadrature) + ClickButton grammar
 params.h        the three user values + capped adjustment
 wifi_portal.*   boot-time connect / captive portal / forget-and-reboot
 projector.*     IR keys that switch the projector on (and to HDMI) and off
-schedule.*      evening schedule: clock in the always-on timer, window, Running / Resting
+schedule.*      evening schedule: clock in the always-on timer, window, Running / Resting, serial keys r / x / ?
 sky_core.*      pure sky maths: JSON scan, sun position, model, decay (host-tested)
 sky.*           SkyClient: fetches, clock, keepalive, reconnects, staleness
 ```

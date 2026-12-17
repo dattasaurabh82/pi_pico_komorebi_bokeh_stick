@@ -63,4 +63,21 @@ void restNow();
 // True once after a restart from Resting at the start time: the projector
 // gets Power then, as after a power-on.
 bool takeStartFlag();
+
+// ---- serial keys: run now, by hand ----
+// For a look at the piece outside the window, with a computer on the USB
+// port (115200). The keys are read while Resting (inside restIfResting())
+// and while Running (keysWhileRunning()):
+//  r  while Resting: run now. A restart as at the start time, the projector
+//     gets Power and the input keys. While Running: nothing.
+//  x  ends a run started with r: the off sequence, as at the off time, then
+//     Resting until the next start. During the window, or Resting: nothing.
+//  ?  the state, the clock, the window and the next start. Changes nothing.
+// A run by hand also ends by itself: the next restart (the sigh, a watchdog)
+// lands outside the window, switches the projector off and rests. One that
+// reaches the start time carries on as the evening and ends at the off time.
+//
+// Call every loop() while Running. True once, when x ends a run by hand: the
+// caller then does the off sequence.
+bool keysWhileRunning();
 }

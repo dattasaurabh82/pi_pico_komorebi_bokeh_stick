@@ -12,6 +12,7 @@ Spec written `2026-11-29`. No code yet. It replaces the first proposal, which st
 - [Switch-on](#switch-on)
 - [Running](#running)
 - [Resting](#resting)
+- [Run now, by hand](#run-now-by-hand)
 - [The clock](#the-clock)
 - [The projector](#the-projector)
 - [Settings in config.h](#settings-in-configh)
@@ -65,6 +66,8 @@ stateDiagram-v2
   Running --> Resting: restart outside the window,<br/>projector off first
   Resting --> Running: start time, restart, Power
   Resting --> Running: inside the window after<br/>the times changed, Power
+  Resting --> Running: r on serial, restart, Power
+  Running --> Resting: x on serial after r,<br/>projector off, restart
   Resting --> Resting: weekend skipped
 ```
 
@@ -85,7 +88,8 @@ A switch-on (power-on, empty scratch registers) decides the state:
 2. **Inside the window**, and not a skipped weekend day: Running. Power goes out once the clock is known, after NTP (about 15 s after switch-on instead of 3 s), then the input keys.
 3. **Outside the window**: Resting. No IR: the projector stays in standby.
 4. **No clock** (no WiFi, no NTP): Running, all the time, like today's piece. The log says why. Power goes out after the portal gives up (3 minutes when the network cannot be joined).
-5. **A restart while Running that lands outside the window** (a sigh a few seconds before the off time, or the first boot with a clock after a run without one): the projector is on, so it gets its off presses first, then the Pico rests.
+5. **A restart while Running that lands outside the window** (a sigh a few seconds before the off time, the first boot with a clock after a run without one, or the end of a [run by hand](#run-now-by-hand)): the projector is on, so it gets its off presses first, then the Pico rests.
+6. **A restart that was not Running before** (the first start after a flash, the scratch registers empty) and lands outside the window: Resting, no IR, like a switch-on. Every boot that runs leaves a mark in the scratch register; without it the projector's state is not ours to change (`2026-12-17`).
 
 > [!Note]
 > **After a switch-on the projector is taken to be in standby.** That holds when the Pico and the projector are switched on together. The Pico never sees the projector; IR is one way.
@@ -108,12 +112,50 @@ Today's piece, with these changes:
 1. **No video**: `display.begin()` is never called.
 2. **WiFi off**: the radio is not started.
 3. **48 MHz**: the clock turned down, as tested in the sleep spike (USB stays alive).
-4. **Once a second**: read the clock, feed the watchdog (8 s, as in Running).
+4. **Twenty times a second**: read the clock and the serial keys, feed the watchdog (8 s, as in Running).
 5. **Once a minute**: a log line with the local time and when the next start is.
 6. **At the start time**, on a day that is not skipped: the state becomes Running, and the Pico restarts.
 7. **The encoder and the button do nothing** while resting.
+8. **The serial keys are read**: `r` runs the piece now, `?` prints the state. See [Run now, by hand](#run-now-by-hand).
 
 A watchdog restart while resting comes back resting, with no IR. Resting **inside** the window happens only after the times were changed and the Pico restarted: it then starts at once, as at the start time, with Power.
+
+---
+
+## Run now, by hand
+
+For a look at the piece outside the window: after a flash at night, at a new place, before the first evening. Three keys over the USB serial port, 115200. No setting to change and none to put back.
+
+1. **`r` while resting**: the piece runs now. The Pico restarts as at the start time: Power, the input keys, WiFi, the light.
+2. **`x`** ends that run: the light breathes out, the projector gets its off presses, the Pico rests until the next start time.
+3. **`?`** prints the state, the clock, the window and the next start. It changes nothing.
+
+```text
+[sched] state: resting
+[sched] clock: 2026-12-17 03:53:49 CET, Thursday (now)
+[sched] window: 16:00 to 21:00, weekends on
+[sched] next start: Thursday 16:00 (in 12 h 07 min)
+[sched] keys: r run now (while resting), x end a run by hand, ? this
+```
+
+What each key does in each state:
+
+| Key | Resting | Running by the clock | Running by hand |
+|---|---|---|---|
+| `r` | runs now | nothing | nothing |
+| `x` | nothing | nothing | off sequence, then resting |
+| `?` | the state | the state | the state |
+
+1. **A run by hand ends by itself.** The mark holds for one boot. The next restart, the sigh after 3 h at the latest or a watchdog, lands outside the window: the projector is switched off and the Pico rests.
+2. **A run by hand that reaches the start time** carries on as the evening and ends at the off time.
+3. **`x` does not stop the evening.** Inside the window a resting Pico starts again at once, so the key does nothing there.
+4. **`r` takes the projector to be in standby**, as every start does. One that was switched on with the remote is switched off by it.
+5. **The keys are read from the first frame.** During the boot (WiFi, the portal, NTP) they wait.
+6. **No flash write, no WiFi**: the mark sits in the same scratch register as the state.
+7. **The start is in the log, if the monitor is back in time.** A restart drops the USB port. The Pico waits 2 s for the monitor to come back, then goes on; a monitor that reconnects later misses the first lines (Power, WiFi).
+
+> [!Note]
+> **Resting is not sleep.** It is a loop at 48 MHz with USB alive, so the serial port answers while the Pico rests.
 
 ---
 
@@ -171,6 +213,16 @@ New lines start with `[sched]`. Planned:
 [sched] schedule off (SCHEDULE_ENABLED false): running all the time
 ```
 
+With the serial keys (`2026-12-17`):
+
+```text
+[sched] restart (Thursday 03:53), not running before, outside 16:00 to 21:00: resting. No IR
+[sched] r: run now, by hand (Thursday 03:55): restart, the projector gets Power
+[sched] run by hand (Thursday 03:55), outside 16:00 to 21:00: running until x, or the next sigh
+[sched] x: ending the run by hand
+[sched] by hand: breathing out, then the projector off (Power x1)
+```
+
 ---
 
 ## What changes in main/
@@ -195,6 +247,8 @@ New lines start with `[sched]`. Planned:
 - [x] **5. Switch-on** (`2026-11-29`): `schedule::restIfOutsideWindow(coldBoot)` right after the clock; Power for a switch-on moved after NTP; a restart while Running outside the window switches the projector off first; "no clock", "schedule off" and "start equals off" run all the time. See [Step 5 test](#step-5-test).
 - [ ] **6. Bench tests**: done on the Kleinanzeigen projector, `2026-11-29` (see [Bench tests](#bench-tests)). Open: the AliExpress projector on the wall (Monday `2026-11-30`, he flashes it), weekend skip, a window past midnight.
 - [x] **7. Docs** (`2026-11-29`): a section in the main [README](README.md#evening-schedule-on-at-1600-off-at-2100) with the settings and the state diagram, the projector section and code layout updated, [projector_ir/README.md](projector_ir/README.md) on when komorebi sends the keys, `config.h` comments. To revisit after the AliExpress test on Monday.
+
+- [x] **8. Run now, by hand** (`2026-12-17`): the serial keys `r`, `x`, `?` in `schedule.cpp` (resting loop and `schedule::keysWhileRunning()` in `loop()`), the mark for a boot that runs, no IR after a flash that was not running. See [Run now, by hand](#run-now-by-hand). Flashed on an AliExpress Pico at 03:53: "not running before ... resting. No IR". Tested on its YG300 at 04:02: `r` (Power at 5.1 s, WiFi joined at 15.8 s, Source, Up, OK from 16.0 s), `?` (running by hand), `x` (fade, Power, resting 2 s later), `?` (resting). The projector came on, showed the piece and went off.
 
 Each step compiles and is flashed and tested on the bench before the next.
 
@@ -324,7 +378,7 @@ Same bench, Kleinanzeigen Pico, projector unplugged, `2026-11-29`. He unplugged 
 ## Later, not now
 
 - **Power cuts.** After a cut the Pico starts as a switch-on: inside the window it sends Power, which is right, since the projector lost power too.
-- **Manual start and stop** with the surprise button while resting or running.
+- **Manual start and stop** with the surprise button while resting or running. Over serial it exists: [Run now, by hand](#run-now-by-hand).
 - **Switch the projector's 12 V** with a logic-level MOSFET on GP20, so the Pico always knows whether the projector is on, and nothing draws standby power.
 - **The blower fan follows the projector**, on the same switch.
 - **The light sensor**: start when the room gets dark, as in [the first plan](#the-first-plan-by-the-light-sensor).

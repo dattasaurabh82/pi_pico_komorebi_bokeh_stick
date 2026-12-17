@@ -13,6 +13,8 @@
 // selected parameter announces itself visually); turning adjusts it.
 // Selection falls back to warmth after SELECT_TIMEOUT_MS of inactivity.
 // Encoder long-press: forget the WiFi network, reboot into the portal.
+// Serial keys (115200): r run now while resting, x end that run, ? the state
+// (schedule.h).
 
 #include <PicoDVI.h>
 #include "config.h"
@@ -226,6 +228,12 @@ void loop() {
   // --- schedule: the off time. Breathe out, projector off, restart into Resting ---
   static bool offPending = false, offSent = false;
   static uint32_t lastSchedCheck = 0;
+  // Serial keys (schedule.h): x ends a run started by hand, the same way.
+  if (schedule::keysWhileRunning() && !offPending) {
+    offPending = true;
+    LOGE("[sched] by hand: breathing out, then the projector off (%s x%u)\n",
+         PROJECTOR_POWER.key->name, (unsigned)PROJECTOR_OFF_PRESSES);
+  }
   if (!offPending && now - lastSchedCheck >= 1000) {
     lastSchedCheck = now;
     if (schedule::offDue()) {

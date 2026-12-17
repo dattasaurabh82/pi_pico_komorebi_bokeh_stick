@@ -16,11 +16,13 @@ namespace {
 constexpr uint32_t MAGIC       = 0x5CED0000u;
 constexpr uint32_t F_CLOCK     = 1u << 8;     // the always-on timer holds NTP time
 constexpr uint32_t F_START     = 1u << 9;     // restarted from Resting at the start time
+constexpr uint32_t F_HAND      = 1u << 10;    // that restart was asked for by hand (r), not by the clock
 constexpr uint32_t STATE_MASK  = 0xFFu;
 constexpr uint32_t ST_RUNNING  = 1, ST_RESTING = 2;
 constexpr time_t   SANE_EPOCH  = 1700000000;  // after Nov 2023: a real time
 
 bool clock_ = false;
+bool byHand_ = false;                         // this run was started with r, outside the window
 
 bool ours() { return (powman_hw->scratch[0] & 0xFFFF0000u) == MAGIC; }
 void setFlag(uint32_t f) {
@@ -56,6 +58,53 @@ void tzOnce() {
   setenv("TZ", SCHEDULE_TIMEZONE, 1);
   tzset();
   done = true;
+}
+
+// The last of r, x, ? waiting on the serial port (0: none). Everything else,
+// line ends included, is dropped.
+char readKey() {
+  char k = 0;
+  while (Serial.available()) {
+    int c = Serial.read();
+    if (c == 'r' || c == 'R') k = 'r';
+    else if (c == 'x' || c == 'X') k = 'x';
+    else if (c == '?') k = '?';
+  }
+  return k;
+}
+
+// ?: where the piece stands. Changes nothing.
+void logStatus(bool resting) {
+  bool window = SCHEDULE_ENABLED && startMin() != offMin();
+  time_t now = time(nullptr);
+  bool inside = window && clock_ && schedule::insideWindow(now);
+  if (resting)       LOGE("[sched] state: resting\n");
+  else if (!window)  LOGE("[sched] state: running all the time (%s)\n", SCHEDULE_ENABLED ? "start equals off" : "the schedule is off");
+  else if (!clock_)  LOGE("[sched] state: running all the time (no clock)\n");
+  else if (inside)   LOGE("[sched] state: running by the clock\n");
+  else if (byHand_)  LOGE("[sched] state: running by hand\n");
+  else               LOGE("[sched] state: running, the off is due\n");
+  schedule::logClock("now");
+  if (window) LOGE("[sched] window: %02u:%02u to %02u:%02u, weekends %s\n", SCHEDULE_START[0], SCHEDULE_START[1],
+                   SCHEDULE_OFF[0], SCHEDULE_OFF[1], SCHEDULE_SKIP_WEEKENDS ? "skipped" : "on");
+  if (window && clock_) {
+    if (inside && !resting) {
+      LOGE("[sched] off: at %02u:%02u\n", SCHEDULE_OFF[0], SCHEDULE_OFF[1]);
+    } else {
+      time_t start = schedule::nextStart(now);
+      if (start) {
+        char when[32]; fmtLocal(start, when, sizeof when);
+        long mins = (long)(start - now + 59) / 60;
+        LOGE("[sched] next start: %s (in %ld h %02ld min)\n", when, mins / 60, mins % 60);
+      }
+      if (byHand_ && !resting) {
+        long left = (long)SKY_SIGH_MINUTES - (long)(millis() / 60000UL);
+        if (SKY_SIGH_MINUTES) LOGE("[sched] by hand: ends with x, or by itself at the next sigh (in about %ld min)\n", left > 0 ? left : 0);
+        else                  LOGE("[sched] by hand: ends with x (no sigh set, it does not end by itself)\n");
+      }
+    }
+  }
+  LOGE("[sched] keys: r run now (while resting), x end a run by hand, ? this\n");
 }
 }
 
@@ -179,9 +228,17 @@ void restIfResting() {
   for (;;) {
     rp2040.wdt_reset();
     time_t now = time(nullptr);
-    if (now >= start) {
+    char key = readKey();                  // serial keys, see schedule.h
+    if (key == '?') logStatus(true);
+    if (key == 'x') LOGE("[sched] x: resting already, nothing to end\n");
+    if (now >= start || key == 'r') {
       fmtLocal(now, when, sizeof when);
-      LOGE("[sched] start time (%s): running, restart\n", when);
+      if (key == 'r') {
+        LOGE("[sched] r: run now, by hand (%s): restart, the projector gets Power\n", when);
+        setFlag(F_HAND);
+      } else {
+        LOGE("[sched] start time (%s): running, restart\n", when);
+      }
       setState(ST_RUNNING);
       setFlag(F_START);
       Serial.flush();
@@ -195,13 +252,23 @@ void restIfResting() {
       char nowS[32]; fmtLocal(now, nowS, sizeof nowS);
       LOGE("[sched] resting (%s), next start %s (in %ld h %02ld min)\n", nowS, when, mins / 60, mins % 60);
     }
-    delay(1000);
+    delay(50);                             // short, so the keys answer at once
   }
 }
 
 void restIfOutsideWindow(bool coldBoot) {
   char win[24];
   snprintf(win, sizeof win, "%02u:%02u to %02u:%02u", SCHEDULE_START[0], SCHEDULE_START[1], SCHEDULE_OFF[0], SCHEDULE_OFF[1]);
+  // r while Resting asked for this boot. For this one boot only: the next
+  // restart (sigh, watchdog) goes by the clock again.
+  bool hand = ours() && (powman_hw->scratch[0] & F_HAND);
+  clearFlag(F_HAND);
+  // Was the piece Running before this restart (then the projector is on)?
+  // Every boot that runs leaves the mark; a boot that rests replaces it in
+  // restNow(). No mark: a first start after a flash, the projector's state
+  // is not ours, so it gets no IR.
+  bool wasRunning = stateNow() == ST_RUNNING;
+  setState(ST_RUNNING);
   if (!SCHEDULE_ENABLED) { if (coldBoot) LOGE("[sched] schedule off (SCHEDULE_ENABLED false): running all the time\n"); return; }
   if (startMin() == offMin()) { if (coldBoot) LOGE("[sched] start equals off: running all the time\n"); return; }
   if (!clock_) { LOGE("[sched] no clock (no NTP): running all the time, no off time until a boot gets the clock\n"); return; }
@@ -211,8 +278,15 @@ void restIfOutsideWindow(bool coldBoot) {
     if (coldBoot) LOGE("[sched] switch-on (%s): inside %s, running\n", at, win);
     return;
   }
+  if (hand) {
+    byHand_ = true;
+    LOGE("[sched] run by hand (%s), outside %s: running until x, or the next sigh\n", at, win);
+    return;
+  }
   if (coldBoot) {
     LOGE("[sched] switch-on (%s): outside %s, resting. No IR: the projector stays in standby\n", at, win);
+  } else if (!wasRunning) {
+    LOGE("[sched] restart (%s), not running before, outside %s: resting. No IR\n", at, win);
   } else {
     // Running restarted outside the window: the projector is on. Off first.
     LOGE("[sched] restart (%s) while running, outside %s: projector off, then resting\n", at, win);
@@ -236,6 +310,25 @@ bool takeStartFlag() {
   bool f = ours() && (powman_hw->scratch[0] & F_START);
   clearFlag(F_START);
   return f;
+}
+
+bool keysWhileRunning() {
+  char key = readKey();
+  if (!key) return false;
+  if (key == '?') { logStatus(false); return false; }
+  bool window = SCHEDULE_ENABLED && clock_ && startMin() != offMin();
+  bool inside = window && insideWindow(time(nullptr));
+  if (key == 'r') {
+    LOGE("[sched] r: running already%s\n", (byHand_ && window && !inside) ? " (by hand)" : "");
+    return false;
+  }
+  // x
+  if (!window) { LOGE("[sched] x: running all the time, nothing to end\n"); return false; }
+  if (inside)  { LOGE("[sched] x: running by the clock, it ends at %02u:%02u\n", SCHEDULE_OFF[0], SCHEDULE_OFF[1]); return false; }
+  if (!byHand_) { LOGE("[sched] x: not a run by hand, nothing to end\n"); return false; }
+  byHand_ = false;
+  LOGE("[sched] x: ending the run by hand\n");
+  return true;
 }
 
 void logClock(const char* source) {
