@@ -416,6 +416,7 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 **On the lamp alone:**
 
 - [ ] **A hold exactly while the off is on its way.** *In the code, the moment was not hit in the test.*
+- [ ] **A power-on with the saved WiFi out of reach.** The hotspot opens, closes after 3 minutes, and the saved WiFi is tried once more, which can take 15 seconds. The watchdog must be off by then, or it restarts the unit in the middle of the join. *In the code ([Safeguards](#safeguards), point 2), never run on the lamp. To try: switch the router off, plug the lamp in, wait.*
 - [ ] **A sigh without WiFi**: no hotspot, no 3 minutes of dark. *Covered on the computer only.*
 - [ ] **Hours past midnight, "on all day", and a skipped weekend**, on the lamp over real days. *Covered on the computer only.*
 - [ ] **The second unit**, the one with a place set: its place and WiFi survive the update.
