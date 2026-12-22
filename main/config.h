@@ -101,6 +101,8 @@ constexpr ProjectorStep PROJECTOR_INPUT_SEQUENCE[] = {
 // A switch-on outside the window rests without IR; inside it runs and the
 // projector gets Power once the clock is known (after NTP, about 15 s).
 // Without a clock (no WiFi) it runs all the time, as before.
+// These are the values a unit starts with. Times, weekends and time zone saved
+// on its settings page count before them (settings.h, settings_page.md).
 // A look outside the window, over USB serial (115200): r while resting runs
 // it now, x ends that run, ? prints the state. No setting to change back.
 constexpr bool    SCHEDULE_ENABLED       = true;      // false: run all the time, as before
@@ -113,7 +115,12 @@ constexpr bool    SCHEDULE_SKIP_WEEKENDS = false;     // true for the office: no
 constexpr const char* WIFI_AP_SSID = "komorebi";
 constexpr const char* WIFI_AP_PASS = "komorebi";  // WPA2, min 8 chars
 constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;  // stored network
-constexpr uint32_t WIFI_PORTAL_TIMEOUT_MS  = 180000; // then start offline
+constexpr uint32_t WIFI_PORTAL_TIMEOUT_MS  = 180000; // nobody on the page: the hotspot closes
+constexpr uint32_t WIFI_PORTAL_IDLE_MS     = 900000; // a page left open: closes this long after the last change on it
+constexpr uint32_t SETTINGS_HOLD_MS        = 3000;   // "surprise me" held this long opens the settings page
+// Tests only: 1 serves the settings page on the saved WiFi instead of the
+// hotspot, so a computer without a second network can reach it. Never in a release.
+#define SETTINGS_TEST_ON_HOME_WIFI 0
 
 // ---------- Sky-driven light (see README "A lamp that answers the sky") ----------
 // The sky pushes each parameter away from (complement) or toward (mirror)

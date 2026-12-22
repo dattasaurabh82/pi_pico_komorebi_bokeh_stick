@@ -57,13 +57,15 @@ The hotspot and the picture never run together (main README, "Two hard-won facts
 | Start | WiFi | What happens |
 |---|---|---|
 | Hold or `s` | saved or not | opens, always |
-| Power-on | none saved | opens: first setup |
-| Power-on | saved, cannot be joined | opens; at the end the saved WiFi is tried once more, then the light starts without WiFi |
-| Sigh or start time | saved, cannot be joined, clock known | **does not open.** The light goes on without fresh weather, the next sigh tries again |
+| Fresh start | none saved | opens: first setup |
+| Fresh start | saved, cannot be joined | opens; at the end the saved WiFi is tried once more, then the light starts without WiFi |
+| Any other restart (sigh, start time, place, watchdog) | none saved, or cannot be joined | **does not open.** The light goes on without fresh weather, the next sigh tries again |
 | After a save | the new WiFi cannot be joined | opens again and says so |
 
+A **fresh start** is one where nothing ran before: a power-on, or the first start after a flash. The state in the power manager's scratch register is then empty.
+
 > [!Note]
-> **The fourth line is new.** Today a missing router means 3 minutes of dark at every sigh.
+> **The fourth line is new.** Until now a missing router means 3 minutes of dark at every sigh.
 
 ---
 
@@ -216,6 +218,8 @@ lat, lon   with place=set
 
 One file has one owner. Everything is built and tested on the Mac, with the tools that are there. Nothing gets installed.
 
+The seams between the parts are in the code already: `storage.h`, `settings.h`, `WifiPortal::boot(freshStart)`, `requestSettings()`, `settingsRequested()`, `place::stored()`, `put()`, `putAuto()`, `PAGE_GZ`, and the constants in `config.h`. A part that needs one changed says so in its report and does not change it alone.
+
 **An agent:**
 
 1. Works in its own copy of the repo, `/tmp/komorebi_<part>`, made from the repo folder after step 2. So a half-finished part never breaks the build of another.
@@ -236,7 +240,7 @@ One file has one owner. Everything is built and tested on the Mac, with the tool
 
 - [x] **1. Spec** (`2026-12-22`).
 - [x] **2. Base** (`2026-12-22`). Records, checks, host tests. On the Pico: WiFi and place still there after the update, and unchanged by a save. The schedule does not use the saved times yet, that is step 3.
-- [ ] **3. Three parts side by side**: clock and button, hotspot, page. Each tested alone.
+- [ ] **3. Three parts side by side** (started `2026-12-22`): clock and button, hotspot, page. Each tested alone.
 - [ ] **4. Put together.** Build, then a review by an agent that has not seen the work.
 - [ ] **5. On the Pico**, over USB and the home WiFi.
 - [ ] **6. On the phone**, with the real hotspot.

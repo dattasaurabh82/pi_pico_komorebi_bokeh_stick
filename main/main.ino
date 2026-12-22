@@ -105,7 +105,7 @@ void setup() {
     LOGE("[boot] start time: the projector gets Power\n");
     projector::boot(true);         // Power now, before WiFi
   }
-  wifi.boot(); // connect, or portal, or time out. MUST precede display.begin().
+  wifi.boot(true); // connect, or portal, or time out. MUST precede display.begin().
   bool sighReboot = restoreStateAfterReboot();
   if (sighReboot)   LOGE("[boot] sigh reboot: dials restored (warmth %d breeze %d density %d contrast %d, %s)\n",
                          params.warmth, params.breeze, params.density, params.contrast, modeName());

@@ -165,7 +165,11 @@ bool WifiPortal::runPortal() {
 }
 
 // ---------- entry points ----------
-bool WifiPortal::boot() {
+void WifiPortal::requestSettings()  { watchdog_hw->scratch[0] = PORTAL_FLAG; }
+bool WifiPortal::settingsRequested() { return watchdog_hw->scratch[0] == PORTAL_FLAG; }
+
+bool WifiPortal::boot(bool freshStart) {
+  (void)freshStart;
   Serial.begin(115200);
   for (uint32_t t = millis(); !Serial && millis() - t < 2000;) delay(10); // host attached? then log
   bool forcePortal = (watchdog_hw->scratch[0] == PORTAL_FLAG);

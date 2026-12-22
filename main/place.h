@@ -34,6 +34,13 @@ void boot(SkyClient& sky, bool wifiConnected);
 // Call after skyc.bootSync(): what the network said, for the status line.
 void noteNetwork(const SkyClient& sky);
 
+// The settings page (wifi_portal.cpp). put() and putAuto() change the record in
+// memory, storage::commit() writes it. put() is false when a value is wrong.
+struct Info { float lat; float lon; char name[32]; char cc[4]; };
+bool stored(Info& out);                 // false: none stored, Automatic
+bool put(const Info& in);
+void putAuto();
+
 // For ?: the place and where it comes from. resting: read from the unit only.
 void logStatus(bool resting);
 }

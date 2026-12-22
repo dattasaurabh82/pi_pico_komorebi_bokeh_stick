@@ -14,7 +14,14 @@ public:
   //   connected to stored network            -> returns true
   //   portal timed out, nobody configured    -> returns false (run offline)
   //   portal saved new credentials           -> writes EEPROM, reboots
-  bool boot();
+  // freshStart: nothing ran before this start (power-on, first start after a
+  // flash). Only then a missing WiFi opens the hotspot by itself.
+  bool boot(bool freshStart);
+
+  // The settings page was asked for (button held, s on serial). Kept in a
+  // watchdog scratch register: set it, restart, boot() opens the hotspot.
+  static void requestSettings();
+  static bool settingsRequested();
 
   // From the running art (encoder long-press): forget the stored network
   // and come back up in the portal. Never returns.

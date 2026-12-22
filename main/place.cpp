@@ -252,6 +252,32 @@ void boot(SkyClient& sky, bool wifiConnected) {
   }
 }
 
+bool stored(Info& out) {
+  Rec r;
+  if (!load(r)) return false;
+  out.lat = r.lat; out.lon = r.lon;
+  memcpy(out.name, r.name, sizeof out.name);
+  memcpy(out.cc, r.cc, sizeof out.cc);
+  return true;
+}
+
+bool put(const Info& in) {
+  if (!(in.lat >= -90 && in.lat <= 90 && in.lon >= -180 && in.lon <= 180)) return false;
+  if (!in.name[0] || !memchr(in.name, 0, sizeof in.name) || !memchr(in.cc, 0, sizeof in.cc)) return false;
+  Rec r; memset(&r, 0, sizeof r);
+  r.lat = in.lat; r.lon = in.lon;
+  strcpy(r.name, in.name); strcpy(r.cc, in.cc);
+  r.magic = REC_MAGIC;
+  r.check = checksum(r);
+  storage::put(storage::AT_PLACE, r);
+  return true;
+}
+
+void putAuto() {
+  Rec r; memset(&r, 0, sizeof r);
+  storage::put(storage::AT_PLACE, r);
+}
+
 void noteNetwork(const SkyClient& sky) {
   if (src_ != Source::Network || !sky.haveLocation()) return;
   lat_ = sky.location().lat; lon_ = sky.location().lon;
