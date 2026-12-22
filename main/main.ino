@@ -271,7 +271,10 @@ void loop() {
     if (!engine.surpriseBusy()) engine.startSigh();   // no-op while a fade runs; the sigh fade is the off fade
     if (engine.sighDone()) { projector::switchOff(now); offSent = true; }
   }
-  if (offSent && !projector::offBusy()) schedule::restNow();
+  if (offSent && !projector::offBusy()) {
+    if (settingsAsked) WifiPortal::requestSettings();   // held while the off was on its way: the hotspot comes after it
+    schedule::restNow();
+  }
 
   // --- the sigh: breathe out, reboot with dials kept, fetch fresh sky pre-DVI ---
   if (!offPending && SKY_SIGH_MINUTES && now > SKY_SIGH_MINUTES * 60000UL && !engine.surpriseBusy() && !engine.sighDone()) {
