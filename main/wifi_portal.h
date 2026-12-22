@@ -33,6 +33,10 @@ public:
   static void requestSettings();
   static bool settingsRequested();
 
+  // A WiFi from the page waits to be tried. A resting unit starts for it at
+  // once (schedule.cpp), so a wrong password shows while somebody is still there.
+  static bool newWifiWaits();
+
   bool connected() const { return connected_; }
   const char* ssid() const { return creds_.ssid; }   // the saved WiFi (empty if none)
   const char* pass() const { return creds_.pass; }

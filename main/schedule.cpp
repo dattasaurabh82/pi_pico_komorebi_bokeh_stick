@@ -201,7 +201,8 @@ void restIfResting() {
   RestingIn in;
   in.enabled = SCHEDULE_ENABLED;
   in.settingsAsked = WifiPortal::settingsRequested();
-  in.placeWaits = place::pending();
+  bool newWifi = WifiPortal::newWifiWaits();
+  in.placeWaits = place::pending() || newWifi;   // both need WiFi now, and rest again after it
   in.clock = aonTime(kept);
   in.inside = in.clock && inWindow(zone_, plan_, kept.tv_sec);
   uint32_t w = word();
@@ -217,6 +218,7 @@ void restIfResting() {
     // The state stays Resting, no IR. The hotspot ends in a restart, and the
     // lookup's start rests again in lightOrRest().
     if (in.settingsAsked) LOGE("[sched] resting, the settings were asked for: the hotspot, no IR\n");
+    else if (newWifi)     LOGE("[sched] resting, a new WiFi waits: a start to try it, then resting again\n");
     else                  LOGE("[sched] resting, a place waits: a start for the lookup, then resting again\n");
     return;
   }

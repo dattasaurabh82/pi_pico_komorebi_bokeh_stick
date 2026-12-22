@@ -267,6 +267,10 @@ End hotspot(const Creds& saved, const char* failed) {
 // ---------- the start ----------
 void WifiPortal::requestSettings()   { watchdog_hw->scratch[0] = PORTAL_FLAG; }
 bool WifiPortal::settingsRequested() { return watchdog_hw->scratch[0] == PORTAL_FLAG; }
+bool WifiPortal::newWifiWaits() {
+  Creds c;
+  return load(storage::AT_WIFI_TRY, portal::TRY_MAGIC, c);
+}
 
 bool WifiPortal::boot(bool freshStart) {
   Serial.begin(115200);
