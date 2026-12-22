@@ -1,0 +1,121 @@
+/* page.css: the look of the settings page. An evening lamp: warm light on a
+   dark wall. Dark is the main mode, light follows the phone. System fonts. */
+:root {
+  color-scheme: dark light;
+  --wall: #15120e;
+  --ink: #efe6d6;
+  --soft: #b3a791;
+  --line: #3a3328;
+  --field: #1d1914;
+  --glow: #f0bd6a;
+  --on-glow: #241a08;
+  --bad: #ff9d8a;
+  --dapple: rgba(240, 189, 106, .16);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --wall: #f5efe3;
+    --ink: #2a2318;
+    --soft: #6b5f4c;
+    --line: #d9cfbd;
+    --field: #fbf7ee;
+    --glow: #8a5a10;
+    --on-glow: #fff8ea;
+    --bad: #a8321d;
+    --dapple: rgba(214, 150, 40, .22);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Light through leaves, at the top of the wall. */
+.light { position: absolute; inset: 0 0 auto 0; height: 220px; overflow: hidden; pointer-events: none; }
+.light i {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--dapple), transparent);
+  animation: sway 14s ease-in-out infinite alternate;
+}
+.light i:nth-child(1) { width: 150px; height: 120px; left: -20px; top: 10px; }
+.light i:nth-child(2) { width: 90px; height: 80px; left: 34%; top: -10px; animation-duration: 11s; }
+.light i:nth-child(3) { width: 190px; height: 150px; right: -40px; top: 20px; animation-duration: 17s; }
+.light i:nth-child(4) { width: 70px; height: 60px; left: 18%; top: 96px; animation-duration: 9s; }
+.light i:nth-child(5) { width: 110px; height: 90px; left: 52%; top: 78px; animation-duration: 13s; }
+.light i:nth-child(6) { width: 60px; height: 50px; right: 22%; top: 12px; animation-duration: 10s; }
+.light i:nth-child(7) { width: 80px; height: 70px; left: 4%; top: 140px; animation-duration: 15s; }
+@keyframes sway { from { transform: translate(0, 0); opacity: .7; } to { transform: translate(10px, 6px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .light i { animation: none; } }
+
+header, main { position: relative; max-width: 30rem; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 56px; }
+h1 { margin: 0; font-size: 1.05rem; font-weight: 500; letter-spacing: .32em; text-transform: lowercase; color: var(--glow); }
+main { padding-bottom: 56px; }
+#wait { padding: 56px 0; }
+
+section { padding: 34px 0 2px; }
+h2 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 500; letter-spacing: -.01em; }
+p { margin: 0; }
+.hint, .note { color: var(--soft); font-size: .92rem; }
+.hint { margin-bottom: 12px; }
+.note { margin-top: 10px; }
+.value { font-size: 1.15rem; margin-top: 10px; }
+.err { color: var(--bad); font-size: .95rem; margin-top: 10px; }
+.alert { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--bad); background: var(--field); color: var(--ink); }
+
+/* One choice out of a few: rows with a hairline between them. */
+.rows { border-top: 1px solid var(--line); margin-top: 12px; }
+.row { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.row .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .tag { color: var(--soft); font-size: .85rem; text-align: right; }
+input[type=radio], input[type=checkbox] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--glow); }
+
+/* Something to type. */
+.field { margin-top: 18px; }
+.field > label { display: block; color: var(--soft); font-size: .92rem; margin-bottom: 6px; }
+input[type=text], input[type=password], input[type=time] {
+  width: 100%; min-height: 52px; padding: 12px 14px;
+  font: inherit; font-size: 17px; color: var(--ink);
+  background: var(--field); border: 1px solid var(--line); border-radius: 10px;
+}
+input[aria-invalid=true] { border-color: var(--bad); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pair .field { margin-top: 12px; }
+.field > label.tick { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 6px 0 0; color: var(--soft); font-size: 1rem; cursor: pointer; }
+
+/* What a search found. */
+.found { list-style: none; margin: 8px 0 0; padding: 0; }
+.found button {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  width: 100%; min-height: 52px; padding: 10px 2px;
+  font: inherit; color: var(--ink); text-align: left;
+  background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.found .sub { color: var(--soft); font-size: .85rem; text-align: right; }
+
+/* Buttons: one loud, the others quiet. */
+button.main {
+  display: block; width: 100%; min-height: 56px; margin-top: 8px;
+  font: inherit; font-weight: 600; color: var(--on-glow);
+  background: var(--glow); border: 0; border-radius: 28px; cursor: pointer;
+}
+button.main:disabled { opacity: .6; }
+button.quiet {
+  display: inline-block; min-height: 48px; margin-top: 6px; padding: 10px 0;
+  font: inherit; color: var(--glow); text-align: left;
+  background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.end { margin-top: 40px; }
+.end button.quiet { display: block; width: 100%; text-align: center; margin-top: 12px; }
+
+#done { padding: 56px 0; }
+#done h2 { font-size: 1.9rem; outline: none; }
+#done p { margin-top: 12px; }
+
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+@media (min-width: 700px) { header { padding-top: 84px; } }

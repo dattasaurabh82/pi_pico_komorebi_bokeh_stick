@@ -1,0 +1,157 @@
+# city_names.tsv: what people also call a city. Kept by hand, read by cities.py.
+# name as in GeoNames <tab> country <tab> other names, with commas
+# Accents and ae, oe, ue need no entry: the page's search folds them.
+# Germany, Austria, Switzerland
+Munich	DE	München
+Köln	DE	Cologne
+Nuremberg	DE	Nürnberg
+Hannover	DE	Hanover
+Braunschweig	DE	Brunswick
+Frankfurt am Main	DE	Frankfurt
+Vienna	AT	Wien
+Geneva	CH	Genf, Genève
+Luzern	CH	Lucerne
+Basel	CH	Bâle, Basle
+Bern	CH	Berne
+Sankt Gallen	CH	St. Gallen
+Biel/Bienne	CH	Biel, Bienne
+Luxembourg	LU	Luxemburg
+# Europe
+Rome	IT	Roma, Rom
+Milan	IT	Milano, Mailand
+Naples	IT	Napoli, Neapel
+Turin	IT	Torino
+Florence	IT	Firenze, Florenz
+Venice	IT	Venezia, Venedig
+Genoa	IT	Genova, Genua
+Prague	CZ	Praha, Prag
+Warsaw	PL	Warszawa, Warschau
+Kraków	PL	Cracow, Krakau
+Wrocław	PL	Breslau
+Gdańsk	PL	Danzig
+Poznań	PL	Posen
+Moscow	RU	Moskva, Moskau
+Saint Petersburg	RU	St. Petersburg, Sankt Petersburg, Leningrad
+Kyiv	UA	Kiev, Kiew
+Lviv	UA	Lvov, Lemberg
+Kharkiv	UA	Kharkov, Charkiw
+Odesa	UA	Odessa
+Copenhagen	DK	København, Kopenhagen
+Gothenburg	SE	Göteborg
+Helsinki	FI	Helsingfors
+Lisbon	PT	Lisboa, Lissabon
+Porto	PT	Oporto
+Sevilla	ES	Seville
+Brussels	BE	Bruxelles, Brussel, Brüssel
+Antwerp	BE	Antwerpen, Anvers
+Brugge	BE	Bruges
+Gent	BE	Ghent, Gand
+Århus	DK	Aarhus
+The Hague	NL	Den Haag
+Athens	GR	Athina, Athen
+Thessaloníki	GR	Saloniki, Salonica
+Istanbul	TR	Constantinople, Konstantinopel
+Bucharest	RO	București, Bukarest
+Belgrade	RS	Beograd, Belgrad
+Marseille	FR	Marseilles
+Nice	FR	Nizza
+Strasbourg	FR	Straßburg
+Nicosia	CY	Lefkosia, Nikosia
+Pristina	XK	Prishtina
+Bratislava	SK	Pressburg
+Ljubljana	SI	Laibach
+Vilnius	LT	Wilna
+Tallinn	EE	Reval
+Chisinau	MD	Kishinev, Kischinau
+Vatican City	VA	Vatikanstadt
+Nuuk	GL	Godthåb
+# Middle East, Central Asia, Africa
+Cairo	EG	Kairo, Al Qahirah
+Cape Town	ZA	Kapstadt
+Jerusalem	IL	Yerushalayim, Al Quds
+Tel Aviv	IL	Tel Aviv-Yafo
+Riyadh	SA	Riad
+Makkah	SA	Mecca, Mekka
+Jeddah	SA	Jiddah, Dschidda
+Tehran	IR	Teheran
+Baghdad	IQ	Bagdad
+Damascus	SY	Damaskus, Dimashq
+Beirut	LB	Beyrouth
+Tbilisi	GE	Tiflis
+Yerevan	AM	Erevan, Eriwan
+Almaty	KZ	Alma-Ata
+Astana	KZ	Nur-Sultan
+Tashkent	UZ	Taschkent
+Addis Ababa	ET	Addis Abeba
+Marrakesh	MA	Marrakech
+Tangier	MA	Tanger
+Fes	MA	Fez
+Algiers	DZ	Alger, Algier
+Tripoli	LY	Tripolis
+Dar es Salaam	TZ	Daressalam
+# India and its neighbors
+Mumbai	IN	Bombay
+Kolkata	IN	Calcutta, Kalkutta
+Chennai	IN	Madras
+Bengaluru	IN	Bangalore
+Delhi	IN	Dilli
+New Delhi	IN	Neu-Delhi
+Varanasi	IN	Benares, Banaras, Kashi
+Kochi	IN	Cochin
+Thiruvananthapuram	IN	Trivandrum
+Pune	IN	Poona
+Vadodara	IN	Baroda
+Mysuru	IN	Mysore
+Gurugram	IN	Gurgaon
+Prayagraj	IN	Allahabad
+Puducherry	IN	Pondicherry
+Panjim	IN	Panaji
+Kozhikode	IN	Calicut
+Visakhapatnam	IN	Vizag
+Tiruchirappalli	IN	Trichy
+Mangaluru	IN	Mangalore
+Shimla	IN	Simla
+Ooty	IN	Udhagamandalam
+Dharamsala	IN	Dharamshala
+Kanpur	IN	Cawnpore
+Hubballi	IN	Hubli
+Guwahati	IN	Gauhati
+Thrissur	IN	Trichur
+Kollam	IN	Quilon
+Coimbatore	IN	Kovai
+Ahmedabad	IN	Amdavad
+Dhaka	BD	Dacca
+Chattogram	BD	Chittagong
+Kathmandu	NP	Katmandu
+Yangon	MM	Rangoon, Rangun
+Nay Pyi Taw	MM	Naypyidaw
+# East and Southeast Asia
+Beijing	CN	Peking
+Guangzhou	CN	Canton, Kanton
+Nanjing	CN	Nanking
+Chongqing	CN	Chungking
+Tianjin	CN	Tientsin
+Qingdao	CN	Tsingtao
+Xiamen	CN	Amoy
+Hong Kong	HK	Hongkong
+Macau	MO	Macao
+Taipei	TW	Taipeh
+Tokyo	JP	Tokio
+Kyoto	JP	Kioto
+Busan	KR	Pusan
+Pyongyang	KP	Pjöngjang
+Ulan Bator	MN	Ulaanbaatar
+Ho Chi Minh City	VN	Saigon
+Bangkok	TH	Krung Thep
+Jakarta	ID	Djakarta, Batavia
+Makassar	ID	Ujung Pandang
+Kuala Lumpur	MY	KL
+Singapore	SG	Singapur
+# The Americas
+New York City	US	NYC, New York
+Los Angeles	US	LA
+San Francisco	US	SF
+Washington	US	Washington D.C., DC
+Mexico City	MX	Ciudad de México, Mexiko-Stadt, CDMX
+Havana	CU	La Habana, Havanna
+Rio de Janeiro	BR	Rio
