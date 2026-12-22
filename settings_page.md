@@ -19,6 +19,7 @@ All settings of a lamp on one page, served by the Pico itself on its own hotspot
   - [When the hotspot opens](#when-the-hotspot-opens)
   - [WiFi rules](#wifi-rules)
   - [Closing](#closing)
+  - [Safeguards](#safeguards)
   - [The projector](#the-projector)
   - [What must not break](#what-must-not-break)
   - [Storage](#storage)
@@ -184,6 +185,15 @@ A **fresh start** is one where nothing ran before: a power-on, or the first star
 
 ---
 
+## Safeguards
+
+1. **A watchdog runs while the hotspot is open.** If the program hangs there, the unit restarts after 8 seconds (`WIFI_PORTAL_WATCHDOG_MS` in [main/config.h](main/config.h)) and goes back to what it was doing: the light, the rest, or a first setup again.
+2. **It is switched off when the hotspot ends.** Joining a WiFi after it can take 15 seconds, longer than the watchdog allows. [main/main.ino](main/main.ino) starts it again for the light.
+3. **A save that is too large is refused.** The page sends about 200 bytes. The core's server reads a body piece by piece and gives up when memory runs out, without a crash. Seen with 2 MB: refused after 4 seconds, the unit kept answering.
+4. **A sender that never finishes is ended by the watchdog.** Seen with one byte every 2 seconds: the unit restarted and rested again.
+
+---
+
 ## The projector
 
 Power is a toggle, so the unit must know whether it still owes it.
@@ -199,6 +209,9 @@ Power is a toggle, so the unit must know whether it still owes it.
 > Seen on one YG300 on `2026-12-22`: about 90 seconds without a picture, it stayed on, showed "no signal", and the light came back after the save.
 >
 > **The full 15 minutes and the other projectors are not checked yet**, see [Still to test](#still-to-test).
+
+> [!Note]
+> **The wall stays dark while the page is open, and we leave it so.** Decided `2026-12-22`: no picture and no word there. A Save writes the flash, and a flash write with the video running freezes the board ([Two hard-won facts](README.md#two-hard-won-facts-about-wifi-and-video-on-one-pico)).
 
 ---
 
@@ -430,6 +443,8 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - [x] New hours around now: a resting lamp starts and sends Power. The old hours again: Power off, resting.
 - [x] `s` while running by hand, then closed: back to the run by hand, dials restored, no IR.
 - [x] The keys `r`, `x`, `?`, `s`.
+- [x] With the watchdog on: the page, "Scan again" and 20 seconds of nothing, no restart.
+- [x] A save of 2 MB: refused, the unit keeps answering. A sender of one byte every 2 seconds: the watchdog restarts the unit, resting again.
 
 **With the real button, the phone and the projector:**
 
@@ -438,6 +453,7 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - [x] Hold 3 s with the light on: the light breathes out, the hotspot opens, the phone shows the sign-in, the page opens, Save, the light is back.
 - [x] Hold 3 s asleep: the hotspot with no light and no IR. Nobody on it: closed after 3 minutes, resting again.
 - [x] "Scan again": the hotspot stays up, the page stays open, "Found 9 networks."
+- [x] The same with the watchdog on, on the real hotspot: the page, "Scan again", "Close without saving", resting again.
 
 ---
 
@@ -447,7 +463,5 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - **The same page on the home WiFi while the unit rests.**
 - **The clock from the phone**, for a place without WiFi.
 - **A hotspot name per unit.** Settled for now: units are set up one at a time.
-- **What the wall shows while the page is open.** Today the projector shows "no signal".
-- **A watchdog while the hotspot is open.** It is on while the light runs and while the lamp rests, not in between. A hang there would leave the lamp dark until it is unplugged. Not seen so far.
-- **A size limit for what a phone sends.** The page sends about 200 bytes. The core's server reads a body of any size before we see it. The check is written (`judgeHead()` in [main/portal_core.cpp](main/portal_core.cpp)) and not wired in, the server has no place for it.
+- **A fixed size limit before a body is read.** Not needed today, see [Safeguards](#safeguards). The check is written (`judgeHead()` in [main/portal_core.cpp](main/portal_core.cpp)) and not wired in: the core's server has no place for it.
 - **A way to forget the settings**, back to the values of [main/config.h](main/config.h).

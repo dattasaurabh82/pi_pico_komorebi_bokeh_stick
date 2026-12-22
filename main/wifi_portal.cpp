@@ -72,6 +72,18 @@ bool           home_ = false;                  // SETTINGS_TEST_ON_HOME_WIFI: se
 bool           routes_ = false;
 const Creds*   saved_ = nullptr;               // the saved WiFi, its name empty when none
 const char*    failed_ = "";                   // a new WiFi that could not be joined
+bool           watching_ = false;              // the watchdog runs: the hotspot's loop feeds it
+
+// The watchdog while the hotspot is open. A hang there (the server, a phone
+// that sends without end) restarts the unit after 8 s, and it goes back to
+// what it was doing. Off again when the hotspot ends: joining a WiFi after it
+// blocks longer than the watchdog allows. main.ino starts it again for the light.
+void watch(bool on) {
+  if (on) rp2040.wdt_begin(WIFI_PORTAL_WATCHDOG_MS);
+  else    watchdog_disable();
+  watching_ = on;
+}
+void feed() { if (watching_) rp2040.wdt_reset(); }
 
 IPAddress here() { return home_ ? WiFi.localIP() : WiFi.softAPIP(); }
 
@@ -86,7 +98,9 @@ void sendOk() { sendJson(200, "{\"ok\":true}"); }
 // On the home WiFi the connection stays. False: nothing came back, the list is the old one.
 bool scan(bool hotspotUp = false) {
   if (!home_ && !hotspotUp) WiFi.mode(WIFI_STA);
-  int n = WiFi.scanNetworks();
+  int n = WiFi.scanNetworks(true);             // started, not waited for: the wait below feeds the watchdog
+  for (uint32_t t0 = millis(); n < 0 && millis() - t0 < 10000;) { delay(10); feed(); n = WiFi.scanComplete(); }
+  if (n < 0) n = 0;                            // still running after 10 s: nothing
   if (hotspotUp && n <= 0) { LOGE("[wifi] scan beside the hotspot: nothing (%d)\n", n); return false; }
   portal::netsClear(nets, saved_->ssid);
   for (int i = 0; i < n; i++) {
@@ -242,7 +256,9 @@ End hotspot(const Creds& saved, const char* failed) {
   scan();
   if (!open()) return End::Closed;
   closer.begin(millis(), WIFI_PORTAL_TIMEOUT_MS, WIFI_PORTAL_IDLE_MS);
+  watch(true);
   while (end_ == End::Open) {
+    feed();
     if (!home_) dns.processNextRequest();
     server.handleClient();
     if (rescan_) {
@@ -252,8 +268,10 @@ End hotspot(const Creds& saved, const char* failed) {
       } else if (!scan(true)) {                // beside the hotspot first: the phone stays on it
         delay(300);                            // nothing came back: drop the hotspot, scan in STA, bring it back
         drop();
+        feed();
         scan();
-        if (!open()) return End::Closed;
+        feed();
+        if (!open()) { watch(false); return End::Closed; }
       }
       closer.sign(millis());                   // a person is clearly there
     }
@@ -264,6 +282,7 @@ End hotspot(const Creds& saved, const char* failed) {
   }
   delay(500);                                  // let the last answer finish sending
   drop();
+  watch(false);
   return end_;
 }
 }

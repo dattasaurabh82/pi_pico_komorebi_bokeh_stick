@@ -117,6 +117,7 @@ constexpr const char* WIFI_AP_PASS = "komorebi";  // WPA2, min 8 chars
 constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;  // stored network
 constexpr uint32_t WIFI_PORTAL_TIMEOUT_MS  = 180000; // nobody on the page: the hotspot closes
 constexpr uint32_t WIFI_PORTAL_IDLE_MS     = 900000; // a page left open: closes this long after the last change on it
+constexpr uint32_t WIFI_PORTAL_WATCHDOG_MS = 8000;   // the hotspot hangs this long: the unit restarts and goes back to what it was doing
 constexpr uint32_t SETTINGS_HOLD_MS        = 3000;   // "surprise me" held this long opens the settings page
 // Tests only: 1 serves the settings page on the saved WiFi instead of the
 // hotspot, so a computer without a second network can reach it. Never in a release.
