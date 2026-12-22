@@ -181,5 +181,4 @@ On one AliExpress unit over serial, `2026-12-17`, 04:43 to 04:50. The projector 
 ## Later, not now
 
 - **The clock from the network**, for a unit that travels, if the hour's slip on the summer-time nights is acceptable.
-- **A place field in the WiFi setup page**, for setting it without a computer.
 - **Names in other scripts.**

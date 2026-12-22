@@ -490,9 +490,6 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 
 ## Later, not now
 
-- **Firmware files as GitHub releases**, one per projector.
-- **The same page on the home WiFi while the unit rests.**
 - **The clock from the phone**, for a place without WiFi.
-- **A hotspot name per unit.** Settled for now: units are set up one at a time.
 - **A fixed size limit before a body is read.** Not needed today, see [Safeguards](#safeguards). The check is written (`judgeHead()` in [main/portal_core.cpp](main/portal_core.cpp)) and not wired in: the core's server has no place for it.
 - **A way to forget the settings**, back to the values of [main/config.h](main/config.h).
