@@ -1,0 +1,1394 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1797953354.2726119,
+    "seen": 1797954596.369326,
+    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "semantic_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a"
+  },
+  "enclosure/cad/annotate_assembly.py": {
+    "mtime": 1796678613.8990066,
+    "seen": 1797954596.36933,
+    "ast_hash": "cf184bfa5e84fb85d49e17f715a74059",
+    "semantic_hash": "cf184bfa5e84fb85d49e17f715a74059"
+  },
+  "enclosure/cad/assembly_steps.json": {
+    "mtime": 1796676775.3235366,
+    "seen": 1797954596.369332,
+    "ast_hash": "ef555aeb865654813ea3546ed539fea9",
+    "semantic_hash": "ef555aeb865654813ea3546ed539fea9"
+  },
+  "enclosure/cad/build_cage.py": {
+    "mtime": 1795466038.1623187,
+    "seen": 1797954596.369333,
+    "ast_hash": "4975101c2a6b74a93e09e887b50e1c62",
+    "semantic_hash": "4975101c2a6b74a93e09e887b50e1c62"
+  },
+  "enclosure/cad/build_guide_shots.py": {
+    "mtime": 1796678452.5408964,
+    "seen": 1797954596.369334,
+    "ast_hash": "353947cfe993c91858124c226a5aaf04",
+    "semantic_hash": "353947cfe993c91858124c226a5aaf04"
+  },
+  "enclosure/cad/fasteners.json": {
+    "mtime": 1795913587.6847546,
+    "seen": 1797954596.369334,
+    "ast_hash": "79ade4a127162fb8cd96c82bf5c66ca9",
+    "semantic_hash": "79ade4a127162fb8cd96c82bf5c66ca9"
+  },
+  "enclosure/cad/fusion_guide_shots.py": {
+    "mtime": 1796677937.976109,
+    "seen": 1797954596.369335,
+    "ast_hash": "f29068b4c12f52c5c8a93355bca72cb4",
+    "semantic_hash": "f29068b4c12f52c5c8a93355bca72cb4"
+  },
+  "enclosure/cad/guide_model.json": {
+    "mtime": 1796676054.5550606,
+    "seen": 1797954596.3693361,
+    "ast_hash": "57b9e9a5cb769c83ead6bc611c7eb49c",
+    "semantic_hash": "57b9e9a5cb769c83ead6bc611c7eb49c"
+  },
+  "enclosure/cad/guide_shots.json": {
+    "mtime": 1796678452.7313535,
+    "seen": 1797954596.3693361,
+    "ast_hash": "0b3132c814f922c34fa9dd5e7d24e4db",
+    "semantic_hash": "0b3132c814f922c34fa9dd5e7d24e4db"
+  },
+  "enclosure/cad/place_fasteners.py": {
+    "mtime": 1795625185.1349723,
+    "seen": 1797954596.369337,
+    "ast_hash": "f794abb0c68444511a1e330b8203db2d",
+    "semantic_hash": "f794abb0c68444511a1e330b8203db2d"
+  },
+  "flash.sh": {
+    "mtime": 1797477125.4765391,
+    "seen": 1797954596.369338,
+    "ast_hash": "87d908a60df38fe6fc6a9ac28d73b7bb",
+    "semantic_hash": "87d908a60df38fe6fc6a9ac28d73b7bb"
+  },
+  "main/config.h": {
+    "mtime": 1797907659.6322448,
+    "seen": 1797954596.369338,
+    "ast_hash": "bb86a813b56caed29953352a62e4d53a",
+    "semantic_hash": "bb86a813b56caed29953352a62e4d53a"
+  },
+  "main/controls.cpp": {
+    "mtime": 1797907585.2021298,
+    "seen": 1797954596.369341,
+    "ast_hash": "9e18fa676ea54d1ec147e89c4663ecb4",
+    "semantic_hash": "9e18fa676ea54d1ec147e89c4663ecb4"
+  },
+  "main/controls.h": {
+    "mtime": 1797907585.2023833,
+    "seen": 1797954596.3693419,
+    "ast_hash": "1b02c6d27e5748517ae01f65aa51dc94",
+    "semantic_hash": "1b02c6d27e5748517ae01f65aa51dc94"
+  },
+  "main/engine.cpp": {
+    "mtime": 1789545037.5119998,
+    "seen": 1797954596.3693419,
+    "ast_hash": "31f09eeeea765c3e1e920e06464c3708",
+    "semantic_hash": "31f09eeeea765c3e1e920e06464c3708"
+  },
+  "main/engine.h": {
+    "mtime": 1789545037.5116854,
+    "seen": 1797954596.369343,
+    "ast_hash": "ce16a7fda995ab1aacf1e101bb6a34ac",
+    "semantic_hash": "ce16a7fda995ab1aacf1e101bb6a34ac"
+  },
+  "main/log.h": {
+    "mtime": 1795894047.713868,
+    "seen": 1797954596.369344,
+    "ast_hash": "852bcdfb6d305145f2d13e2d15143ccb",
+    "semantic_hash": "852bcdfb6d305145f2d13e2d15143ccb"
+  },
+  "main/page_data.h": {
+    "mtime": 1797907585.2034483,
+    "seen": 1797954596.369344,
+    "ast_hash": "3a9e73557395a55e0705c6065a2f18cb",
+    "semantic_hash": "3a9e73557395a55e0705c6065a2f18cb"
+  },
+  "main/params.h": {
+    "mtime": 1789411141.9896257,
+    "seen": 1797954596.369345,
+    "ast_hash": "f0ab5ef408af5f8d1a481fe4de2b323b",
+    "semantic_hash": "f0ab5ef408af5f8d1a481fe4de2b323b"
+  },
+  "main/place.cpp": {
+    "mtime": 1797907585.2038171,
+    "seen": 1797954596.3693461,
+    "ast_hash": "3ffa9e50533873009e3848af6d95d39c",
+    "semantic_hash": "3ffa9e50533873009e3848af6d95d39c"
+  },
+  "main/place.h": {
+    "mtime": 1797907585.2040787,
+    "seen": 1797954596.369347,
+    "ast_hash": "3310ada9899855c4c85d5265e64763c2",
+    "semantic_hash": "3310ada9899855c4c85d5265e64763c2"
+  },
+  "main/portal_core.cpp": {
+    "mtime": 1797907585.2043347,
+    "seen": 1797954596.369347,
+    "ast_hash": "4694ac27b1dbd4ef3198212835d40a63",
+    "semantic_hash": "4694ac27b1dbd4ef3198212835d40a63"
+  },
+  "main/portal_core.h": {
+    "mtime": 1797907585.2045453,
+    "seen": 1797954596.369348,
+    "ast_hash": "f901c0a5f32c04c3e62e3a950e2efffe",
+    "semantic_hash": "f901c0a5f32c04c3e62e3a950e2efffe"
+  },
+  "main/projector.cpp": {
+    "mtime": 1797907585.2047026,
+    "seen": 1797954596.369349,
+    "ast_hash": "aad1ed4d0664f851ef2b88682700fe18",
+    "semantic_hash": "aad1ed4d0664f851ef2b88682700fe18"
+  },
+  "main/projector.h": {
+    "mtime": 1797907585.204841,
+    "seen": 1797954596.369349,
+    "ast_hash": "eb3ce956b4de721d6ab4197158871ed8",
+    "semantic_hash": "eb3ce956b4de721d6ab4197158871ed8"
+  },
+  "main/render.cpp": {
+    "mtime": 1786194892.4288812,
+    "seen": 1797954596.36935,
+    "ast_hash": "59e8bc7437aba7baa11710514ccdbf94",
+    "semantic_hash": "59e8bc7437aba7baa11710514ccdbf94"
+  },
+  "main/render.h": {
+    "mtime": 1786194869.7082427,
+    "seen": 1797954596.36935,
+    "ast_hash": "ec4e4db129c20ffcf2344b02a276ee73",
+    "semantic_hash": "ec4e4db129c20ffcf2344b02a276ee73"
+  },
+  "main/schedule.cpp": {
+    "mtime": 1797907585.2051198,
+    "seen": 1797954596.369351,
+    "ast_hash": "69c0d5209b9da70a4aaba06870599efe",
+    "semantic_hash": "69c0d5209b9da70a4aaba06870599efe"
+  },
+  "main/schedule.h": {
+    "mtime": 1797907585.205272,
+    "seen": 1797954596.3693519,
+    "ast_hash": "9d8b7a705f4f8bab8cb2a202078bec84",
+    "semantic_hash": "9d8b7a705f4f8bab8cb2a202078bec84"
+  },
+  "main/schedule_core.cpp": {
+    "mtime": 1797907585.2055817,
+    "seen": 1797954596.3693519,
+    "ast_hash": "abc5ed81f3abd1bf16fd07e9feceed13",
+    "semantic_hash": "abc5ed81f3abd1bf16fd07e9feceed13"
+  },
+  "main/schedule_core.h": {
+    "mtime": 1797907585.2057362,
+    "seen": 1797954596.369353,
+    "ast_hash": "36d5bce63221ce984aa92f97746cb39e",
+    "semantic_hash": "36d5bce63221ce984aa92f97746cb39e"
+  },
+  "main/settings.cpp": {
+    "mtime": 1797907585.2059784,
+    "seen": 1797954596.369354,
+    "ast_hash": "a8cf41197c11124505d1bfdea5e76eaf",
+    "semantic_hash": "a8cf41197c11124505d1bfdea5e76eaf"
+  },
+  "main/settings.h": {
+    "mtime": 1797907585.2062192,
+    "seen": 1797954596.369354,
+    "ast_hash": "88923a9bc92934f1a4adffb2f82cb6d4",
+    "semantic_hash": "88923a9bc92934f1a4adffb2f82cb6d4"
+  },
+  "main/settings_core.cpp": {
+    "mtime": 1797907585.2067091,
+    "seen": 1797954596.369355,
+    "ast_hash": "324d83b12c87d0d231f6e1ed091bb76a",
+    "semantic_hash": "324d83b12c87d0d231f6e1ed091bb76a"
+  },
+  "main/settings_core.h": {
+    "mtime": 1797907585.2068355,
+    "seen": 1797954596.369355,
+    "ast_hash": "2545ce88edf246d053cb3af350b29e66",
+    "semantic_hash": "2545ce88edf246d053cb3af350b29e66"
+  },
+  "main/sky.cpp": {
+    "mtime": 1797478940.1753888,
+    "seen": 1797954596.369356,
+    "ast_hash": "fd8537d7e71148122fda254ab861722c",
+    "semantic_hash": "fd8537d7e71148122fda254ab861722c"
+  },
+  "main/sky.h": {
+    "mtime": 1797478940.1741002,
+    "seen": 1797954596.369357,
+    "ast_hash": "b3eb699cc86ac25f35bb5fdb1a3bdad2",
+    "semantic_hash": "b3eb699cc86ac25f35bb5fdb1a3bdad2"
+  },
+  "main/sky_core.cpp": {
+    "mtime": 1789411141.9904628,
+    "seen": 1797954596.369357,
+    "ast_hash": "50858701660ce66ab36fa0e40be9abca",
+    "semantic_hash": "50858701660ce66ab36fa0e40be9abca"
+  },
+  "main/sky_core.h": {
+    "mtime": 1789411141.9902341,
+    "seen": 1797954596.369358,
+    "ast_hash": "813a102b10eb48afa3b06f4e076cf8a2",
+    "semantic_hash": "813a102b10eb48afa3b06f4e076cf8a2"
+  },
+  "main/storage.h": {
+    "mtime": 1797907585.206957,
+    "seen": 1797954596.369358,
+    "ast_hash": "2d006071beb83ff6d304fa7cd4099c27",
+    "semantic_hash": "2d006071beb83ff6d304fa7cd4099c27"
+  },
+  "main/wifi_portal.cpp": {
+    "mtime": 1797907659.6319687,
+    "seen": 1797954596.369359,
+    "ast_hash": "05d89277418f207a8fbb2a08e4a8605a",
+    "semantic_hash": "05d89277418f207a8fbb2a08e4a8605a"
+  },
+  "main/wifi_portal.h": {
+    "mtime": 1797907585.2075117,
+    "seen": 1797954596.36936,
+    "ast_hash": "4e546546bb72058927bbc014b5407e34",
+    "semantic_hash": "4e546546bb72058927bbc014b5407e34"
+  },
+  "projector_ir/build.py": {
+    "mtime": 1795917124.6506345,
+    "seen": 1797954596.36936,
+    "ast_hash": "c69ba5c177e2be84f0d04ef1263cbc0e",
+    "semantic_hash": "c69ba5c177e2be84f0d04ef1263cbc0e"
+  },
+  "projector_ir/checks.py": {
+    "mtime": 1795917079.649648,
+    "seen": 1797954596.369361,
+    "ast_hash": "85f782432f8c2801a9f95e872575e359",
+    "semantic_hash": "85f782432f8c2801a9f95e872575e359"
+  },
+  "projector_ir/config_block.py": {
+    "mtime": 1795927719.613268,
+    "seen": 1797954596.3693619,
+    "ast_hash": "aa32ebd8cc7e6b9e0add4089bf017464",
+    "semantic_hash": "aa32ebd8cc7e6b9e0add4089bf017464"
+  },
+  "projector_ir/link.py": {
+    "mtime": 1795917079.6431851,
+    "seen": 1797954596.3693619,
+    "ast_hash": "73a35b768175ccec89d71d3618514fb7",
+    "semantic_hash": "73a35b768175ccec89d71d3618514fb7"
+  },
+  "projector_ir/main.py": {
+    "mtime": 1795917816.2046268,
+    "seen": 1797954596.3693628,
+    "ast_hash": "8871023f8e6d4b12411b69d35bdc4da4",
+    "semantic_hash": "8871023f8e6d4b12411b69d35bdc4da4"
+  },
+  "projector_ir/profiles.py": {
+    "mtime": 1795927719.6126323,
+    "seen": 1797954596.369364,
+    "ast_hash": "8d6bc29e3790e4efae83fd9f14ace1d3",
+    "semantic_hash": "8d6bc29e3790e4efae83fd9f14ace1d3"
+  },
+  "projector_ir/profiles/test.json": {
+    "mtime": 1795918187.9132118,
+    "seen": 1797954596.369364,
+    "ast_hash": "a286aedb9e457fe2983a7fcec3e023ab",
+    "semantic_hash": "a286aedb9e457fe2983a7fcec3e023ab"
+  },
+  "projector_ir/profiles/yg300-aliexpress.json": {
+    "mtime": 1795974391.205964,
+    "seen": 1797954596.369365,
+    "ast_hash": "13fe733eff93382ed9349aee564e9380",
+    "semantic_hash": "13fe733eff93382ed9349aee564e9380"
+  },
+  "projector_ir/profiles/yg300-kleinanzeigen.json": {
+    "mtime": 1795973094.3708448,
+    "seen": 1797954596.369366,
+    "ast_hash": "feb66cc85bce362b9bde20eb9a3d2c65",
+    "semantic_hash": "feb66cc85bce362b9bde20eb9a3d2c65"
+  },
+  "projector_ir/pyproject.toml": {
+    "mtime": 1795975175.6429539,
+    "seen": 1797954596.369366,
+    "ast_hash": "07812f87d2e65fd40e38c925fa247864",
+    "semantic_hash": "07812f87d2e65fd40e38c925fa247864"
+  },
+  "projector_ir/recording.py": {
+    "mtime": 1795912237.0292184,
+    "seen": 1797954596.3693671,
+    "ast_hash": "368e73dfb8ac451fdd05a663c9b6cff3",
+    "semantic_hash": "368e73dfb8ac451fdd05a663c9b6cff3"
+  },
+  "projector_ir/screens/__init__.py": {
+    "mtime": 1795917079.6455746,
+    "seen": 1797954596.3693671,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "projector_ir/screens/build_screen.py": {
+    "mtime": 1795917816.2027564,
+    "seen": 1797954596.369368,
+    "ast_hash": "0495da8e64ae187425aea95c799429c8",
+    "semantic_hash": "0495da8e64ae187425aea95c799429c8"
+  },
+  "projector_ir/screens/checks_screen.py": {
+    "mtime": 1795917816.2038531,
+    "seen": 1797954596.369369,
+    "ast_hash": "493fad1b2a1f721707fbf3897922f8f2",
+    "semantic_hash": "493fad1b2a1f721707fbf3897922f8f2"
+  },
+  "projector_ir/screens/edit_screen.py": {
+    "mtime": 1795927734.1189268,
+    "seen": 1797954596.369369,
+    "ast_hash": "170cf3c934c3b4f080fb83fee8a49aeb",
+    "semantic_hash": "170cf3c934c3b4f080fb83fee8a49aeb"
+  },
+  "projector_ir/screens/profiles_screen.py": {
+    "mtime": 1795927734.1223998,
+    "seen": 1797954596.3693702,
+    "ast_hash": "df3c88eb9d23e63d5601a47f7162763d",
+    "semantic_hash": "df3c88eb9d23e63d5601a47f7162763d"
+  },
+  "projector_ir/screens/record_screen.py": {
+    "mtime": 1795917127.51826,
+    "seen": 1797954596.3693702,
+    "ast_hash": "7a6046d33ec27e5fce5b9f792262236d",
+    "semantic_hash": "7a6046d33ec27e5fce5b9f792262236d"
+  },
+  "projector_ir/screens/replay_screen.py": {
+    "mtime": 1795927734.1216295,
+    "seen": 1797954596.369371,
+    "ast_hash": "598f0b89042c5035ab5d861f2980f069",
+    "semantic_hash": "598f0b89042c5035ab5d861f2980f069"
+  },
+  "projector_ir/sequence.py": {
+    "mtime": 1795927719.6112635,
+    "seen": 1797954596.369372,
+    "ast_hash": "7a839fe5d626fc495350bb28966d06d7",
+    "semantic_hash": "7a839fe5d626fc495350bb28966d06d7"
+  },
+  "settings_page/build.py": {
+    "mtime": 1797907585.2080553,
+    "seen": 1797954596.369372,
+    "ast_hash": "322ccfaca9f6d069172482231dcf2669",
+    "semantic_hash": "322ccfaca9f6d069172482231dcf2669"
+  },
+  "settings_page/checks.py": {
+    "mtime": 1797907585.2082524,
+    "seen": 1797954596.3693728,
+    "ast_hash": "4058016b41ad03f18f879a9614cac7a1",
+    "semantic_hash": "4058016b41ad03f18f879a9614cac7a1"
+  },
+  "settings_page/cities.py": {
+    "mtime": 1797907585.208646,
+    "seen": 1797954596.3693728,
+    "ast_hash": "4f8b8464050f42c176a08bdd876a0777",
+    "semantic_hash": "4f8b8464050f42c176a08bdd876a0777"
+  },
+  "settings_page/mock.py": {
+    "mtime": 1797907585.2094207,
+    "seen": 1797954596.369374,
+    "ast_hash": "c46885f9c665fabc0c3a789b1d964cea",
+    "semantic_hash": "c46885f9c665fabc0c3a789b1d964cea"
+  },
+  "settings_page/page.css": {
+    "mtime": 1797907585.2096252,
+    "seen": 1797954596.369375,
+    "ast_hash": "1cccf839cb6b8070ae0b1edfb6630d43",
+    "semantic_hash": "1cccf839cb6b8070ae0b1edfb6630d43"
+  },
+  "settings_page/page.js": {
+    "mtime": 1797907585.2103467,
+    "seen": 1797954596.369375,
+    "ast_hash": "c457f0bdf2658ecd53fc23c59dc24454",
+    "semantic_hash": "c457f0bdf2658ecd53fc23c59dc24454"
+  },
+  "settings_page/zones.py": {
+    "mtime": 1797907585.2105215,
+    "seen": 1797954596.369376,
+    "ast_hash": "27e2a91d1da3bf959484473cca393252",
+    "semantic_hash": "27e2a91d1da3bf959484473cca393252"
+  },
+  "tests/portal_host/check_state.py": {
+    "mtime": 1797907585.211617,
+    "seen": 1797954596.369376,
+    "ast_hash": "c5c5716e2c95d5460682c4010051f0d1",
+    "semantic_hash": "c5c5716e2c95d5460682c4010051f0d1"
+  },
+  "tests/portal_host/run.sh": {
+    "mtime": 1797907585.211852,
+    "seen": 1797954596.3693771,
+    "ast_hash": "64ffddc9bf5fb8a9e0287b16c5e0a4d7",
+    "semantic_hash": "64ffddc9bf5fb8a9e0287b16c5e0a4d7"
+  },
+  "tests/portal_host/test_portal.cpp": {
+    "mtime": 1797907585.212177,
+    "seen": 1797954596.369378,
+    "ast_hash": "a89478fba995d97b8c64a806f9fb664c",
+    "semantic_hash": "a89478fba995d97b8c64a806f9fb664c"
+  },
+  "tests/schedule_host/fake/Arduino.h": {
+    "mtime": 1797907585.2124436,
+    "seen": 1797954596.369378,
+    "ast_hash": "f549db37189ddb9735ac96d1fe480bd0",
+    "semantic_hash": "f549db37189ddb9735ac96d1fe480bd0"
+  },
+  "tests/schedule_host/run.sh": {
+    "mtime": 1797907585.2126443,
+    "seen": 1797954596.369379,
+    "ast_hash": "f3c057e2b84865ebeade0231fa7c1c73",
+    "semantic_hash": "f3c057e2b84865ebeade0231fa7c1c73"
+  },
+  "tests/schedule_host/test_schedule.cpp": {
+    "mtime": 1797907585.2131503,
+    "seen": 1797954596.369379,
+    "ast_hash": "6c2cf6779f19006f7b88568c1907a0cb",
+    "semantic_hash": "6c2cf6779f19006f7b88568c1907a0cb"
+  },
+  "tests/settings_host/run.sh": {
+    "mtime": 1797907585.213408,
+    "seen": 1797954596.36938,
+    "ast_hash": "9db0e05dd3fa7342f1ed4f130cf5d4d8",
+    "semantic_hash": "9db0e05dd3fa7342f1ed4f130cf5d4d8"
+  },
+  "tests/settings_host/test_settings.cpp": {
+    "mtime": 1797907585.213633,
+    "seen": 1797954596.3693812,
+    "ast_hash": "16bc493e1c502012a3567802d1d76886",
+    "semantic_hash": "16bc493e1c502012a3567802d1d76886"
+  },
+  "tests/sky_host/fixtures/ip_api_2026-09-14.json": {
+    "mtime": 1789346333.151764,
+    "seen": 1797954596.3693812,
+    "ast_hash": "1a82c01223d194be1ae2fa95a2ba83e1",
+    "semantic_hash": "1a82c01223d194be1ae2fa95a2ba83e1"
+  },
+  "tests/sky_host/fixtures/ip_api_fail.json": {
+    "mtime": 1789346333.2907667,
+    "seen": 1797954596.369382,
+    "ast_hash": "c78a94948405dec24a38dd888f736149",
+    "semantic_hash": "c78a94948405dec24a38dd888f736149"
+  },
+  "tests/sky_host/fixtures/open_meteo_berlin_2026-09-14.json": {
+    "mtime": 1789346332.9124339,
+    "seen": 1797954596.369382,
+    "ast_hash": "2b8b917e068057f966f35899e80adc8f",
+    "semantic_hash": "2b8b917e068057f966f35899e80adc8f"
+  },
+  "tests/sky_host/run.sh": {
+    "mtime": 1789346395.1498668,
+    "seen": 1797954596.3693829,
+    "ast_hash": "829602e2821a778a2b658cc095ee0b3f",
+    "semantic_hash": "829602e2821a778a2b658cc095ee0b3f"
+  },
+  "tests/sky_host/test_sky.cpp": {
+    "mtime": 1789411141.9907744,
+    "seen": 1797954596.369384,
+    "ast_hash": "3442c3d467ad44d7cf4c2e0888ad4e4e",
+    "semantic_hash": "3442c3d467ad44d7cf4c2e0888ad4e4e"
+  },
+  "tests/sky_spike/sky.cpp": {
+    "mtime": 1797478940.1753888,
+    "seen": 1797954596.369385,
+    "ast_hash": "fd8537d7e71148122fda254ab861722c",
+    "semantic_hash": "fd8537d7e71148122fda254ab861722c"
+  },
+  "tests/sky_spike/sky.h": {
+    "mtime": 1797478940.1741002,
+    "seen": 1797954596.369385,
+    "ast_hash": "b3eb699cc86ac25f35bb5fdb1a3bdad2",
+    "semantic_hash": "b3eb699cc86ac25f35bb5fdb1a3bdad2"
+  },
+  "tests/sky_spike/sky_core.cpp": {
+    "mtime": 1789411141.9904628,
+    "seen": 1797954596.369386,
+    "ast_hash": "50858701660ce66ab36fa0e40be9abca",
+    "semantic_hash": "50858701660ce66ab36fa0e40be9abca"
+  },
+  "tests/sky_spike/sky_core.h": {
+    "mtime": 1789411141.9902341,
+    "seen": 1797954596.369386,
+    "ast_hash": "813a102b10eb48afa3b06f4e076cf8a2",
+    "semantic_hash": "813a102b10eb48afa3b06f4e076cf8a2"
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1797953354.2786694,
+    "seen": 1797954596.369387,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": "9b31786b637be3c13978bec4c2330752"
+  },
+  "CLAUDE.md": {
+    "mtime": 1797953354.2722669,
+    "seen": 1797954596.369388,
+    "ast_hash": "83002ea5db332b40a385c8bc35c52169",
+    "semantic_hash": "83002ea5db332b40a385c8bc35c52169"
+  },
+  "README.md": {
+    "mtime": 1797907585.1987062,
+    "seen": 1797954596.369388,
+    "ast_hash": "85e9488561fe7d375b4bf21a6413418d",
+    "semantic_hash": "85e9488561fe7d375b4bf21a6413418d"
+  },
+  "assets/wiring_card.html": {
+    "mtime": 1795905637.210456,
+    "seen": 1797954596.369389,
+    "ast_hash": "3b4b56c763e79060ea6005d8d023ac5e",
+    "semantic_hash": "3b4b56c763e79060ea6005d8d023ac5e"
+  },
+  "enclosure/ASSEMBLY.md": {
+    "mtime": 1796692482.2036104,
+    "seen": 1797954596.36939,
+    "ast_hash": "2f4f306386d75068ecad498766bd6533",
+    "semantic_hash": "2f4f306386d75068ecad498766bd6533"
+  },
+  "enclosure/CAGE.md": {
+    "mtime": 1796692482.2045262,
+    "seen": 1797954596.36939,
+    "ast_hash": "f07d2c4ec325467bdf2101e68bf4ac93",
+    "semantic_hash": "f07d2c4ec325467bdf2101e68bf4ac93"
+  },
+  "enclosure/DESIGN_LANGUAGE.md": {
+    "mtime": 1795913587.688595,
+    "seen": 1797954596.3693912,
+    "ast_hash": "ad54b09a743118913aecb38f0d5fd5e5",
+    "semantic_hash": "ad54b09a743118913aecb38f0d5fd5e5"
+  },
+  "enclosure/README.md": {
+    "mtime": 1796693457.2746959,
+    "seen": 1797954596.3693912,
+    "ast_hash": "71932aa88d7ec35c550ad8cb9b67b4a0",
+    "semantic_hash": "71932aa88d7ec35c550ad8cb9b67b4a0"
+  },
+  "enclosure/cad/README.md": {
+    "mtime": 1796678672.2454565,
+    "seen": 1797954596.3693922,
+    "ast_hash": "894a1c83579cb2d4fc69eee31781d05d",
+    "semantic_hash": "894a1c83579cb2d4fc69eee31781d05d"
+  },
+  "evening_schedule.md": {
+    "mtime": 1797907585.2015324,
+    "seen": 1797954596.3693922,
+    "ast_hash": "0c1d57d4f5b6b0f93c9774f00032bd8e",
+    "semantic_hash": "0c1d57d4f5b6b0f93c9774f00032bd8e"
+  },
+  "projector_ir/README.md": {
+    "mtime": 1795973439.9225397,
+    "seen": 1797954596.3693929,
+    "ast_hash": "ea972aecc3155a190861209964d8d0c5",
+    "semantic_hash": "ea972aecc3155a190861209964d8d0c5"
+  },
+  "projector_ir/SPEC.md": {
+    "mtime": 1797477093.3576186,
+    "seen": 1797954596.3693929,
+    "ast_hash": "ab97f14914becf7d511dc4295f65b6fc",
+    "semantic_hash": "ab97f14914becf7d511dc4295f65b6fc"
+  },
+  "settings_page.md": {
+    "mtime": 1797948368.9368892,
+    "seen": 1797954596.3693938,
+    "ast_hash": "fb6f4234db8888ae4488e621baccd775",
+    "semantic_hash": "fb6f4234db8888ae4488e621baccd775"
+  },
+  "settings_page/page.html": {
+    "mtime": 1797907585.2098415,
+    "seen": 1797954596.369395,
+    "ast_hash": "9a82230dc3deaa05e98968f51545ec00",
+    "semantic_hash": "9a82230dc3deaa05e98968f51545ec00"
+  },
+  "sky_place.md": {
+    "mtime": 1797907585.2111216,
+    "seen": 1797954596.369395,
+    "ast_hash": "ad526ba5a37e6da0325985ea4bfeca66",
+    "semantic_hash": "ad526ba5a37e6da0325985ea4bfeca66"
+  },
+  "tests/README.md": {
+    "mtime": 1797907585.21137,
+    "seen": 1797954596.369396,
+    "ast_hash": "426a40a1f86664cc092467981159a684",
+    "semantic_hash": "426a40a1f86664cc092467981159a684"
+  },
+  "tests/sky_host/fixtures/open_meteo_404.html": {
+    "mtime": 1789346333.4507115,
+    "seen": 1797954596.369396,
+    "ast_hash": "a2e7abb40cfb6574adfd683fa0847fd9",
+    "semantic_hash": "a2e7abb40cfb6574adfd683fa0847fd9"
+  },
+  "enclosure/3d-printing/01 Cage floor plate.pdf": {
+    "mtime": 1796693436.2619529,
+    "seen": 1797954596.369397,
+    "ast_hash": "c610b89c02cff1a98a2436db40a75481",
+    "semantic_hash": "c610b89c02cff1a98a2436db40a75481"
+  },
+  "enclosure/3d-printing/02 Cage floor plate port.pdf": {
+    "mtime": 1796693436.5966752,
+    "seen": 1797954596.369397,
+    "ast_hash": "d66bcfa9f6c428047208e578d6d1da35",
+    "semantic_hash": "d66bcfa9f6c428047208e578d6d1da35"
+  },
+  "enclosure/3d-printing/03 Cage top plate.pdf": {
+    "mtime": 1796693437.20581,
+    "seen": 1797954596.369398,
+    "ast_hash": "5a6177b6c4f660d6e5922777c7f44df1",
+    "semantic_hash": "5a6177b6c4f660d6e5922777c7f44df1"
+  },
+  "enclosure/3d-printing/04 Cage top plate port.pdf": {
+    "mtime": 1796693437.4896772,
+    "seen": 1797954596.369398,
+    "ast_hash": "f5314f89e713aba970a207f16d6cf74c",
+    "semantic_hash": "f5314f89e713aba970a207f16d6cf74c"
+  },
+  "enclosure/3d-printing/05 Cage end frame.pdf": {
+    "mtime": 1796693437.8447142,
+    "seen": 1797954596.369399,
+    "ast_hash": "fd29d104767773fee3ba1de2c39923d6",
+    "semantic_hash": "fd29d104767773fee3ba1de2c39923d6"
+  },
+  "enclosure/3d-printing/06 Cage end frame port.pdf": {
+    "mtime": 1796693438.2110984,
+    "seen": 1797954596.369399,
+    "ast_hash": "c920361d66e8b962d153273f0a758555",
+    "semantic_hash": "c920361d66e8b962d153273f0a758555"
+  },
+  "enclosure/3d-printing/07 Cage rear frame.pdf": {
+    "mtime": 1796693438.451352,
+    "seen": 1797954596.3694,
+    "ast_hash": "d66b54555ff1a40635b8800870bd6eb7",
+    "semantic_hash": "d66b54555ff1a40635b8800870bd6eb7"
+  },
+  "enclosure/3d-printing/08 Cage rear frame port.pdf": {
+    "mtime": 1796693438.7914493,
+    "seen": 1797954596.369401,
+    "ast_hash": "fd2ce9cc9f49c44a832a5a093f7868f3",
+    "semantic_hash": "fd2ce9cc9f49c44a832a5a093f7868f3"
+  },
+  "enclosure/3d-printing/09 Cage seam strap x2.pdf": {
+    "mtime": 1796693438.8288481,
+    "seen": 1797954596.369401,
+    "ast_hash": "79bece5a42d2d13b0b61c112784728f5",
+    "semantic_hash": "79bece5a42d2d13b0b61c112784728f5"
+  },
+  "enclosure/3d-printing/11 Cage front grill slots.pdf": {
+    "mtime": 1796693439.1182032,
+    "seen": 1797954596.3694022,
+    "ast_hash": "c9bbed4b8716e05c4a344dae59c3ce33",
+    "semantic_hash": "c9bbed4b8716e05c4a344dae59c3ce33"
+  },
+  "enclosure/3d-printing/12 Pico holder base.pdf": {
+    "mtime": 1796693439.2174423,
+    "seen": 1797954596.3694022,
+    "ast_hash": "f9c6f62da337a38fbb5fed6e1f08c4d9",
+    "semantic_hash": "f9c6f62da337a38fbb5fed6e1f08c4d9"
+  },
+  "enclosure/3d-printing/13 Buck converter holder tray.pdf": {
+    "mtime": 1796693439.2653751,
+    "seen": 1797954596.369403,
+    "ast_hash": "792f11e2602a8a1e809cb595558fbc57",
+    "semantic_hash": "792f11e2602a8a1e809cb595558fbc57"
+  },
+  "enclosure/3d-printing/14 Buck converter holder clamp bar.pdf": {
+    "mtime": 1796693439.2793126,
+    "seen": 1797954596.369403,
+    "ast_hash": "2ed9e3d9ba3725bf6b61c3e2674f5f8e",
+    "semantic_hash": "2ed9e3d9ba3725bf6b61c3e2674f5f8e"
+  },
+  "enclosure/3d-printing/15 Terminal block holder clamp bar.pdf": {
+    "mtime": 1796693439.2931442,
+    "seen": 1797954596.3694038,
+    "ast_hash": "680d733b141d456a6c49ef7ba9d70c91",
+    "semantic_hash": "680d733b141d456a6c49ef7ba9d70c91"
+  },
+  "enclosure/3d-printing/16 Blower holder bracket.pdf": {
+    "mtime": 1796693439.4073598,
+    "seen": 1797954596.3694038,
+    "ast_hash": "35a0c3c269c9f065a9d67267b742c36e",
+    "semantic_hash": "35a0c3c269c9f065a9d67267b742c36e"
+  },
+  "enclosure/3d-printing/17 Blower holder clamp bar.pdf": {
+    "mtime": 1796693439.4235065,
+    "seen": 1797954596.369405,
+    "ast_hash": "c61a2b29a913f75a3aabdfe6485fa96d",
+    "semantic_hash": "c61a2b29a913f75a3aabdfe6485fa96d"
+  },
+  "enclosure/3d-printing/18 Wago holder bracket.pdf": {
+    "mtime": 1796693439.507553,
+    "seen": 1797954596.369406,
+    "ast_hash": "b7fbd70e227252d7b947a37c75b31595",
+    "semantic_hash": "b7fbd70e227252d7b947a37c75b31595"
+  },
+  "enclosure/3d-printing/19 Wago holder clamp bar.pdf": {
+    "mtime": 1796693439.5262744,
+    "seen": 1797954596.369406,
+    "ast_hash": "7732ab69a95d1c3912c004d003b753bd",
+    "semantic_hash": "7732ab69a95d1c3912c004d003b753bd"
+  },
+  "enclosure/3d-printing/20 IR holder inner block.pdf": {
+    "mtime": 1796693439.5685825,
+    "seen": 1797954596.369407,
+    "ast_hash": "2d28fca6f2d20a727ea9923bf5da4f08",
+    "semantic_hash": "2d28fca6f2d20a727ea9923bf5da4f08"
+  },
+  "enclosure/3d-printing/21 IR holder outer cap.pdf": {
+    "mtime": 1796693439.5921595,
+    "seen": 1797954596.369407,
+    "ast_hash": "0753fd14d603f5cd00aca4f6d4c8e44c",
+    "semantic_hash": "0753fd14d603f5cd00aca4f6d4c8e44c"
+  },
+  "enclosure/3d-printing/22 Light sensor module plate.pdf": {
+    "mtime": 1796693439.6644573,
+    "seen": 1797954596.369408,
+    "ast_hash": "cb819aba345291a91fc579d602afc8a5",
+    "semantic_hash": "cb819aba345291a91fc579d602afc8a5"
+  },
+  "assets/3d Enclosure exploded.png": {
+    "mtime": 1789617470.823026,
+    "seen": 1797954596.369408,
+    "ast_hash": "0b394f725bce90e0cd57dad3dcfb7c98",
+    "semantic_hash": "0b394f725bce90e0cd57dad3dcfb7c98"
+  },
+  "assets/frame_pipeline.png": {
+    "mtime": 1786192936.4411387,
+    "seen": 1797954596.369409,
+    "ast_hash": "404d94c72748da7263fb52fd1136fc1d",
+    "semantic_hash": "404d94c72748da7263fb52fd1136fc1d"
+  },
+  "assets/frame_pipeline.svg": {
+    "mtime": 1786192936.4360297,
+    "seen": 1797954596.369409,
+    "ast_hash": "aa3693c9f6c73687740324def3b336c8",
+    "semantic_hash": "aa3693c9f6c73687740324def3b336c8"
+  },
+  "assets/mood_button.png": {
+    "mtime": 1786193534.192538,
+    "seen": 1797954596.36941,
+    "ast_hash": "57f723d13ace133ed7fb712e89237412",
+    "semantic_hash": "57f723d13ace133ed7fb712e89237412"
+  },
+  "assets/mood_button.svg": {
+    "mtime": 1786193531.4394996,
+    "seen": 1797954596.369411,
+    "ast_hash": "fa55e174fe0cea0eb88a2d3c8508ef17",
+    "semantic_hash": "fa55e174fe0cea0eb88a2d3c8508ef17"
+  },
+  "assets/settings_page/phone_lamp_1.png": {
+    "mtime": 1797907585.19934,
+    "seen": 1797954596.369411,
+    "ast_hash": "d87096084f457066d8b800e5a3498e66",
+    "semantic_hash": "d87096084f457066d8b800e5a3498e66"
+  },
+  "assets/settings_page/phone_lamp_2.png": {
+    "mtime": 1797907585.1998894,
+    "seen": 1797954596.3694122,
+    "ast_hash": "f801ff3645f6b19c62a3041c00311ee9",
+    "semantic_hash": "f801ff3645f6b19c62a3041c00311ee9"
+  },
+  "assets/settings_page/phone_saved.png": {
+    "mtime": 1797907585.20029,
+    "seen": 1797954596.3694122,
+    "ast_hash": "d85d6a14055810f44102c1e98427c2c3",
+    "semantic_hash": "d85d6a14055810f44102c1e98427c2c3"
+  },
+  "assets/settings_page/phone_sign_in.png": {
+    "mtime": 1797907585.2006178,
+    "seen": 1797954596.3694131,
+    "ast_hash": "9d68a18ed0bc9c8706e4ed64958b0f1e",
+    "semantic_hash": "9d68a18ed0bc9c8706e4ed64958b0f1e"
+  },
+  "assets/settings_page/phone_wifi.png": {
+    "mtime": 1797907585.2011826,
+    "seen": 1797954596.3694131,
+    "ast_hash": "67424202d42617b6f648ef9c1dfb2e1e",
+    "semantic_hash": "67424202d42617b6f648ef9c1dfb2e1e"
+  },
+  "assets/wiring.png": {
+    "mtime": 1795905636.5860398,
+    "seen": 1797954596.3694139,
+    "ast_hash": "5a0616d93f86aa793b0e003a407840b6",
+    "semantic_hash": "5a0616d93f86aa793b0e003a407840b6"
+  },
+  "assets/wiring_bb.png": {
+    "mtime": 1789616460.940466,
+    "seen": 1797954596.3694148,
+    "ast_hash": "73e572802c8c03bebfed7ccc8f95489d",
+    "semantic_hash": "73e572802c8c03bebfed7ccc8f95489d"
+  },
+  "assets/wiring_tidy_bb.png": {
+    "mtime": 1795897957.0230339,
+    "seen": 1797954596.3694148,
+    "ast_hash": "f7506d484ac136f5ad5d57cc58a486e9",
+    "semantic_hash": "f7506d484ac136f5ad5d57cc58a486e9"
+  },
+  "enclosure/assets/assembly/hero.png": {
+    "mtime": 1796678636.3456237,
+    "seen": 1797954596.369416,
+    "ast_hash": "cdc566dbeb94701be477faedcbbbb7e0",
+    "semantic_hash": "cdc566dbeb94701be477faedcbbbb7e0"
+  },
+  "enclosure/assets/assembly/i-end-frames.png": {
+    "mtime": 1796678636.4948413,
+    "seen": 1797954596.369416,
+    "ast_hash": "3abf20268984d722a6a492702f174986",
+    "semantic_hash": "3abf20268984d722a6a492702f174986"
+  },
+  "enclosure/assets/assembly/i-floor-plates.png": {
+    "mtime": 1796678636.8008847,
+    "seen": 1797954596.369417,
+    "ast_hash": "4b86fbd4b7946b9ab3b694e29dcf7af2",
+    "semantic_hash": "4b86fbd4b7946b9ab3b694e29dcf7af2"
+  },
+  "enclosure/assets/assembly/i-holders.png": {
+    "mtime": 1796678637.1009445,
+    "seen": 1797954596.369417,
+    "ast_hash": "11b2565f83524b68440bece3152eb833",
+    "semantic_hash": "11b2565f83524b68440bece3152eb833"
+  },
+  "enclosure/assets/assembly/i-rear.png": {
+    "mtime": 1796678636.6644216,
+    "seen": 1797954596.369418,
+    "ast_hash": "0ce7376f264b46e87590400ba328c339",
+    "semantic_hash": "0ce7376f264b46e87590400ba328c339"
+  },
+  "enclosure/assets/assembly/i-top-plates.png": {
+    "mtime": 1796678636.935946,
+    "seen": 1797954596.369418,
+    "ast_hash": "a0425c48082c375b36e55c9aadcb98cb",
+    "semantic_hash": "a0425c48082c375b36e55c9aadcb98cb"
+  },
+  "enclosure/assets/assembly/s1-blower-after.png": {
+    "mtime": 1796678618.6574066,
+    "seen": 1797954596.369419,
+    "ast_hash": "d551653567fdbab3806c5687b830346a",
+    "semantic_hash": "d551653567fdbab3806c5687b830346a"
+  },
+  "enclosure/assets/assembly/s1-blower-before.png": {
+    "mtime": 1796678618.1252153,
+    "seen": 1797954596.36942,
+    "ast_hash": "2b32eee010c268be59735db971520630",
+    "semantic_hash": "2b32eee010c268be59735db971520630"
+  },
+  "enclosure/assets/assembly/s1-blower-exploded.png": {
+    "mtime": 1796678618.4686248,
+    "seen": 1797954596.36942,
+    "ast_hash": "3fc1f9eed48571adb939acada422b616",
+    "semantic_hash": "3fc1f9eed48571adb939acada422b616"
+  },
+  "enclosure/assets/assembly/s1-controls-after.png": {
+    "mtime": 1796678617.943323,
+    "seen": 1797954596.369421,
+    "ast_hash": "998eb044fe350e14a23c86b8e762fa8a",
+    "semantic_hash": "998eb044fe350e14a23c86b8e762fa8a"
+  },
+  "enclosure/assets/assembly/s1-controls-before.png": {
+    "mtime": 1796678617.0711625,
+    "seen": 1797954596.369421,
+    "ast_hash": "d4abee4551cd65cc31afb0ef068f2850",
+    "semantic_hash": "d4abee4551cd65cc31afb0ef068f2850"
+  },
+  "enclosure/assets/assembly/s1-controls-exploded.png": {
+    "mtime": 1796678617.6037595,
+    "seen": 1797954596.3694222,
+    "ast_hash": "5d880967d77277a8fb70679cc1d35657",
+    "semantic_hash": "5d880967d77277a8fb70679cc1d35657"
+  },
+  "enclosure/assets/assembly/s1-pico-after.png": {
+    "mtime": 1796678616.7907348,
+    "seen": 1797954596.3694222,
+    "ast_hash": "eef3f4f8e15394677367fdaa836845f7",
+    "semantic_hash": "eef3f4f8e15394677367fdaa836845f7"
+  },
+  "enclosure/assets/assembly/s1-pico-before.png": {
+    "mtime": 1796678616.1966817,
+    "seen": 1797954596.3694232,
+    "ast_hash": "5743097ae3853736c8f96235282aa542",
+    "semantic_hash": "5743097ae3853736c8f96235282aa542"
+  },
+  "enclosure/assets/assembly/s1-pico-exploded.png": {
+    "mtime": 1796678616.5909827,
+    "seen": 1797954596.3694239,
+    "ast_hash": "e70c53928097d4e0eba2e5dc8f3d7e74",
+    "semantic_hash": "e70c53928097d4e0eba2e5dc8f3d7e74"
+  },
+  "enclosure/assets/assembly/s2-floor-after.png": {
+    "mtime": 1796678619.9001486,
+    "seen": 1797954596.3694239,
+    "ast_hash": "44bd2d2252fac4dc74f9c3784b562dd5",
+    "semantic_hash": "44bd2d2252fac4dc74f9c3784b562dd5"
+  },
+  "enclosure/assets/assembly/s2-floor-before.png": {
+    "mtime": 1796678619.0299585,
+    "seen": 1797954596.3694248,
+    "ast_hash": "8c305f59ba84586cccab22f59a632968",
+    "semantic_hash": "8c305f59ba84586cccab22f59a632968"
+  },
+  "enclosure/assets/assembly/s2-floor-exploded.png": {
+    "mtime": 1796678619.5270095,
+    "seen": 1797954596.3694248,
+    "ast_hash": "de1da0bf42acbbfeff89b95e14328305",
+    "semantic_hash": "de1da0bf42acbbfeff89b95e14328305"
+  },
+  "enclosure/assets/assembly/s3-frames-after.png": {
+    "mtime": 1796678621.447202,
+    "seen": 1797954596.369426,
+    "ast_hash": "b0274ca22e614010934f04e73943d37f",
+    "semantic_hash": "b0274ca22e614010934f04e73943d37f"
+  },
+  "enclosure/assets/assembly/s3-frames-before.png": {
+    "mtime": 1796678620.338735,
+    "seen": 1797954596.369427,
+    "ast_hash": "08a9a16844514727b5a1d418472b9b0d",
+    "semantic_hash": "08a9a16844514727b5a1d418472b9b0d"
+  },
+  "enclosure/assets/assembly/s3-frames-exploded.png": {
+    "mtime": 1796678620.9519346,
+    "seen": 1797954596.369427,
+    "ast_hash": "80962d62bc388c14a853c02831a09e88",
+    "semantic_hash": "80962d62bc388c14a853c02831a09e88"
+  },
+  "enclosure/assets/assembly/s4-projector-after.png": {
+    "mtime": 1796678623.0980844,
+    "seen": 1797954596.369428,
+    "ast_hash": "0ab5ca3f6edfb7a7ac68285e4185a2b3",
+    "semantic_hash": "0ab5ca3f6edfb7a7ac68285e4185a2b3"
+  },
+  "enclosure/assets/assembly/s4-projector-before.png": {
+    "mtime": 1796678621.9568763,
+    "seen": 1797954596.369428,
+    "ast_hash": "55a91959ab94c65d469a13d066549001",
+    "semantic_hash": "55a91959ab94c65d469a13d066549001"
+  },
+  "enclosure/assets/assembly/s4-projector-exploded.png": {
+    "mtime": 1796678622.553408,
+    "seen": 1797954596.3694289,
+    "ast_hash": "bc4ab8cdb2250fc3541a9c00ecb80944",
+    "semantic_hash": "bc4ab8cdb2250fc3541a9c00ecb80944"
+  },
+  "enclosure/assets/assembly/s5-port-end-after.png": {
+    "mtime": 1796678624.6994472,
+    "seen": 1797954596.3694289,
+    "ast_hash": "b47789a1a674f3e4f896889cc7d0d4ec",
+    "semantic_hash": "b47789a1a674f3e4f896889cc7d0d4ec"
+  },
+  "enclosure/assets/assembly/s5-port-end-before.png": {
+    "mtime": 1796678623.618828,
+    "seen": 1797954596.36943,
+    "ast_hash": "b4338807d2a395d9ec2463e77a837bca",
+    "semantic_hash": "b4338807d2a395d9ec2463e77a837bca"
+  },
+  "enclosure/assets/assembly/s5-port-end-exploded.png": {
+    "mtime": 1796678624.214484,
+    "seen": 1797954596.36943,
+    "ast_hash": "29af447d994edb16759ffe3a65bfcd9b",
+    "semantic_hash": "29af447d994edb16759ffe3a65bfcd9b"
+  },
+  "enclosure/assets/assembly/s6-buck-after.png": {
+    "mtime": 1796678630.6917577,
+    "seen": 1797954596.369431,
+    "ast_hash": "e55f1e189621b25766e1ba9a7c435428",
+    "semantic_hash": "e55f1e189621b25766e1ba9a7c435428"
+  },
+  "enclosure/assets/assembly/s6-buck-before.png": {
+    "mtime": 1796678628.9215386,
+    "seen": 1797954596.369431,
+    "ast_hash": "8653b3f814337f9c3dd014301ffb4ad9",
+    "semantic_hash": "8653b3f814337f9c3dd014301ffb4ad9"
+  },
+  "enclosure/assets/assembly/s6-buck-exploded.png": {
+    "mtime": 1796678629.8564615,
+    "seen": 1797954596.369432,
+    "ast_hash": "6fc5feed58d30812a63e23b62b36aeaf",
+    "semantic_hash": "6fc5feed58d30812a63e23b62b36aeaf"
+  },
+  "enclosure/assets/assembly/s6-terminal-after.png": {
+    "mtime": 1796678626.3594782,
+    "seen": 1797954596.3694332,
+    "ast_hash": "429650ad697c27f2941159b4cf10c32d",
+    "semantic_hash": "429650ad697c27f2941159b4cf10c32d"
+  },
+  "enclosure/assets/assembly/s6-terminal-before.png": {
+    "mtime": 1796678625.18245,
+    "seen": 1797954596.3694332,
+    "ast_hash": "b8bf62b78d4f624268d12f0c18259f33",
+    "semantic_hash": "b8bf62b78d4f624268d12f0c18259f33"
+  },
+  "enclosure/assets/assembly/s6-terminal-exploded.png": {
+    "mtime": 1796678625.8419402,
+    "seen": 1797954596.369434,
+    "ast_hash": "4563bb2a427b18f83022a3490b5a3f9e",
+    "semantic_hash": "4563bb2a427b18f83022a3490b5a3f9e"
+  },
+  "enclosure/assets/assembly/s6-wago-after.png": {
+    "mtime": 1796678628.1104,
+    "seen": 1797954596.369434,
+    "ast_hash": "6ebeb7a4b77de051a569252a33b72a3c",
+    "semantic_hash": "6ebeb7a4b77de051a569252a33b72a3c"
+  },
+  "enclosure/assets/assembly/s6-wago-before.png": {
+    "mtime": 1796678626.858994,
+    "seen": 1797954596.3694348,
+    "ast_hash": "fd20852f5edebf127610d68e44dad5e0",
+    "semantic_hash": "fd20852f5edebf127610d68e44dad5e0"
+  },
+  "enclosure/assets/assembly/s6-wago-exploded.png": {
+    "mtime": 1796678627.5690546,
+    "seen": 1797954596.3694358,
+    "ast_hash": "76e138533afbf18fdfb9c3d4f7fc874b",
+    "semantic_hash": "76e138533afbf18fdfb9c3d4f7fc874b"
+  },
+  "enclosure/assets/assembly/s7-top-after.png": {
+    "mtime": 1796678632.5427425,
+    "seen": 1797954596.3694358,
+    "ast_hash": "da67b4166aae89710468fefe7edab3e8",
+    "semantic_hash": "da67b4166aae89710468fefe7edab3e8"
+  },
+  "enclosure/assets/assembly/s7-top-before.png": {
+    "mtime": 1796678631.2371528,
+    "seen": 1797954596.369437,
+    "ast_hash": "f806be57fa4ba917246dc6c14eb739f9",
+    "semantic_hash": "f806be57fa4ba917246dc6c14eb739f9"
+  },
+  "enclosure/assets/assembly/s7-top-exploded.png": {
+    "mtime": 1796678631.977376,
+    "seen": 1797954596.369438,
+    "ast_hash": "a98f7a124cedf28bfb41e82b9d74acd6",
+    "semantic_hash": "a98f7a124cedf28bfb41e82b9d74acd6"
+  },
+  "enclosure/assets/assembly/s8-grill-after.png": {
+    "mtime": 1796678634.1466022,
+    "seen": 1797954596.369438,
+    "ast_hash": "1ecb9cd72ca18e9e79aa8548ed251a3e",
+    "semantic_hash": "1ecb9cd72ca18e9e79aa8548ed251a3e"
+  },
+  "enclosure/assets/assembly/s8-grill-before.png": {
+    "mtime": 1796678633.0501764,
+    "seen": 1797954596.369439,
+    "ast_hash": "29fb925d9fcd7ab1e4c8fabe8a072d4b",
+    "semantic_hash": "29fb925d9fcd7ab1e4c8fabe8a072d4b"
+  },
+  "enclosure/assets/assembly/s8-grill-exploded.png": {
+    "mtime": 1796678633.6618333,
+    "seen": 1797954596.369439,
+    "ast_hash": "ce09a8a644b3d3a17430e4a733934513",
+    "semantic_hash": "ce09a8a644b3d3a17430e4a733934513"
+  },
+  "enclosure/assets/assembly/s9-modules-after.png": {
+    "mtime": 1796678636.0623486,
+    "seen": 1797954596.36944,
+    "ast_hash": "ecccb4a405f31204910d30d9f7d771ec",
+    "semantic_hash": "ecccb4a405f31204910d30d9f7d771ec"
+  },
+  "enclosure/assets/assembly/s9-modules-before.png": {
+    "mtime": 1796678634.7037504,
+    "seen": 1797954596.36944,
+    "ast_hash": "370927f9e4bee7698364dd09148d780d",
+    "semantic_hash": "370927f9e4bee7698364dd09148d780d"
+  },
+  "enclosure/assets/assembly/s9-modules-exploded.png": {
+    "mtime": 1796678635.4754448,
+    "seen": 1797954596.369441,
+    "ast_hash": "9fb2d136d1c2b8e95dd60647eaf57161",
+    "semantic_hash": "9fb2d136d1c2b8e95dd60647eaf57161"
+  },
+  "enclosure/assets/cage-01-front-right.png": {
+    "mtime": 1795636553.93287,
+    "seen": 1797954596.369441,
+    "ast_hash": "9363dc62286ef954612e134389eba9b6",
+    "semantic_hash": "9363dc62286ef954612e134389eba9b6"
+  },
+  "enclosure/assets/cage-02-rear-left.png": {
+    "mtime": 1795626626.895797,
+    "seen": 1797954596.369442,
+    "ast_hash": "ed3968b55d26b2b36a7b737f26af045e",
+    "semantic_hash": "ed3968b55d26b2b36a7b737f26af045e"
+  },
+  "enclosure/assets/cage-03-underside.png": {
+    "mtime": 1795636554.03151,
+    "seen": 1797954596.369442,
+    "ast_hash": "5f0b0a560d609e41af0676ed1b399469",
+    "semantic_hash": "5f0b0a560d609e41af0676ed1b399469"
+  },
+  "enclosure/assets/cage-04-top.png": {
+    "mtime": 1795635368.9937317,
+    "seen": 1797954596.3694432,
+    "ast_hash": "0ff67c207a8337bc7bc0f1f84b2947f9",
+    "semantic_hash": "0ff67c207a8337bc7bc0f1f84b2947f9"
+  },
+  "enclosure/assets/cage-05-bay-without-top-plate.png": {
+    "mtime": 1795635369.6767123,
+    "seen": 1797954596.3694441,
+    "ast_hash": "0ffc8c256df6d1521f8ee0497452d205",
+    "semantic_hash": "0ffc8c256df6d1521f8ee0497452d205"
+  },
+  "enclosure/assets/cage-06-port-end.png": {
+    "mtime": 1795635369.3462877,
+    "seen": 1797954596.3694441,
+    "ast_hash": "844d4497a56fc1a56e3890453d44c1c2",
+    "semantic_hash": "844d4497a56fc1a56e3890453d44c1c2"
+  },
+  "enclosure/assets/cage-07-buck-tray.png": {
+    "mtime": 1795626627.548082,
+    "seen": 1797954596.369445,
+    "ast_hash": "ade312fb137114d28ba08c629c8cb9fc",
+    "semantic_hash": "ade312fb137114d28ba08c629c8cb9fc"
+  },
+  "enclosure/assets/cage-08-front-grill.png": {
+    "mtime": 1795636554.1051888,
+    "seen": 1797954596.369445,
+    "ast_hash": "ce78078c01ebe01ad9069243e20c4b84",
+    "semantic_hash": "ce78078c01ebe01ad9069243e20c4b84"
+  },
+  "enclosure/assets/cage-09-blower.png": {
+    "mtime": 1795626627.4119794,
+    "seen": 1797954596.3694458,
+    "ast_hash": "36a3f24a8c4ce8342063b243e570226b",
+    "semantic_hash": "36a3f24a8c4ce8342063b243e570226b"
+  },
+  "enclosure/assets/cage-10-wago-holder.png": {
+    "mtime": 1795635369.9135838,
+    "seen": 1797954596.3694458,
+    "ast_hash": "083a49706d76e01abad675d424f74b2b",
+    "semantic_hash": "083a49706d76e01abad675d424f74b2b"
+  },
+  "enclosure/assets/cage-11-front-grill-slots.png": {
+    "mtime": 1795636826.0087385,
+    "seen": 1797954596.369447,
+    "ast_hash": "0ac750e9b1fe7fd1b7318b4b8ac7e711",
+    "semantic_hash": "0ac750e9b1fe7fd1b7318b4b8ac7e711"
+  },
+  "enclosure/assets/cage-12-ir-holder-outside.png": {
+    "mtime": 1795913510.6091776,
+    "seen": 1797954596.369447,
+    "ast_hash": "19acdcc063f709b3d718db8f1c025cfc",
+    "semantic_hash": "19acdcc063f709b3d718db8f1c025cfc"
+  },
+  "enclosure/assets/cage-13-ir-holder-inside.png": {
+    "mtime": 1795913510.8359683,
+    "seen": 1797954596.369448,
+    "ast_hash": "536b1d4b4891c6dbab104d6e0d1e061c",
+    "semantic_hash": "536b1d4b4891c6dbab104d6e0d1e061c"
+  },
+  "enclosure/assets/parts/f1-m3x8.png": {
+    "mtime": 1796678638.3315072,
+    "seen": 1797954596.369449,
+    "ast_hash": "f6ba4a0ed8b80142ff4e45cf589f2ff9",
+    "semantic_hash": "f6ba4a0ed8b80142ff4e45cf589f2ff9"
+  },
+  "enclosure/assets/parts/f2-m3x12.png": {
+    "mtime": 1796678638.345447,
+    "seen": 1797954596.369449,
+    "ast_hash": "882d34f7bbcd1713396dd50e2a1a8819",
+    "semantic_hash": "882d34f7bbcd1713396dd50e2a1a8819"
+  },
+  "enclosure/assets/parts/f3-m3x6.png": {
+    "mtime": 1796678638.357861,
+    "seen": 1797954596.36945,
+    "ast_hash": "ee40fe880bf08bf2572f8b25f0e2f179",
+    "semantic_hash": "ee40fe880bf08bf2572f8b25f0e2f179"
+  },
+  "enclosure/assets/parts/f4-m2.5x5.png": {
+    "mtime": 1796678638.3678708,
+    "seen": 1797954596.36945,
+    "ast_hash": "6e034c396436588a0e67570a25cdc820",
+    "semantic_hash": "6e034c396436588a0e67570a25cdc820"
+  },
+  "enclosure/assets/parts/f5-insert-m3.png": {
+    "mtime": 1796678638.3767056,
+    "seen": 1797954596.369451,
+    "ast_hash": "19eb2849c85805d0a8f2899ee7165dc0",
+    "semantic_hash": "19eb2849c85805d0a8f2899ee7165dc0"
+  },
+  "enclosure/assets/parts/f6-insert-m2.5.png": {
+    "mtime": 1796678638.3866994,
+    "seen": 1797954596.369451,
+    "ast_hash": "6a172971b64fba217080da39ad262aee",
+    "semantic_hash": "6a172971b64fba217080da39ad262aee"
+  },
+  "enclosure/assets/parts/p01-floor-plate.png": {
+    "mtime": 1796678637.1655452,
+    "seen": 1797954596.369452,
+    "ast_hash": "e514c02321a64bdcad6f1b743930dcb6",
+    "semantic_hash": "e514c02321a64bdcad6f1b743930dcb6"
+  },
+  "enclosure/assets/parts/p02-floor-plate-port.png": {
+    "mtime": 1796678637.2311897,
+    "seen": 1797954596.369452,
+    "ast_hash": "7c0496db2a589c1c73d74b67cf92efa7",
+    "semantic_hash": "7c0496db2a589c1c73d74b67cf92efa7"
+  },
+  "enclosure/assets/parts/p03-top-plate.png": {
+    "mtime": 1796678637.2945278,
+    "seen": 1797954596.369453,
+    "ast_hash": "270c40a1390c49b7ccdab044d88cd9ae",
+    "semantic_hash": "270c40a1390c49b7ccdab044d88cd9ae"
+  },
+  "enclosure/assets/parts/p04-top-plate-port.png": {
+    "mtime": 1796678637.3557577,
+    "seen": 1797954596.369453,
+    "ast_hash": "32fe36290e34ddb297dbbb5ede0fc889",
+    "semantic_hash": "32fe36290e34ddb297dbbb5ede0fc889"
+  },
+  "enclosure/assets/parts/p05-end-frame.png": {
+    "mtime": 1796678637.4252198,
+    "seen": 1797954596.3694541,
+    "ast_hash": "16c37efae8c5c8d053cbb2d5846f49c2",
+    "semantic_hash": "16c37efae8c5c8d053cbb2d5846f49c2"
+  },
+  "enclosure/assets/parts/p06-end-frame-port.png": {
+    "mtime": 1796678637.485201,
+    "seen": 1797954596.369455,
+    "ast_hash": "0cac35ef65b0428b4a15cda549b3cde9",
+    "semantic_hash": "0cac35ef65b0428b4a15cda549b3cde9"
+  },
+  "enclosure/assets/parts/p07-rear-frame.png": {
+    "mtime": 1796678637.542121,
+    "seen": 1797954596.369455,
+    "ast_hash": "6f3009fb2600881d8ec4f39f5f0d71bc",
+    "semantic_hash": "6f3009fb2600881d8ec4f39f5f0d71bc"
+  },
+  "enclosure/assets/parts/p08-rear-frame-port.png": {
+    "mtime": 1796678637.6072552,
+    "seen": 1797954596.369456,
+    "ast_hash": "d1ec97868e908f5e7206d12bb96d7ccc",
+    "semantic_hash": "d1ec97868e908f5e7206d12bb96d7ccc"
+  },
+  "enclosure/assets/parts/p09-seam-strap.png": {
+    "mtime": 1796678637.6433547,
+    "seen": 1797954596.369456,
+    "ast_hash": "32da2238cba0207171145313127c4cc9",
+    "semantic_hash": "32da2238cba0207171145313127c4cc9"
+  },
+  "enclosure/assets/parts/p10-front-grill.png": {
+    "mtime": 1796678637.6970458,
+    "seen": 1797954596.369457,
+    "ast_hash": "9f4207775fd4a17fb6b7d91f91b90709",
+    "semantic_hash": "9f4207775fd4a17fb6b7d91f91b90709"
+  },
+  "enclosure/assets/parts/p11-front-grill-slots.png": {
+    "mtime": 1796678637.7601407,
+    "seen": 1797954596.369457,
+    "ast_hash": "36b2057f0b36e4f501c10187c26d485a",
+    "semantic_hash": "36b2057f0b36e4f501c10187c26d485a"
+  },
+  "enclosure/assets/parts/p12-pico-holder.png": {
+    "mtime": 1796678637.8240614,
+    "seen": 1797954596.369458,
+    "ast_hash": "3137f9cbbf564a3f43b87e14c6cdda15",
+    "semantic_hash": "3137f9cbbf564a3f43b87e14c6cdda15"
+  },
+  "enclosure/assets/parts/p13-buck-converter-tray.png": {
+    "mtime": 1796678637.902809,
+    "seen": 1797954596.369458,
+    "ast_hash": "a1a44297b57473164a65704de3060fd6",
+    "semantic_hash": "a1a44297b57473164a65704de3060fd6"
+  },
+  "enclosure/assets/parts/p14-buck-converter-clamp-bar.png": {
+    "mtime": 1796678637.942488,
+    "seen": 1797954596.369459,
+    "ast_hash": "e13f0bfc23aebeebdd46e17746a810e1",
+    "semantic_hash": "e13f0bfc23aebeebdd46e17746a810e1"
+  },
+  "enclosure/assets/parts/p15-terminal-block-clamp-bar.png": {
+    "mtime": 1796678637.976006,
+    "seen": 1797954596.369459,
+    "ast_hash": "f3672bb557b9554f172c932b731ee990",
+    "semantic_hash": "f3672bb557b9554f172c932b731ee990"
+  },
+  "enclosure/assets/parts/p16-blower-bracket.png": {
+    "mtime": 1796678638.0287194,
+    "seen": 1797954596.3694599,
+    "ast_hash": "af9ab8a2051aafedeb759a42882a8fd2",
+    "semantic_hash": "af9ab8a2051aafedeb759a42882a8fd2"
+  },
+  "enclosure/assets/parts/p17-blower-clamp-bar.png": {
+    "mtime": 1796678638.0603158,
+    "seen": 1797954596.369461,
+    "ast_hash": "f73ae4919bf2defc4f77e7d4f0e6ec7f",
+    "semantic_hash": "f73ae4919bf2defc4f77e7d4f0e6ec7f"
+  },
+  "enclosure/assets/parts/p18-wago-bracket.png": {
+    "mtime": 1796678638.1105583,
+    "seen": 1797954596.369461,
+    "ast_hash": "ea27e7584f6ff888352954d20ef539ec",
+    "semantic_hash": "ea27e7584f6ff888352954d20ef539ec"
+  },
+  "enclosure/assets/parts/p19-wago-clamp-bar.png": {
+    "mtime": 1796678638.1416311,
+    "seen": 1797954596.369462,
+    "ast_hash": "c6fce1261b064e35357eb1934a3c6491",
+    "semantic_hash": "c6fce1261b064e35357eb1934a3c6491"
+  },
+  "enclosure/assets/parts/p20-ir-inner-block.png": {
+    "mtime": 1796678638.2021215,
+    "seen": 1797954596.369462,
+    "ast_hash": "0f30a0697636fe1bb6eba2c5c081ba9e",
+    "semantic_hash": "0f30a0697636fe1bb6eba2c5c081ba9e"
+  },
+  "enclosure/assets/parts/p21-ir-outer-cap.png": {
+    "mtime": 1796678638.2611392,
+    "seen": 1797954596.369463,
+    "ast_hash": "eedcea91500b4c0106262d4335a4f625",
+    "semantic_hash": "eedcea91500b4c0106262d4335a4f625"
+  },
+  "enclosure/assets/parts/p22-light-sensor-plate.png": {
+    "mtime": 1796678638.3183758,
+    "seen": 1797954596.369463,
+    "ast_hash": "4031e4e0e9920f6c29d15db5acf6d043",
+    "semantic_hash": "4031e4e0e9920f6c29d15db5acf6d043"
+  },
+  "projector_ir/assets/build-done.png": {
+    "mtime": 1795918929.2191892,
+    "seen": 1797954596.3694642,
+    "ast_hash": "26f233fcd28260d9c6377c0065934a7e",
+    "semantic_hash": "26f233fcd28260d9c6377c0065934a7e"
+  },
+  "projector_ir/assets/build-working.png": {
+    "mtime": 1795918929.9691923,
+    "seen": 1797954596.3694642,
+    "ast_hash": "6215523ac475f8a70307d2f42e39b1ad",
+    "semantic_hash": "6215523ac475f8a70307d2f42e39b1ad"
+  },
+  "projector_ir/assets/checks.png": {
+    "mtime": 1795918930.58822,
+    "seen": 1797954596.369465,
+    "ast_hash": "52339f980bdbfc7de869b144def6210c",
+    "semantic_hash": "52339f980bdbfc7de869b144def6210c"
+  },
+  "projector_ir/assets/edit.png": {
+    "mtime": 1795918931.353209,
+    "seen": 1797954596.369466,
+    "ast_hash": "da57a2077e200bac9fa2a35e961c68bb",
+    "semantic_hash": "da57a2077e200bac9fa2a35e961c68bb"
+  },
+  "projector_ir/assets/profiles.png": {
+    "mtime": 1795918932.121907,
+    "seen": 1797954596.369466,
+    "ast_hash": "e5ce606aa46ad8df2bab69b2ed070522",
+    "semantic_hash": "e5ce606aa46ad8df2bab69b2ed070522"
+  },
+  "projector_ir/assets/record-ready.png": {
+    "mtime": 1795918932.486126,
+    "seen": 1797954596.3694668,
+    "ast_hash": "2c3ee674afe77b523dc3d704e147a61f",
+    "semantic_hash": "2c3ee674afe77b523dc3d704e147a61f"
+  },
+  "projector_ir/assets/record.png": {
+    "mtime": 1795918933.1104019,
+    "seen": 1797954596.3694668,
+    "ast_hash": "5de4e7f65cafac0cb3023c1bacbfbf22",
+    "semantic_hash": "5de4e7f65cafac0cb3023c1bacbfbf22"
+  },
+  "projector_ir/assets/replay-ask.png": {
+    "mtime": 1795918934.0498645,
+    "seen": 1797954596.369468,
+    "ast_hash": "cb6fe24055c0bc62c514c186bfd1682a",
+    "semantic_hash": "cb6fe24055c0bc62c514c186bfd1682a"
+  },
+  "projector_ir/assets/replay-ready.png": {
+    "mtime": 1795918934.9744358,
+    "seen": 1797954596.369468,
+    "ast_hash": "37275ba83e3a54985953ddcfc3c10df0",
+    "semantic_hash": "37275ba83e3a54985953ddcfc3c10df0"
+  },
+  "projector_ir/assets/save.png": {
+    "mtime": 1795918935.790448,
+    "seen": 1797954596.369469,
+    "ast_hash": "5f04f989765f3b8e47de2bbbb20292a7",
+    "semantic_hash": "5f04f989765f3b8e47de2bbbb20292a7"
+  }
+}

@@ -102,10 +102,10 @@
     "semantic_hash": "852bcdfb6d305145f2d13e2d15143ccb"
   },
   "main/page_data.h": {
-    "mtime": 1797907585.2034483,
-    "seen": 1797954596.369344,
-    "ast_hash": "3a9e73557395a55e0705c6065a2f18cb",
-    "semantic_hash": "3a9e73557395a55e0705c6065a2f18cb"
+    "mtime": 1797955961.319112,
+    "seen": 1797956539.6118479,
+    "ast_hash": "cf6738c8e5ab70b0674df32fc305f19b",
+    "semantic_hash": "cf6738c8e5ab70b0674df32fc305f19b"
   },
   "main/params.h": {
     "mtime": 1789411141.9896257,
@@ -390,16 +390,16 @@
     "semantic_hash": "c46885f9c665fabc0c3a789b1d964cea"
   },
   "settings_page/page.css": {
-    "mtime": 1797907585.2096252,
-    "seen": 1797954596.369375,
-    "ast_hash": "1cccf839cb6b8070ae0b1edfb6630d43",
-    "semantic_hash": "1cccf839cb6b8070ae0b1edfb6630d43"
+    "mtime": 1797955961.3197699,
+    "seen": 1797956539.611885,
+    "ast_hash": "97d665d99e829d0644cb60ff8d5debfc",
+    "semantic_hash": "97d665d99e829d0644cb60ff8d5debfc"
   },
   "settings_page/page.js": {
-    "mtime": 1797907585.2103467,
-    "seen": 1797954596.369375,
-    "ast_hash": "c457f0bdf2658ecd53fc23c59dc24454",
-    "semantic_hash": "c457f0bdf2658ecd53fc23c59dc24454"
+    "mtime": 1797955961.3202493,
+    "seen": 1797956539.611886,
+    "ast_hash": "079166a6d11db5c7be49da18484385ce",
+    "semantic_hash": "079166a6d11db5c7be49da18484385ce"
   },
   "settings_page/zones.py": {
     "mtime": 1797907585.2105215,
@@ -522,10 +522,10 @@
     "semantic_hash": "83002ea5db332b40a385c8bc35c52169"
   },
   "README.md": {
-    "mtime": 1797907585.1987062,
-    "seen": 1797954596.369388,
-    "ast_hash": "85e9488561fe7d375b4bf21a6413418d",
-    "semantic_hash": "85e9488561fe7d375b4bf21a6413418d"
+    "mtime": 1797955961.3132138,
+    "seen": 1797956539.611901,
+    "ast_hash": "acb4c277e489a8d3161fa55e8dd5d753",
+    "semantic_hash": "acb4c277e489a8d3161fa55e8dd5d753"
   },
   "assets/wiring_card.html": {
     "mtime": 1795905637.210456,
@@ -582,16 +582,16 @@
     "semantic_hash": "ab97f14914becf7d511dc4295f65b6fc"
   },
   "settings_page.md": {
-    "mtime": 1797948368.9368892,
-    "seen": 1797954596.3693938,
-    "ast_hash": "fb6f4234db8888ae4488e621baccd775",
-    "semantic_hash": "fb6f4234db8888ae4488e621baccd775"
+    "mtime": 1797955961.31952,
+    "seen": 1797956539.611901,
+    "ast_hash": "90df595044ba32a182c33c5c5d0caa05",
+    "semantic_hash": "90df595044ba32a182c33c5c5d0caa05"
   },
   "settings_page/page.html": {
-    "mtime": 1797907585.2098415,
-    "seen": 1797954596.369395,
-    "ast_hash": "9a82230dc3deaa05e98968f51545ec00",
-    "semantic_hash": "9a82230dc3deaa05e98968f51545ec00"
+    "mtime": 1797955961.3200045,
+    "seen": 1797956539.611902,
+    "ast_hash": "a29052e840cbcc95f8f806bc67442eec",
+    "semantic_hash": "a29052e840cbcc95f8f806bc67442eec"
   },
   "sky_place.md": {
     "mtime": 1797907585.2111216,
@@ -768,22 +768,22 @@
     "semantic_hash": "fa55e174fe0cea0eb88a2d3c8508ef17"
   },
   "assets/settings_page/phone_lamp_1.png": {
-    "mtime": 1797907585.19934,
-    "seen": 1797954596.369411,
-    "ast_hash": "d87096084f457066d8b800e5a3498e66",
-    "semantic_hash": "d87096084f457066d8b800e5a3498e66"
+    "mtime": 1797955961.3146133,
+    "seen": 1797956539.611903,
+    "ast_hash": "caa099ec5df906f2a60f326430d05474",
+    "semantic_hash": "caa099ec5df906f2a60f326430d05474"
   },
   "assets/settings_page/phone_lamp_2.png": {
-    "mtime": 1797907585.1998894,
-    "seen": 1797954596.3694122,
-    "ast_hash": "f801ff3645f6b19c62a3041c00311ee9",
-    "semantic_hash": "f801ff3645f6b19c62a3041c00311ee9"
+    "mtime": 1797955961.3158708,
+    "seen": 1797956539.611904,
+    "ast_hash": "abcf69236390d3a269ecca32b0a7bbd6",
+    "semantic_hash": "abcf69236390d3a269ecca32b0a7bbd6"
   },
   "assets/settings_page/phone_saved.png": {
-    "mtime": 1797907585.20029,
-    "seen": 1797954596.3694122,
-    "ast_hash": "d85d6a14055810f44102c1e98427c2c3",
-    "semantic_hash": "d85d6a14055810f44102c1e98427c2c3"
+    "mtime": 1797955961.3168006,
+    "seen": 1797956539.611904,
+    "ast_hash": "f688e759aec63172bcc407653c5b254a",
+    "semantic_hash": "f688e759aec63172bcc407653c5b254a"
   },
   "assets/settings_page/phone_sign_in.png": {
     "mtime": 1797907585.2006178,
@@ -792,10 +792,10 @@
     "semantic_hash": "9d68a18ed0bc9c8706e4ed64958b0f1e"
   },
   "assets/settings_page/phone_wifi.png": {
-    "mtime": 1797907585.2011826,
-    "seen": 1797954596.3694131,
-    "ast_hash": "67424202d42617b6f648ef9c1dfb2e1e",
-    "semantic_hash": "67424202d42617b6f648ef9c1dfb2e1e"
+    "mtime": 1797955961.31817,
+    "seen": 1797956539.611905,
+    "ast_hash": "7eb60400e0e3c7c9372a7fce006710cc",
+    "semantic_hash": "7eb60400e0e3c7c9372a7fce006710cc"
   },
   "assets/wiring.png": {
     "mtime": 1795905636.5860398,
