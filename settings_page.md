@@ -419,7 +419,6 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 - [ ] **A power-on with the saved WiFi out of reach.** The hotspot opens, closes after 3 minutes, and the saved WiFi is tried once more, which can take 15 seconds. The watchdog must be off by then, or it restarts the unit in the middle of the join. *In the code ([Safeguards](#safeguards), point 2), never run on the lamp. To try: switch the router off, plug the lamp in, wait.*
 - [ ] **A sigh without WiFi**: no hotspot, no 3 minutes of dark. *Covered on the computer only.*
 - [ ] **Hours past midnight, "on all day", and a skipped weekend**, on the lamp over real days. *Covered on the computer only.*
-- [ ] **The second unit**, the one with a place set: its place and WiFi survive the update.
 
 ---
 
@@ -455,6 +454,11 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - [x] Hold 3 s asleep: the hotspot with no light and no IR. Nobody on it: closed after 3 minutes, resting again.
 - [x] "Scan again": the hotspot stays up, the page stays open, "Found 9 networks."
 - [x] The same with the watchdog on, on the real hotspot: the page, "Scan again", "Close without saving", resting again.
+
+**On the second unit, the one that shows Beijing's sky:**
+
+- [x] The update keeps its WiFi and its place. `r`: it joined the WiFi, fetched Beijing's sky, and Power and the input keys went out. `x`: Power, resting again.
+- [x] Nothing is saved on it yet, so its times and time zone come from `config.h`, as before the update.
 
 ---
 
