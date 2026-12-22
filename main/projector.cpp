@@ -110,4 +110,6 @@ void switchOff(uint32_t nowMs) {
 
 bool offBusy() { return offLeft > 0; }
 
+bool busy() { return active || offLeft > 0; }
+
 }

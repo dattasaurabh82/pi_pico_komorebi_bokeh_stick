@@ -22,4 +22,7 @@ void switchOff(uint32_t nowMs);
 
 // True while off presses are still to be sent.
 bool offBusy();
+
+// True while any key is still to be sent: input keys after a start, or off presses.
+bool busy();
 }

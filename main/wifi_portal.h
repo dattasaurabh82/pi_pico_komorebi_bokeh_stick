@@ -33,10 +33,6 @@ public:
   static void requestSettings();
   static bool settingsRequested();
 
-  // To be removed: main.ino calls it until the parts are merged. Now the same
-  // as requestSettings() and a restart. It no longer forgets the WiFi.
-  void requestPortalAndReboot();
-
   bool connected() const { return connected_; }
   const char* ssid() const { return creds_.ssid; }   // the saved WiFi (empty if none)
   const char* pass() const { return creds_.pass; }

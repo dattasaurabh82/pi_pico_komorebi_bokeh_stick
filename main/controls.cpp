@@ -45,9 +45,15 @@ int RotaryEncoder::consumeDetents() {
   return out;
 }
 
-void ClickButton::begin(uint8_t pin) {
+void ClickButton::begin(uint8_t pin, uint32_t holdMs) {
   pin_ = pin;
+  holdMs_ = holdMs;
   pinMode(pin_, INPUT_PULLUP);
+  // Down already (the finger is still on it after the restart it asked for,
+  // or the button is stuck): this press gives nothing.
+  wasDown_ = (digitalRead(pin_) == LOW);
+  spent_ = wasDown_;
+  pressedAt_ = 0;
 }
 
 ClickButton::Event ClickButton::poll(uint32_t now) {
@@ -55,11 +61,14 @@ ClickButton::Event ClickButton::poll(uint32_t now) {
   Event ev = NONE;
   if (down && !wasDown_) {                   // press edge
     pressedAt_ = now;
+    spent_ = false;
+  } else if (down && !spent_ && holdMs_ && now - pressedAt_ >= holdMs_) {
+    spent_ = true;                           // still down: the hold, once
+    ev = HOLD;
   } else if (!down && wasDown_) {            // release edge
     uint32_t held = now - pressedAt_;
-    if (held >= LONGPRESS_MS)      ev = LONG_PRESS;
-    else if (held >= DEBOUNCE_MS)  ev = CLICK;
-    // < DEBOUNCE_MS: contact bounce, swallow it.
+    if (!spent_ && held >= DEBOUNCE_MS && held < LONGPRESS_MS) ev = CLICK;
+    // < DEBOUNCE_MS: contact bounce, swallow it. LONGPRESS_MS and longer: nothing.
   }
   wasDown_ = down;
   return ev;

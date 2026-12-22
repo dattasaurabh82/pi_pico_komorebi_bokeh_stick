@@ -29,15 +29,22 @@ private:
 };
 
 // Polled push button (per-frame poll is plenty for human clicks).
-// Reports one event per press-release cycle.
+// CLICK: on the release of a short press (DEBOUNCE_MS up to LONGPRESS_MS).
+// HOLD: once, with the finger still down, holdMs after the press. The
+// release after a HOLD gives nothing. A press longer than LONGPRESS_MS and
+// shorter than holdMs gives nothing at all.
 class ClickButton {
 public:
-  enum Event : uint8_t { NONE, CLICK, LONG_PRESS };
-  void begin(uint8_t pin);          // INPUT_PULLUP, active LOW
+  enum Event : uint8_t { NONE, CLICK, HOLD };
+  // INPUT_PULLUP, active LOW. holdMs 0: this button has no hold. A button
+  // that is down already here counts from its next press.
+  void begin(uint8_t pin, uint32_t holdMs = 0);
   Event poll(uint32_t now_ms);
 
 private:
   uint8_t pin_ = 0;
   bool wasDown_ = false;
+  bool spent_ = false;              // this press gave its HOLD, or began before begin()
+  uint32_t holdMs_ = 0;
   uint32_t pressedAt_ = 0;
 };

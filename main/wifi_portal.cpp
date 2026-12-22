@@ -315,8 +315,3 @@ bool WifiPortal::boot(bool freshStart) {
   connected_ = false;
   return false;
 }
-
-void WifiPortal::requestPortalAndReboot() {
-  requestSettings();
-  restart();
-}
