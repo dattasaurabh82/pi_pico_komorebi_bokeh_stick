@@ -21,6 +21,15 @@ void clockAfterBoot(bool ntpOk);
 // The clock is known (from NTP now, or kept from an earlier NTP).
 bool haveClock();
 
+// The always-on timer holds a time. May be asked before clockAfterBoot().
+bool clockKept();
+
+// The clock of the device that saved on the settings page (seconds since 1970,
+// UTC). It goes into the always-on timer, so a lamp without WiFi knows the time
+// after the restart. A lamp with WiFi sets it again from NTP at its next start.
+// No flash, no WiFi: safe at any time. Without power the time is lost.
+void clockFromDevice(uint32_t utc);
+
 // One log line: "[sched] clock: 2026-11-29 16:31:05 CET, Sunday (<source>)".
 void logClock(const char* source);
 

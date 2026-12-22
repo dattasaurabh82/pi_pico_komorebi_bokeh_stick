@@ -540,7 +540,7 @@ function save() {
   var fields = w.concat([
     ['start', $('start').value.slice(0, 5)], ['off', $('off').value.slice(0, 5)], ['weekends', week],
     ['zone', zone], ['rule', ZONE_RULE[zone]]
-  ], sky);
+  ], sky, [['now', String(Math.floor(Date.now() / 1000))]]);   // this device's clock, for a lamp without WiFi
   var body = fields.map(function (f) { return encodeURIComponent(f[0]) + '=' + encodeURIComponent(f[1]); }).join('&');
   var newWifi = w[0][1] === 'set' ? w[1][1] : '';
   busy = true;

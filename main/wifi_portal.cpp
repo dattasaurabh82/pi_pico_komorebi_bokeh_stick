@@ -12,6 +12,7 @@
 #include "log.h"
 #include "page_data.h"
 #include "place.h"
+#include "schedule.h"
 #include "settings.h"
 #include "storage.h"
 
@@ -182,6 +183,7 @@ void handleSave() {
     end_ = End::Saved;
     return;
   }
+  if (out.now) schedule::clockFromDevice(out.now);   // the saving device's clock, for a lamp without WiFi
   if (out.newWifi) LOGE("[wifi] saved, '%s' is tried at the next start\n", out.ssid);
   else             LOGE("[wifi] saved, the WiFi stays\n");
   sendOk();
@@ -308,7 +310,7 @@ bool WifiPortal::boot(bool freshStart) {
   LOGE("[wifi] boot: saved %s, to try %s, %s%s\n", saved ? creds_.ssid : "(none)", newWaits ? fresh.ssid : "(none)",
        freshStart ? "fresh start" : "restart", asked ? ", settings asked for" : "");
 
-  portal::Plan p = portal::plan(asked, newWaits, saved, freshStart);
+  portal::Plan p = portal::plan(asked, newWaits, saved, freshStart, schedule::clockKept());
   char failed[33] = "";
   bool joined = false;
   if (p.join == portal::Join::New) {

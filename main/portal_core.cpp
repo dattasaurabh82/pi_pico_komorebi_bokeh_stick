@@ -159,11 +159,11 @@ bool wifiRecRead(WifiRec& r, uint32_t magic) {
 }
 
 // ---------- what a start does ----------
-Plan plan(bool settingsAsked, bool newWaits, bool saved, bool freshStart) {
+Plan plan(bool settingsAsked, bool newWaits, bool saved, bool freshStart, bool clock) {
   if (settingsAsked) return { Join::None,  true,       true,  false };       // asked for: always, and never back into the light from here
   if (newWaits)      return { Join::New,   true,       true,  false };       // not joined: the hotspot says so
   if (saved)         return { Join::Saved, freshStart, false, freshStart };  // a router may start slower than the lamp
-  return               { Join::None,  freshStart, false, false };            // first setup, on a fresh start only
+  return               { Join::None,  freshStart && !clock, false, false };  // first setup, on a fresh start only, and not for a lamp that has its clock
 }
 
 // ---------- names ----------
@@ -262,7 +262,7 @@ size_t stateJson(const State& s, char* out, size_t cap) {
 
 // ---------- POST /save ----------
 const char* const FIELD_NAMES[F_COUNT] = { "wifi", "ssid", "pass", "keep_pass", "start", "off", "weekends",
-                                           "zone", "rule", "place", "name", "cc", "lat", "lon" };
+                                           "zone", "rule", "place", "name", "cc", "lat", "lon", "now" };
 
 const char* checkSave(const SaveIn& in, const char* savedSsid, const char* savedPass, SaveOut& out) {
   const Field* f = in.f;
@@ -321,6 +321,16 @@ const char* checkSave(const SaveIn& in, const char* savedSsid, const char* saved
     o.place = PlaceDo::Keep;
   } else {
     return FIELD_NAMES[F_PLACE];
+  }
+
+  // The device's clock. Never a reason to refuse a save: a device with a wrong
+  // clock must still be able to set the WiFi. What is not a real time counts as not sent.
+  const Field& n = f[F_NOW];
+  if (n.s && n.len >= 1 && n.len <= 10) {
+    uint64_t v = 0;
+    bool ok = true;
+    for (size_t i = 0; i < n.len; i++) { if (!digit(n.s[i])) { ok = false; break; } v = v * 10 + (uint64_t)(n.s[i] - '0'); }
+    if (ok && v > NOW_MIN && v < NOW_MAX) o.now = (uint32_t)v;
   }
   out = o;
   return nullptr;

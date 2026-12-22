@@ -78,7 +78,7 @@ int64_t startAfter(const Zone& z, const Plan& p, int64_t utc);
 enum class State : uint8_t { None = 0, Running = 1, Resting = 2 };   // None: nothing ran before
 namespace mark {
 constexpr uint32_t MAGIC      = 0x5CED0000u;
-constexpr uint32_t F_CLOCK    = 1u << 8;     // the always-on timer holds NTP time
+constexpr uint32_t F_CLOCK    = 1u << 8;     // the always-on timer holds the time: from NTP, or from a device that saved
 constexpr uint32_t F_START    = 1u << 9;     // restarted from Resting to run: Power goes out before WiFi
 constexpr uint32_t F_HAND     = 1u << 10;    // the run was asked for by hand (r), not by the clock
 constexpr uint32_t F_OWED     = 1u << 11;    // a power-on owes the projector Power, not sent yet

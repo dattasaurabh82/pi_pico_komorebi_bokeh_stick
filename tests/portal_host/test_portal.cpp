@@ -162,6 +162,20 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 16; i++) CHECK(seen[i], "combination %d is missing", i);
   }
 
+  printf("what a start does: a lamp that has its clock\n");
+  {
+    // Only the first setup changes: a fresh start with no WiFi saved opens no hotspot when the clock is known.
+    Plan p = plan(false, false, false, true, true);
+    CHECK(p.join == Join::None && !p.hotspot && !p.restartAfter && !p.retrySaved, "fresh start, none saved, clock known: a hotspot opened");
+    for (int i = 0; i < 16; i++) {
+      bool asked = i & 8, waits = i & 4, saved = i & 2, fresh = i & 1;
+      if (!asked && !waits && !saved && fresh) continue;
+      Plan a = plan(asked, waits, saved, fresh, false), b = plan(asked, waits, saved, fresh, true);
+      CHECK(a.join == b.join && a.hotspot == b.hotspot && a.restartAfter == b.restartAfter && a.retrySaved == b.retrySaved,
+            "combination %d changes with the clock", i);
+    }
+  }
+
   printf("names: UTF-8 or not\n");
   {
     for (const char* s : { "", "plain", "Caf\xC3\xA9", "\xE6\x97\xA5\xE6\x9C\xAC", "\xF0\x9F\x8C\xB3 tree", "\xF4\x8F\xBF\xBF", "tab\there" })
@@ -463,6 +477,26 @@ int main(int argc, char** argv) {
     CHECK(wrongOf(f) == "lon", "several wrong: '%s'", wrongOf(f).c_str());
     Form nothing;
     CHECK(wrongOf(nothing) == "wifi", "an empty form: '%s'", wrongOf(nothing).c_str());
+  }
+
+  printf("a save: the device's clock\n");
+  {
+    SaveOut o;
+    CHECK(wrongOf(good(), &o) == "" && o.now == 0, "no clock sent, but one was taken: %u", o.now);
+    CHECK(wrongOf(with("now", "1798000000"), &o) == "" && o.now == 1798000000u, "a real time: %u", o.now);
+    for (const char* v : { "", "0", "1700000000", "1699999999", "4102444800", "99999999999", "17980000001", "-1798000000",
+                           "1798000000.5", " 1798000000", "1798000000 ", "abc", "0x6B2B4B80", "1e9" }) {
+      std::string w = wrongOf(with("now", v), &o);
+      CHECK(w == "" && o.now == 0, "now='%s': the save must pass and no clock be taken, got '%s' and %u", v, w.c_str(), o.now);
+    }
+    CHECK(wrongOf(with("now", "1700000001"), &o) == "" && o.now == 1700000001u, "the first second that counts");
+    CHECK(wrongOf(with("now", "4102444799"), &o) == "" && o.now == 4102444799u, "the last second that counts");
+    CHECK(wrongOf(with("now", std::string(100000, '1')), &o) == "" && o.now == 0, "a very long value");
+    std::string z = std::string("1798000000") + std::string("\0x", 2);
+    CHECK(wrongOf(with("now", z), &o) == "" && o.now == 0, "a zero byte behind the value");
+    Form f = with("now", "1798000000");
+    f.v["start"] = "25:00";
+    CHECK(wrongOf(f) == "start", "a wrong start time passed because a clock came with it");
   }
 
   printf("when the hotspot closes\n");

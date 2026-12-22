@@ -31,8 +31,10 @@ struct Plan {
 };
 // settingsAsked: the button was held, or s on serial. newWaits: a WiFi from the
 // page that was not tried yet. saved: a WiFi is saved. freshStart: nothing ran
-// before this start (power-on, first start after a flash).
-Plan plan(bool settingsAsked, bool newWaits, bool saved, bool freshStart);
+// before this start (power-on, first start after a flash). clock: the unit
+// holds a time. A lamp without WiFi that got its clock from a device was set
+// up already: the first setup does not open again for it.
+Plan plan(bool settingsAsked, bool newWaits, bool saved, bool freshStart, bool clock = false);
 
 // ---------- names ----------
 bool validUtf8(const char* s, size_t len);
@@ -67,7 +69,7 @@ size_t stateJson(const State& s, char* out, size_t cap);
 
 // ---------- POST /save ----------
 enum : uint8_t { F_WIFI, F_SSID, F_PASS, F_KEEP_PASS, F_START, F_OFF, F_WEEKENDS,
-                 F_ZONE, F_RULE, F_PLACE, F_NAME, F_CC, F_LAT, F_LON, F_COUNT };
+                 F_ZONE, F_RULE, F_PLACE, F_NAME, F_CC, F_LAT, F_LON, F_NOW, F_COUNT };
 extern const char* const FIELD_NAMES[F_COUNT];    // as the page sends them: "wifi", "ssid", ...
 struct Field  { const char* s; size_t len; };     // s is nullptr when the field was not sent
 struct SaveIn { Field f[F_COUNT]; };              // decoded values, each with an end behind len
@@ -82,7 +84,10 @@ struct SaveOut {
   float   lat, lon;        // with PlaceDo::Set
   char    name[32];
   char    cc[4];
+  uint32_t now;            // the saving device's clock, seconds since 1970 in UTC. 0: not sent, or not a real time
 };
+// The device's clock is taken between these two (Nov 2023 and the year 2100).
+constexpr uint32_t NOW_MIN = 1700000000u, NOW_MAX = 4102444800u;
 // Checks every field. The name of the first wrong one, or nullptr: then out is
 // filled and may be stored. savedSsid, savedPass: the saved WiFi, "" when none.
 const char* checkSave(const SaveIn& in, const char* savedSsid, const char* savedPass, SaveOut& out);

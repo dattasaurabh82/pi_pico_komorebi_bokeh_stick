@@ -170,6 +170,28 @@ void clockAfterBoot(bool ntpOk) {
 
 bool haveClock() { return clock_; }
 
+bool clockKept() {
+  struct timespec ts;
+  return aonTime(ts);
+}
+
+void clockFromDevice(uint32_t utc) {
+  if ((time_t)utc <= SANE_EPOCH) return;
+  struct timespec dev = { (time_t)utc, 0 };
+  struct timespec kept;
+  char was[56];
+  if (aonTime(kept)) snprintf(was, sizeof was, "the always-on timer was %+lld s off", (long long)kept.tv_sec - (long long)utc);
+  else               snprintf(was, sizeof was, "the always-on timer set");
+  if (aon_timer_is_running()) aon_timer_set_time(&dev);
+  else                        aon_timer_start(&dev);
+  setFlag(mark::F_CLOCK);
+  time_t t = (time_t)utc;
+  struct tm g;
+  gmtime_r(&t, &g);
+  LOGE("[sched] clock from the device that saved: %04d-%02d-%02d %02d:%02d:%02d UTC (%s)\n",
+       g.tm_year + 1900, g.tm_mon + 1, g.tm_mday, g.tm_hour, g.tm_min, g.tm_sec, was);
+}
+
 bool insideWindow(time_t t) {
   loadPlan();
   return inWindow(zone_, plan_, t);
