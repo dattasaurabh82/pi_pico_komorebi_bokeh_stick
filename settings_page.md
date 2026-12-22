@@ -448,7 +448,6 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 - [ ] **First setup of a lamp with no WiFi saved.** Power on, the hotspot opens by itself, choose the network, type the password, save. The lamp joins, then light or sleep.
 - [ ] **A new WiFi that works**, on a lamp that already has one: it becomes the saved one.
 - [ ] **A lamp with no WiFi saved, used without WiFi.** Power on, "save" without choosing a WiFi. Then no second hotspot, and the hours work.
-- [ ] **A "save" from a Mac on the hotspot**: the lamp takes the Mac's clock. *The same mechanism as from the phone.*
 - [ ] **A wrong password typed on the real page.** After joining `komorebi` again the page says "Could not join". *Passed from the computer on the test build, and on the page against `mock.py`, not yet through the hotspot.*
 - [ ] **"other network"** with a typed name, and a network without a password.
 - [ ] **A city and a time zone picked by hand on the phone.** *A place set through `/save` from the computer worked. The two search boxes were only used against `mock.py`.*
@@ -518,6 +517,7 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - [x] The update to the CAN look keeps its WiFi, its place and the hours saved on it.
 - [x] **From a Mac** on the hotspot: a hold of 3 seconds opens the hotspot, the Mac joins it and the page works.
 - [x] **The clock from the phone**, with the Pixel over the real hotspot, the saved WiFi out of reach: after "save" the lamp logged the phone's time, equal to the Mac's clock to the second. Its own timer had been 10 seconds off and was right afterwards. The lamp rested by that clock.
+- [x] **The clock from a Mac**, over the real hotspot: after "scan again" and "save" the lamp logged the Mac's time. Its own timer had been 9 seconds off, from a flash, and was right afterwards. The changed off time was saved with it.
 
 ---
 
