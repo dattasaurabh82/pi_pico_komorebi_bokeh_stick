@@ -295,3 +295,5 @@ The seams between the parts are in the code already: `storage.h`, `settings.h`, 
 - **The same page on the home WiFi while the unit rests.**
 - **The clock from the phone**, for a place without WiFi.
 - **A hotspot name per unit.** Settled for now: units are set up one at a time.
+
+- **The projector while the page is open.** Seen on the YG300 on `2026-12-22`: about 90 seconds without a picture, it stayed on and showed "no signal", and the light came back after the save. Fine for now. To tune later: what the wall shows in that time, and whether it still stays on over the full 15 minutes.

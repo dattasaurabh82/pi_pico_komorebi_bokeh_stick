@@ -338,7 +338,7 @@ function scan() {
     scanLook();
     return;
   }
-  scanNote('Scanning. The hotspot drops for a few seconds. If this phone leaves it, join the hotspot "' + HOTSPOT + '" again and come back to this page.');
+  scanNote('Scanning.');
   var wait = function () { setTimeout(scanLook, 2500); };
   ask('POST', '/scan', '', 4000).then(wait, wait);
 }

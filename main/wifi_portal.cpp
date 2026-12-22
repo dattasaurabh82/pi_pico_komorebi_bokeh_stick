@@ -81,17 +81,21 @@ void sendJson(int code, const char* body) {
 }
 void sendOk() { sendJson(200, "{\"ok\":true}"); }
 
-// Scan in STA mode (the proven path). On the home WiFi the connection stays.
-void scan() {
-  if (!home_) WiFi.mode(WIFI_STA);
+// Scan. Before the hotspot: in STA mode. With the hotspot up (hotspotUp): the radio
+// scans beside it, so the phone stays on the hotspot and the page stays open.
+// On the home WiFi the connection stays. False: nothing came back, the list is the old one.
+bool scan(bool hotspotUp = false) {
+  if (!home_ && !hotspotUp) WiFi.mode(WIFI_STA);
   int n = WiFi.scanNetworks();
+  if (hotspotUp && n <= 0) { LOGE("[wifi] scan beside the hotspot: nothing (%d)\n", n); return false; }
   portal::netsClear(nets, saved_->ssid);
   for (int i = 0; i < n; i++) {
     const char* name = WiFi.SSID((uint8_t)i);
     if (!name) continue;
     portal::netsAdd(nets, name, strnlen(name, 32), WiFi.RSSI((uint8_t)i), WiFi.encryptionType((uint8_t)i) == ENC_TYPE_NONE);
   }
-  LOGE("[wifi] scan: %d routers, %d networks\n", n, nets.n);
+  LOGE("[wifi] scan: %d routers, %d networks%s\n", n, nets.n, hotspotUp ? ", the hotspot stayed up" : "");
+  return true;
 }
 
 void handleRoot() {
@@ -245,8 +249,8 @@ End hotspot(const Creds& saved, const char* failed) {
       rescan_ = false;
       if (home_) {
         scan();
-      } else {                                 // drop the hotspot, scan in STA, bring it back
-        delay(300);                            // let the answer finish sending
+      } else if (!scan(true)) {                // beside the hotspot first: the phone stays on it
+        delay(300);                            // nothing came back: drop the hotspot, scan in STA, bring it back
         drop();
         scan();
         if (!open()) return End::Closed;
