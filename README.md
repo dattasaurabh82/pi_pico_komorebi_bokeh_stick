@@ -65,6 +65,21 @@ rendered falloffs into true soft penumbra.
 
 ## Firmware
 
+### Ready-made firmware
+
+No Arduino IDE and no clone of this repo: the [latest release](https://github.com/dattasaurabh82/pi_pico_komorebi_bokeh_stick/releases/latest) has one file per kind of YG300 projector.
+
+- **[komorebi_yg300-aliexpress.uf2](https://github.com/dattasaurabh82/pi_pico_komorebi_bokeh_stick/releases/latest/download/komorebi_yg300-aliexpress.uf2)**: the projector does not pick HDMI by itself after it lost power. The lamp sends Power, then Source, Up and OK.
+- **[komorebi_yg300-kleinanzeigen.uf2](https://github.com/dattasaurabh82/pi_pico_komorebi_bokeh_stick/releases/latest/download/komorebi_yg300-kleinanzeigen.uf2)**: the projector finds HDMI by itself. The lamp sends only Power.
+
+1. **Download** the file for your projector.
+2. **Hold BOOTSEL** on the Pico 2 W and plug it into a computer. A drive named `RP2350` appears.
+3. **Drag the file** onto that drive. The Pico restarts with the firmware.
+
+Then set the lamp up on its own page, see [Settings](#settings-the-lamps-own-page). An update keeps the WiFi and the settings of a unit.
+
+For another projector, see [projector_ir](#other-projectors-and-remotes-projector_ir).
+
 ### Build and flash
 
 Requires the Raspberry Pi Pico/RP2040/RP2350 (Earle Philhower) core, NOT
