@@ -32,7 +32,6 @@ function bytes(s) { return encoder.encode(s).length; }
 // The limits the lamp checks (main/settings_core.cpp, main/place.cpp, settings_page.md).
 var SSID_BYTES = 32, PASS_MIN = 8, PASS_MAX = 63;
 var HOTSPOT = 'komorebi';
-var NETS_SHOWN = 6;        // networks listed before "Show all"
 var FOUND_SHOWN = 6;       // results of a search
 
 // ---------- 2. Tables: time zones and cities ----------
@@ -233,7 +232,7 @@ function wrong(errId, message, input) {
   text(e, message);
   show(e, true);
   if (input) input.setAttribute('aria-invalid', 'true');
-  if (!firstWrong) firstWrong = input && input.offsetParent ? input : e;
+  if (!firstWrong) firstWrong = input || e;
 }
 function unmark(errId, input) {
   show($(errId), false);
@@ -241,15 +240,24 @@ function unmark(errId, input) {
 }
 function goToFirstWrong() {
   if (!firstWrong) return;
-  if (firstWrong.focus && firstWrong.tagName === 'INPUT') firstWrong.focus();
+  var page = firstWrong.closest('[data-page]');
+  if (page) showTab(page.getAttribute('data-page'));      // it may be on the other page
+  if (firstWrong.tagName === 'INPUT' && firstWrong.offsetParent) firstWrong.focus();
   firstWrong.scrollIntoView({ block: 'center' });
+}
+
+// Two pages, WiFi and Lamp. Save takes what is on both.
+function showTab(name) {
+  ['wifi', 'lamp'].forEach(function (n) {
+    show($('page-' + n), n === name);
+    $('tab-' + n).setAttribute('aria-selected', n === name ? 'true' : 'false');
+  });
 }
 
 // ---------- 5. WiFi ----------
 var nets = [];             // { ssid, open, weak }, strongest first, each name once
 var savedWifi = '';        // the WiFi the lamp has, '' on a first setup
 var pick = null;           // null: none chosen, a number: nets[pick], 'other': typed
-var allNets = false;       // the whole list is shown
 var wifiTouched = false;
 var scanning = false, scanStart = 0, scanAgain = true;
 
@@ -281,35 +289,26 @@ function choose(ssid) {
   $('ssid').value = ssid;
 }
 
-function netRow(value, name, tags, on) {
-  var row = make('label', 'row'), input = make('input');
-  input.type = 'radio';
-  input.name = 'net';
-  input.value = value;
-  input.checked = on;
-  row.appendChild(input);
-  row.appendChild(make('span', 'name', name));
-  if (tags) row.appendChild(make('span', 'tag', tags));
-  return row;
-}
+// The networks as one dropdown, as in the lamp's first WiFi page.
 function drawNets() {
-  var box = $('nets'), limit = allNets ? nets.length : Math.min(nets.length, NETS_SHOWN), hidden = 0;
-  box.textContent = '';
+  var sel = $('net'), notes = [];
+  function add(value, label, on) {
+    var o = make('option', '', label);
+    o.value = value;
+    o.selected = on;
+    sel.appendChild(o);
+  }
+  sel.textContent = '';
+  if (pick === null) add('', nets.length ? 'Choose a network' : 'No WiFi found nearby', true);
   nets.forEach(function (n, i) {
-    if (i >= limit && pick !== i) { hidden++; return; }
     var tags = [];
     if (n.ssid === savedWifi) tags.push('saved');
     if (n.open) tags.push('no password');
     if (n.weak) tags.push('weak signal');
-    box.appendChild(netRow(String(i), n.ssid, tags.join(', '), pick === i));
+    add(String(i), n.ssid + (tags.length ? ' (' + tags.join(', ') + ')' : ''), pick === i);
   });
-  box.appendChild(netRow('other', 'Other network', '', pick === 'other'));
-  text($('nets-more'), 'Show all ' + nets.length + ' networks');
-  show($('nets-more'), hidden > 0);
-
-  var notes = [];
+  add('other', 'Other network', pick === 'other');
   if (savedWifi && netIndex(savedWifi) < 0) notes.push('Last WiFi: ' + savedWifi + ', not found.');
-  if (!nets.length) notes.push('No WiFi found nearby.');
   text($('wifi-note'), notes.join(' '));
   show($('wifi-note'), notes.length > 0);
   drawPass();
@@ -601,6 +600,8 @@ function fill(s) {
   }
   drawSky();
 
+  // WiFi first when the lamp has none it can use. Else the lamp's own settings.
+  showTab(!savedWifi || netIndex(savedWifi) < 0 || wifi.failed ? 'wifi' : 'lamp');
   show($('wait'), false);
   show($('form'), true);
 }
@@ -632,9 +633,9 @@ cityFinder = finder({
   pick: setCity
 });
 
-$('nets').addEventListener('change', function (e) {
-  var v = e.target.value;
-  pick = v === 'other' ? 'other' : +v;
+$('net').addEventListener('change', function () {
+  var v = this.value;
+  pick = v === '' ? null : v === 'other' ? 'other' : +v;
   wifiTouched = true;
   touch();
   unmark('wifi-err');
@@ -644,7 +645,6 @@ $('nets').addEventListener('change', function (e) {
   drawPass();
   if (pick === 'other') $('ssid').focus();
 });
-$('nets-more').addEventListener('click', function () { allNets = true; drawNets(); });
 $('ssid').addEventListener('input', function () { wifiTouched = true; touch(); unmark('ssid-err', $('ssid')); });
 $('pass').addEventListener('input', function () { wifiTouched = true; touch(); unmark('pass-err', $('pass')); });
 $('pass-show').addEventListener('change', function () { $('pass').type = this.checked ? 'text' : 'password'; });
@@ -667,6 +667,8 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name="sky"]'), fun
 $('city-change').addEventListener('click', function () { cityFinder.open(true); drawSky(); });
 $('city-keep').addEventListener('click', function () { cityFinder.close(); unmark('sky-err', $('city-q')); drawSky(); });
 
+$('tab-wifi').addEventListener('click', function () { showTab('wifi'); });
+$('tab-lamp').addEventListener('click', function () { showTab('lamp'); });
 $('form').addEventListener('submit', function (e) { e.preventDefault(); save(); });
 $('close').addEventListener('click', closePage);
 $('wait-again').addEventListener('click', load);

@@ -58,7 +58,16 @@ h1 { margin: 0; font-size: 1.05rem; font-weight: 500; letter-spacing: .32em; tex
 main { padding-bottom: 56px; }
 #wait { padding: 56px 0; }
 
-section { padding: 34px 0 2px; }
+/* Two pages: WiFi and Lamp. */
+.tabs { display: flex; gap: 28px; margin-top: 30px; border-bottom: 1px solid var(--line); }
+.tabs button {
+  min-height: 52px; padding: 10px 2px; margin-bottom: -1px;
+  font: inherit; font-size: 1.15rem; color: var(--soft);
+  background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
+}
+.tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--glow); }
+
+section { padding: 30px 0 2px; }
 h2 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 500; letter-spacing: -.01em; }
 p { margin: 0; }
 .hint, .note { color: var(--soft); font-size: .92rem; }
@@ -78,7 +87,7 @@ input[type=radio], input[type=checkbox] { width: 22px; height: 22px; margin: 0; 
 /* Something to type. */
 .field { margin-top: 18px; }
 .field > label { display: block; color: var(--soft); font-size: .92rem; margin-bottom: 6px; }
-input[type=text], input[type=password], input[type=time] {
+input[type=text], input[type=password], input[type=time], select {
   width: 100%; min-height: 52px; padding: 12px 14px;
   font: inherit; font-size: 17px; color: var(--ink);
   background: var(--field); border: 1px solid var(--line); border-radius: 10px;
