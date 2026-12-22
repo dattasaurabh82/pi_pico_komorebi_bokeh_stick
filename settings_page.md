@@ -420,7 +420,6 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 - [ ] **First setup of a lamp with no WiFi saved.** Power on, the hotspot opens by itself, choose the network, type the password, save. The lamp joins, then light or sleep.
 - [ ] **A new WiFi that works**, on a lamp that already has one: it becomes the saved one.
 - [ ] **A wrong password typed on the real page.** After joining `komorebi` again the page says "Could not join". *Passed from the computer on the test build, and on the page against `mock.py`, not yet through the hotspot.*
-- [ ] **From a Mac or another laptop** on the hotspot. *The old portal worked from a Mac. The new page is not tried there.*
 - [ ] **An iPhone.** *Also to look at there: the mono font and the width of the two hour fields.*
 - [ ] **The amber dot and "not saved" on a real phone.** *Seen against `mock.py` only. On the Pixel the dot was green throughout, nothing was changed.*
 - [ ] **"other network"** with a typed name, and a network without a password.
@@ -485,7 +484,8 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 **On the second unit, the one that shows Beijing's sky:**
 
 - [x] The update keeps its WiFi and its place. `r`: it joined the WiFi, fetched Beijing's sky, and Power and the input keys went out. `x`: Power, resting again.
-- [x] Nothing is saved on it yet, so its times and time zone come from `config.h`, as before the update.
+- [x] The update to the CAN look keeps its WiFi, its place and the hours saved on it.
+- [x] **From a Mac** on the hotspot: a hold of 3 seconds opens the hotspot, the Mac joins it and the page works.
 
 ---
 
