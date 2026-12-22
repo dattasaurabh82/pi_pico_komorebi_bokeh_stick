@@ -26,6 +26,7 @@
 #include "projector.h"
 #include "schedule.h"
 #include "place.h"
+#include "settings.h"
 #include "log.h"
 
 // Subclass only to read the video core's late-scanline counter (protected).
@@ -88,6 +89,7 @@ void setup() {
   // come before WiFi. Waits up to 2 s for a host, as wifi.boot() does.
   Serial.begin(115200);
   for (uint32_t t = millis(); !Serial && millis() - t < 2000;) delay(10);
+  settings::begin();           // times and time zone: saved on the unit, or config.h
   schedule::restIfResting();   // Resting: wait for the start time here, then restart. No WiFi, no video.
   // Projector: Power after a real power-on inside the window (after NTP, below)
   // or at the start time (here). Sigh, watchdog, portal and flash reboots are

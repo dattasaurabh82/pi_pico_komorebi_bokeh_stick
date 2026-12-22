@@ -1,16 +1,16 @@
 // wifi_portal.cpp — see wifi_portal.h for the one rule that shapes this file.
 #include "wifi_portal.h"
 #include "config.h"
+#include "storage.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
-#include <EEPROM.h>
 #include "hardware/watchdog.h"
 
 // SDK uses watchdog scratch[4..7] for its own reboot magic; [0] is ours.
 static constexpr uint32_t PORTAL_FLAG  = 0x504F5254; // "PORT"
 static constexpr uint32_t CREDS_MAGIC  = 0x4B4F4D31; // "KOM1"
-static constexpr int      EEPROM_BYTES = 256;
+static_assert(storage::AT_WIFI + sizeof(WifiPortal::Creds) <= storage::AT_PLACE, "the WiFi runs into the place");
 
 uint32_t WifiPortal::checksum(const Creds& c) {
   uint32_t h = 2166136261u;
@@ -20,15 +20,15 @@ uint32_t WifiPortal::checksum(const Creds& c) {
 }
 
 bool WifiPortal::load(Creds& c) {
-  EEPROM.get(0, c);
+  storage::get(storage::AT_WIFI, c);
   if (c.magic != CREDS_MAGIC || c.check != checksum(c)) return false;
   c.ssid[32] = 0; c.pass[64] = 0;
   return c.ssid[0] != 0;
 }
 
 void WifiPortal::save(const Creds& c) {
-  EEPROM.put(0, c);
-  EEPROM.commit();
+  storage::put(storage::AT_WIFI, c);
+  storage::commit();
 }
 
 bool WifiPortal::tryConnect(const Creds& c) {
@@ -168,7 +168,6 @@ bool WifiPortal::runPortal() {
 bool WifiPortal::boot() {
   Serial.begin(115200);
   for (uint32_t t = millis(); !Serial && millis() - t < 2000;) delay(10); // host attached? then log
-  EEPROM.begin(EEPROM_BYTES);
   bool forcePortal = (watchdog_hw->scratch[0] == PORTAL_FLAG);
   watchdog_hw->scratch[0] = 0;
 

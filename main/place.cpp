@@ -1,21 +1,19 @@
 // place.cpp: see place.h.
 #include "place.h"
-#include <EEPROM.h>
 #include <WiFi.h>
 #include "hardware/powman.h"
 #include "config.h"
 #include "log.h"
 #include "sky.h"
 #include "sky_core.h"
+#include "storage.h"
 
 namespace {
 // ---------- the place stored on the unit ----------
-// EEPROM (the last 4 KB of flash), behind the WiFi record of wifi_portal.cpp
-// (108 bytes at 0). Written only before the video starts.
-constexpr int      EEPROM_BYTES = 256;          // as wifi_portal.cpp
-constexpr int      REC_ADDR     = 128;
-constexpr uint32_t REC_MAGIC    = 0x504C4331;   // "PLC1"
+// One of the records in storage.h. Written only before the video starts.
+constexpr uint32_t REC_MAGIC = 0x504C4331;      // "PLC1"
 struct Rec { uint32_t magic; float lat; float lon; char name[32]; char cc[4]; uint32_t check; };
+static_assert(storage::AT_PLACE + sizeof(Rec) <= storage::AT_SETTINGS, "the place runs into the settings");
 
 uint32_t checksum(const Rec& r) {
   uint32_t h = 2166136261u;
@@ -24,8 +22,7 @@ uint32_t checksum(const Rec& r) {
   return h;
 }
 bool load(Rec& r) {
-  EEPROM.begin(EEPROM_BYTES);                   // a second begin only reads the sector again
-  EEPROM.get(REC_ADDR, r);
+  storage::get(storage::AT_PLACE, r);
   if (r.magic != REC_MAGIC || r.check != checksum(r)) return false;
   r.name[sizeof(r.name) - 1] = 0; r.cc[sizeof(r.cc) - 1] = 0;
   return r.lat >= -90 && r.lat <= 90 && r.lon >= -180 && r.lon <= 180;
@@ -34,13 +31,13 @@ void save(const Rec& in) {                      // flash write: before the video
   Rec r = in;
   r.magic = REC_MAGIC;
   r.check = checksum(r);
-  EEPROM.put(REC_ADDR, r);
-  EEPROM.commit();
+  storage::put(storage::AT_PLACE, r);
+  storage::commit();
 }
 void forget() {
   Rec r; memset(&r, 0, sizeof r);
-  EEPROM.put(REC_ADDR, r);
-  EEPROM.commit();
+  storage::put(storage::AT_PLACE, r);
+  storage::commit();
 }
 
 // ---------- a request waiting for the next start ----------
@@ -210,7 +207,6 @@ bool request(const char* text) {
 bool pending() { return (powman_hw->scratch[1] & 0xFF000000u) == TAG; }
 
 void boot(SkyClient& sky, bool wifiConnected) {
-  EEPROM.begin(EEPROM_BYTES);
   if (pending()) {
     uint32_t h = powman_hw->scratch[1];
     uint8_t kind = (h >> 16) & 0xFF;
