@@ -420,7 +420,6 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 - [ ] **First setup of a lamp with no WiFi saved.** Power on, the hotspot opens by itself, choose the network, type the password, save. The lamp joins, then light or sleep.
 - [ ] **A new WiFi that works**, on a lamp that already has one: it becomes the saved one.
 - [ ] **A wrong password typed on the real page.** After joining `komorebi` again the page says "Could not join". *Passed from the computer on the test build, and on the page against `mock.py`, not yet through the hotspot.*
-- [ ] **The amber dot and "not saved" on a real phone.** *Seen against `mock.py` only. On the Pixel the dot was green throughout, nothing was changed.*
 - [ ] **"other network"** with a typed name, and a network without a password.
 - [ ] **A city and a time zone picked by hand on the phone.** *A place set through `/save` from the computer worked. The two search boxes were only used against `mock.py`.*
 - [ ] **Android after the hotspot came back.** Once it said "komorebi has no internet access" in place of "Sign in to Wi-Fi network". *Seen once, after the old "Scan again" that dropped the hotspot. Not seen since.*
@@ -478,6 +477,7 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - [x] Built: 36412 bytes gzipped, the limit is 60000.
 - [x] Against `mock.py`, at phone width and in a 900 px window: both pages, first setup, a WiFi that could not be joined, a change (amber, "not saved"), "saved". Dark also with the device set to light.
 - [x] On the Pixel over the real hotspot: the sign-in opens the page, both pages, "scan again" ("Found 9 networks.", the dot stays green), "save" with nothing changed: "saved", and the light is back.
+- [x] **The amber dot and "not saved"** after a change, on the real page over the hotspot.
 - [x] A fresh reviewer read the change against CAN's rules. Fixed after it: the two mixed colours as values, the dot no longer green when the page shows something the lamp does not have, names for screen readers, the edge of an empty box.
 
 **On the second unit, the one that shows Beijing's sky:**
