@@ -19,3 +19,6 @@ assets/temp_process_viz_artistic/*
 # assembly guide: raw Fusion screenshots, annotate_assembly.py draws the marks on copies of them
 enclosure/assets/assembly/raw/
 enclosure/assets/parts/raw/
+
+# release files: the firmware for a GitHub release and its notes, uploaded by hand
+release/
