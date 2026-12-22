@@ -18,7 +18,6 @@ Built and tested on one AliExpress unit, `2026-12-17`.
 - [Log lines](#log-lines)
 - [What changed in main/](#what-changed-in-main)
 - [Tests](#tests)
-- [Later, not now](#later-not-now)
 
 ---
 
@@ -175,10 +174,3 @@ On one AliExpress unit over serial, `2026-12-17`, 04:43 to 04:50. The projector 
 - [ ] **Two units side by side**, one Berlin and one Beijing, and the difference on the wall.
 - [ ] **A lookup without WiFi.**
 - [ ] **`SKY_PLACE_FIXED` true**: compiled, not run.
-
----
-
-## Later, not now
-
-- **The clock from the network**, for a unit that travels, if the hour's slip on the summer-time nights is acceptable.
-- **Names in other scripts.**

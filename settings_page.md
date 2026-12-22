@@ -99,7 +99,7 @@ flowchart TD
 1. **Hours**: "on from" and "off at". An off time earlier than the start is a night past midnight. Both the same means on all day.
 2. **Weekends**: on like every day, or off on Saturday and Sunday.
 3. **Time zone**: the zone of the phone or computer when none is saved yet. The page then says "From this device." Later the saved one stays until somebody changes it. The on and off times go by this zone.
-4. **Sky**: "automatic (where the lamp is)", or a city from the built-in list of 1094 cities. The city only changes which sky the light answers, not the hours. The limits are in [sky_place.md](sky_place.md#limits-read-these-first).
+4. **Sky**: "automatic (where the lamp is)", or a city from the built-in list of 1094 cities. Type its name in English. The city only changes which sky the light answers, not the hours. The limits are in [sky_place.md](sky_place.md#limits-read-these-first).
 5. **"save"** and **"close without saving"** sit under both pages, in the window `~ $ save-settings`.
 
 The phone has no internet on the hotspot. So the page loads nothing from outside: cities and time zones are inside it.
@@ -490,6 +490,6 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 
 ## Later, not now
 
+- **Next: a reset button on GP9** (pin 12, to ground on pin 13, no resistor, like "surprise me"). Held for 5 seconds, with the lamp awake or asleep: the light breathes out, the lamp forgets its WiFi, hours, weekends, time zone and sky place, and restarts as a new lamp with the hotspot open. A short touch does nothing. It has no other job: the clock decides when the light runs. *Decided on `2026-12-22`. The button gets soldered later, the code comes with it. To test the pin: a wire from pin 12 to pin 13.*
 - **The clock from the phone**, for a place without WiFi.
 - **A fixed size limit before a body is read.** Not needed today, see [Safeguards](#safeguards). The check is written (`judgeHead()` in [main/portal_core.cpp](main/portal_core.cpp)) and not wired in: the core's server has no place for it.
-- **A way to forget the settings**, back to the values of [main/config.h](main/config.h).

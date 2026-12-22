@@ -384,7 +384,6 @@ Same bench, Kleinanzeigen Pico, projector unplugged, `2026-11-29`. He unplugged 
 - **Next: switch the projector's 12 V** with a logic-level MOSFET on GP20, so the Pico always knows whether the projector is on, and nothing draws standby power.
 - **The blower fan follows the projector**, on the same switch.
 - **Power cuts.** After a cut the Pico starts as a switch-on: inside the window it sends Power, which is right, since the projector lost power too.
-- **Manual start and stop** with the surprise button while resting or running. Over serial it exists: [Run now, by hand](#run-now-by-hand).
 - **Deep sleep**: works, but saves nothing visible on mains power. Only worth it on a battery.
 
 ---
