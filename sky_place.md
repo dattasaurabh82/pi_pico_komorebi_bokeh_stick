@@ -4,6 +4,9 @@ Every unit answers a sky: its sun, its weather, its season. By default that is t
 
 Built and tested on one AliExpress unit, `2026-12-17`.
 
+> [!Note]
+> **Since `2026-12-22` the place can also be chosen on the lamp's [settings page](settings_page.md#the-lamp-page)**, from a list of 1094 cities, with no computer. The serial way below stays, for any place that is not in the list.
+
 ## Contents
 
 - [Limits, read these first](#limits-read-these-first)
@@ -40,7 +43,7 @@ Built and tested on one AliExpress unit, `2026-12-17`.
 
 ## Two settings, kept apart
 
-1. **Where the unit stands** decides when it switches on and off. That is the schedule's clock: `SCHEDULE_TIMEZONE` in [main/config.h](main/config.h), with the start and off time next to it ([evening_schedule.md](evening_schedule.md)).
+1. **Where the unit stands** decides when it switches on and off. That is the schedule's clock: the time zone and the times saved on the [settings page](settings_page.md#the-lamp-page), or `SCHEDULE_TIMEZONE` in [main/config.h](main/config.h) with the start and off time next to it when nothing is saved ([evening_schedule.md](evening_schedule.md)).
 2. **Which sky it shows** decides the light while it is on: the sun's height, the weather, the season. That is the place of this document.
 
 Neither knows about the other. A unit in Berlin that shows Beijing is on from 16:00 to 21:00 Berlin time and shows what Beijing's sky is doing at that moment.

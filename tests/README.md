@@ -49,6 +49,15 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
 - `sky_host` host-side tests for `main/sky_core` (`./run.sh`, clang, no
   hardware): 54 checks against real Open-Meteo / ip-api responses, broken
   inputs, sun position vs sunrise/sunset and solstices.
+- `schedule_host` host-side tests for `main/schedule_core` and the button (`./run.sh`):
+  the time zone rules against the Mac's own zone table for every half hour
+  of 2027, the window, the marks, click and hold. 5302 checks.
+- `settings_host` host-side tests for `main/settings_core` (`./run.sh`): the
+  record, times, zone names, every zone rule of the system. 2806 checks.
+- `portal_host` host-side tests for `main/portal_core` (`./run.sh`): what a
+  start does with the WiFi, every field of a save, the JSON for the page
+  (read back by Python), when the hotspot closes. 11179 checks. The page
+  itself and its pretend lamp are in [../settings_page.md](../settings_page.md#test-without-a-phone).
 - `sky_spike` (Pico 2 W) the real `main/sky.*` via symlinks, DVI live,
   frame-stall meter, serial commands for failure injection, `SPIKE_MODE`
   switch (0 no DVI, 1 no DVI at 252 MHz, 2 DVI live). Found that DVI
@@ -197,8 +206,10 @@ what the log says.
    sky offset: what the palette is actually built from.
 6. **Idle 30 s** with breeze or density selected: `[enc] idle 30 s:
    selection back to warmth`.
-7. **Long-press the encoder** (0.6 s): `[enc] long-press: forget WiFi,
-   reboot into portal`, then the portal as in the README.
+7. **Hold "surprise me" for 3 s**: `[btn] held 3 s: the settings page. The
+   light breathes out, then the hotspot`, then `[wifi] hotspot 'komorebi' at
+   http://192.168.4.1/`. The page and what to try on it:
+   [../settings_page.md](../settings_page.md). Holding the encoder does nothing.
 8. **The sigh.** After `SKY_SIGH_MINUTES` (set it to 3 for a test):
    `[sigh] N min up: breathing out, will reboot to refresh the sky`, the
    port drops for a second, then `[boot] sigh reboot: dials restored

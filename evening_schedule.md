@@ -2,6 +2,9 @@
 
 The piece runs by itself in the office or the living room, by the clock. At the start time the light and the projector come on; at the off time both go off and the Pico rests until the next day's start time. Nobody touches it.
 
+> [!Important]
+> **Since `2026-12-22` the times, the weekends and the time zone are set on the lamp's [settings page](settings_page.md#the-lamp-page).** What is saved on a unit counts. The values in `config.h` below are what a unit starts with.
+
 Spec written `2026-11-29`. No code yet. It replaces the first proposal, which started the piece when the room got dark: that plan and its light readings are kept under [Background](#background).
 
 ## Contents
@@ -124,7 +127,7 @@ A watchdog restart while resting comes back resting, with no IR. Resting **insid
 
 ## Run now, by hand
 
-For a look at the piece outside the window: after a flash at night, at a new place, before the first evening. Three keys over the USB serial port, 115200. No setting to change and none to put back.
+For a look at the piece outside the window: after a flash at night, at a new place, before the first evening. Three keys over the USB serial port, 115200. No setting to change and none to put back. A fourth key, `s`, opens the [settings page](settings_page.md) like the held button; a run by hand goes on after it.
 
 1. **`r` while resting**: the piece runs now. The Pico restarts as at the start time: Power, the input keys, WiFi, the light.
 2. **`x`** ends that run: the light breathes out, the projector gets its off presses, the Pico rests until the next start time.

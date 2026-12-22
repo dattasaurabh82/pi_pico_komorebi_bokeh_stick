@@ -7,7 +7,8 @@ procedurally on the microcontroller: no video files, no computer. With
 WiFi it quietly learns what the sky outside is doing and, by default,
 gives back what the day withholds (see "A lamp that answers the sky").
 By the clock it switches itself and the projector on in the evening and
-off at night (see "Evening schedule").
+off at night (see "Evening schedule"). WiFi, hours, time zone and sky are
+set from a phone, on the lamp's own page (see "Settings").
 
 Best viewed with the projector slightly defocused: the optical blur turns the
 rendered falloffs into true soft penumbra.
@@ -93,8 +94,8 @@ Three ways to get the program onto the Pico:
 
    `TMPDIR=/tmp` works around a macOS ctags bug in arduino-cli.
 
-Stored WiFi credentials live in the last 4 KB of flash and survive
-reflashing.
+The WiFi, the sky's place and the settings of a unit live in the last 4 KB
+of flash and survive reflashing.
 
 ## How it works
 
@@ -145,6 +146,8 @@ thing a power cycle does, minus the wait, plus the grace.
 Debounce is 50 ms on the falling edge, and presses are ignored while a
 fade is already running.
 
+**Held for 3 seconds** it opens the [settings page](#settings-the-lamps-own-page), with the light on or asleep. A click while the lamp is asleep does nothing.
+
 Mood *presets* (palette temperature + parameter ranges as data) remain an
 easy future addition on the same engine.
 
@@ -167,8 +170,8 @@ parameters. Since the piece has no display, the interaction grammar is:
   overcast day, at 100 small, bright and hard-edged like full sun.
 - After 30 s without interaction, selection falls back to warmth (the
   most lamp-like expectation).
-- **Long-press** (0.6 s) forgets the stored WiFi network and reboots into
-  the setup portal (next section).
+- **Holding it** does nothing any more. The WiFi is changed on the
+  [settings page](#settings-the-lamps-own-page) (next section).
 
 Density changes never re-deal the field: all 28 dapples always exist and
 melt in/out of visibility, so turning the knob feels continuous.
@@ -181,31 +184,24 @@ The encoder is read via **pin-change interrupts** (full quadrature
 table), not polling: the render loop runs at 60 Hz (vsync-locked), far
 too slow to poll a fast twirl. The four parameters are session-only by design; see the flash rule below.
 
-## WiFi: boot-time setup portal
+## Settings: the lamp's own page
 
-WiFi exists so the piece can later react to time of day and weather
-(not implemented yet). Connecting is solved first, and it is deliberately
-plain: no third-party WiFi manager, only the WiFi, WebServer, DNSServer
-and EEPROM libraries that ship with the core (`main/wifi_portal.*`,
-about 200 lines).
+WiFi, on and off times, weekends, time zone and the sky's place are set on a page the Pico serves itself, on its own hotspot. No computer, no app, no reflash.
 
-Every boot, before the projector image starts:
+<img src="assets/settings_page/phone_wifi.png" alt="The WiFi page on a phone" width="220"> <img src="assets/settings_page/phone_lamp_1.png" alt="The Lamp page on a phone" width="220">
 
-1. Read the stored network from EEPROM and try to join it (15 s).
-2. Joined: the light starts, online.
-3. Not joined, or nothing stored: the board becomes an access point named
-   **komorebi** (WPA2 password `komorebi`, both in `config.h`). Join it
-   with a phone or laptop; the captive page opens by itself (or open
-   http://192.168.4.1). Pick your network from the scanned list, type its
-   password (there is a show-password toggle), Save. The board stores it
-   and reboots into step 1. A Rescan button drops the AP for a few seconds
-   to scan again; rejoin and reload.
-4. Nobody configures anything within 3 minutes: the AP goes away and the
-   light starts offline. Next power cycle tries again.
+1. **Hold the "surprise me" button for 3 seconds**, with the light on or asleep. The light breathes out and the hotspot **komorebi** opens (WPA2 password `komorebi`, both in [main/config.h](main/config.h)).
+2. **Join it with a phone or a laptop.** The page opens by itself, or at `http://192.168.4.1`.
+3. **Set what is needed and tap Save.** The lamp restarts and the clock decides: light or rest.
 
-To move the piece to another network, long-press the encoder: the board
-reboots into step 3. If a Mac is attached, the boot log is on the USB
-serial port at 115200 (`[wifi]` lines; the board waits 2 s for a host).
+A lamp with no WiFi stored opens the hotspot by itself at power-on. With nobody on the page for 3 minutes the hotspot goes away and the lamp carries on, offline when it has no WiFi.
+
+The guide with pictures, the rules behind it and what is still to test are in [settings_page.md](settings_page.md).
+
+> [!Important]
+> **The wall is dark while the hotspot is open.** The lamp shows light or serves the page, never both.
+
+It is deliberately plain: no third-party WiFi manager, only the WiFi, WebServer, DNSServer and EEPROM libraries that ship with the core ([main/wifi_portal.cpp](main/wifi_portal.cpp)). If a Mac is attached, the boot log is on the USB serial port at 115200 (`[wifi]` lines; the board waits 2 s for a host).
 
 **The flash rule** (why all of this happens before the video starts) is
 explained under "Two hard-won facts" below.
@@ -270,7 +266,7 @@ nothing.
 > **Not for projectors that switch themselves on after a power loss.** The Power key would switch them off.
 
 > [!Note]
-> **If the WiFi portal saves a new network, the Pico reboots before the sequence is done.** Switch everything off and on once after WiFi setup.
+> **After a first setup the lamp still owes the projector Power** and sends it when the light starts. This is not checked with a projector yet, see [Still to test](settings_page.md#still-to-test). If the wall stays dark, switch everything off and on once.
 
 ### Other projectors and remotes: projector_ir
 
@@ -295,8 +291,7 @@ start time: no video, WiFi off, a slow clock. The full spec, the tests
 and what we measured on the way are in
 [evening_schedule.md](evening_schedule.md).
 
-The settings sit in [main/config.h](main/config.h), next to the
-projector block:
+Times, weekends and time zone are set on the [settings page](settings_page.md#the-lamp-page). What is saved on a unit counts. The values a unit starts with sit in [main/config.h](main/config.h), next to the projector block:
 
 ```cpp
 constexpr bool    SCHEDULE_ENABLED       = true;      // false: run all the time, as before
@@ -325,7 +320,8 @@ stateDiagram-v2
 
 For a look at the piece outside the window, three keys over the USB
 serial port (115200): `r` while resting runs it now, `x` ends that run,
-`?` prints the state, the clock and the next start. A run started with
+`?` prints the state, the clock and the next start. A fourth key, `s`,
+opens the [settings page](settings_page.md) like the held button. A run started with
 `r` also ends by itself at the next sigh. Use a monitor that reconnects
 by itself after a restart (the Arduino IDE's does), or the lines of the
 start are lost. More in
@@ -379,7 +375,7 @@ Where the knowledge comes from, all free, no accounts, no keys:
   and direction are then computed on the board itself, no service needed.
 
 A unit can also be given another place, so two units side by side answer
-two skies. Over the serial port: `p Beijing`, `p Portland, US`, or
+two skies. On the [settings page](settings_page.md#the-lamp-page): a city from its list. Or over the serial port: `p Beijing`, `p Portland, US`, or
 `p 39.9042 116.4074 Beijing`, and `p auto` to go back to the network. The
 place is stored on the unit and survives a reflash. It only changes the
 sky; on and off still go by the clock of where the unit stands. Read the
@@ -451,12 +447,18 @@ main.ino        thin orchestrator: schedule (rest?) → wifi.boot() → clock �
 config.h        every pin, limit, tuning constant, WiFi name/timeouts, IR sequence
 engine.*        KomorebiEngine: dapples, palette, fades, announcements
 render.*        fx:: sprite/vignette tables, additive scaled blit
-controls.*      RotaryEncoder (ISR quadrature) + ClickButton grammar
+controls.*      RotaryEncoder (ISR quadrature) + ClickButton grammar (click, hold)
 params.h        the three user values + capped adjustment
-wifi_portal.*   boot-time connect / captive portal / forget-and-reboot
+wifi_portal.*   the start's WiFi: join it, or the hotspot with the settings page (captive portal)
+portal_core.*   the hotspot's rules without hardware: what a start does, the check of a save, the JSON (host-tested)
+page_data.h     the settings page as bytes, written by settings_page/build.py
+settings.*      times, weekends and time zone saved on the unit, config.h when nothing is saved
+settings_core.* their checks and the record (host-tested)
+storage.h       where each record sits in the last flash sector, the one EEPROM size
 projector.*     IR keys that switch the projector on (and to HDMI) and off
-schedule.*      evening schedule: clock in the always-on timer, window, Running / Resting, serial keys r / x / ? / p
-place.*         which sky the unit shows: p <city> over serial, the lookup, the place stored on the unit
+schedule.*      evening schedule: clock in the always-on timer, window, Running / Resting, serial keys r / x / s / ? / p
+schedule_core.* the time zone rule, the window, what a start does (host-tested)
+place.*         which sky the unit shows: a city from the settings page or p <city> over serial, the lookup, the place stored on the unit
 sky_core.*      pure sky maths: JSON scan, sun position, model, decay (host-tested)
 sky.*           SkyClient: fetches, clock, keepalive, reconnects, staleness
 ```
@@ -468,6 +470,8 @@ main/            current installation sketch (build this)
 tests/           proven experiments, the frozen variants A and C, setup notes, troubleshooting, fallback plans
 projector_ir/    terminal tool: record a projector's remote, build and flash komorebi with it
 flash.sh         compile and flash main/ or any sketch in tests/ (macOS, arduino-cli)
+settings_page/   sources of the lamp's settings page: build.py writes main/page_data.h, mock.py is a pretend lamp
+settings_page.md the settings page: guide with pictures, the rules, what is tested and what is still to test
 evening_schedule.md  spec: light and projector on and off by the clock
 sky_place.md     spec: which sky a unit shows, set per unit over serial
 assets/          diagrams (SVG sources + rendered PNGs)
