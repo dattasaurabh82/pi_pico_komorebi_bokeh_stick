@@ -420,7 +420,6 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 - [ ] **First setup of a lamp with no WiFi saved.** Power on, the hotspot opens by itself, choose the network, type the password, save. The lamp joins, then light or sleep.
 - [ ] **A new WiFi that works**, on a lamp that already has one: it becomes the saved one.
 - [ ] **A wrong password typed on the real page.** After joining `komorebi` again the page says "Could not join". *Passed from the computer on the test build, and on the page against `mock.py`, not yet through the hotspot.*
-- [ ] **An iPhone.** *Also to look at there: the mono font and the width of the two hour fields.*
 - [ ] **The amber dot and "not saved" on a real phone.** *Seen against `mock.py` only. On the Pixel the dot was green throughout, nothing was changed.*
 - [ ] **"other network"** with a typed name, and a network without a password.
 - [ ] **A city and a time zone picked by hand on the phone.** *A place set through `/save` from the computer worked. The two search boxes were only used against `mock.py`.*
