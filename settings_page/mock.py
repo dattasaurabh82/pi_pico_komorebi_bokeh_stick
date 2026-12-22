@@ -118,6 +118,8 @@ class Lamp:
             new["place"] = None
         elif place != "keep":
             return "place"
+        if checks.valid_now(one("now")):       # the device's clock: a wrong one is left out, the save passes
+            print("  clock from the device that saved:", time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(int(one("now")))))
         s.update(new)
         s["failed"] = ""
         return None

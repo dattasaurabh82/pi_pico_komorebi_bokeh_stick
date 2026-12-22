@@ -112,6 +112,27 @@ Three ways to get the program onto the Pico:
 The WiFi, the sky's place and the settings of a unit live in the last 4 KB
 of flash and survive reflashing.
 
+### Release files
+
+[release.sh](release.sh) tests the firmware and builds the files for a release: one `.uf2` per projector profile, into `release/`. That folder is not in the repo. macOS only, like [flash.sh](flash.sh).
+
+```bash
+./release.sh                  # build the release files into release/
+./release.sh --out <folder>   # build them into another folder
+./release.sh --help           # print the usage
+```
+
+Which projectors: the `PROFILES` list at the top of the script, with the names of the files in [projector_ir/profiles/](projector_ir/profiles/) without `.json`. Today: `yg300-aliexpress` and `yg300-kleinanzeigen`.
+
+1. **Tools**: it checks that arduino-cli, python3, clang++ and shasum are there.
+2. **Commit**: it reads the commit and warns when files are not committed. The commit then ends in `-dirty`: do not publish such a build.
+3. **Tests**: it runs the four host test sets in [tests/](tests/README.md).
+4. **Settings page**: it checks that [main/page_data.h](main/page_data.h) is what [settings_page/](settings_page/) makes now.
+5. **Builds**: it builds [main/](main/) once per profile, in a temporary copy with that profile's keys in `config.h`. The repo's own [main/config.h](main/config.h) is never changed. The files are copied only when all builds worked.
+6. **Release notes**: it prints the SHA-256 lines and the commit for them.
+
+The upload to GitHub and the tag are done by hand. The script never edits `release/release_notes.md`.
+
 ## How it works
 
 The renderer (in `main/`) is built around one constraint: the second core
@@ -210,6 +231,8 @@ WiFi, on and off times, weekends, time zone and the sky's place are set on a pag
 3. **Set what is needed and tap "save".** The lamp restarts and the clock decides: light or rest.
 
 A lamp with no WiFi stored opens the hotspot by itself at power-on. With nobody on the page for 3 minutes the hotspot goes away and the lamp carries on, offline when it has no WiFi.
+
+A lamp without WiFi takes the time from the phone or computer that saves, so its hours work there too, see [The clock from the device](settings_page.md#the-clock-from-the-device).
 
 The guide with pictures, the rules behind it and what is still to test are in [settings_page.md](settings_page.md).
 
@@ -345,8 +368,9 @@ start are lost. More in
 The clock comes from NTP at every boot and is kept in the RP2350's
 always-on timer, which survives a restart, so a resting Pico knows the
 time without WiFi. Local time, summer time included, comes from the time
-zone rule. Without WiFi at switch-on there is no clock: the piece then
-runs all the time, as before.
+zone rule. Without WiFi at switch-on there is no clock until somebody
+saves on the [settings page](settings_page.md#the-clock-from-the-device):
+until then the piece runs all the time, as before.
 
 > [!Warning]
 > **The Pico never sees the projector, IR goes one way.** If someone switches the projector off with the remote, the off press at 21:00 switches it on again. Leave the remote alone, or switch everything off and on once.
@@ -485,6 +509,7 @@ main/            current installation sketch (build this)
 tests/           proven experiments, the frozen variants A and C, setup notes, troubleshooting, fallback plans
 projector_ir/    terminal tool: record a projector's remote, build and flash komorebi with it
 flash.sh         compile and flash main/ or any sketch in tests/ (macOS, arduino-cli)
+release.sh       test the firmware and build the release files, one .uf2 per projector (macOS, arduino-cli)
 settings_page/   sources of the lamp's settings page: build.py writes main/page_data.h, mock.py is a pretend lamp
 settings_page.md the settings page: guide with pictures, the rules, what is tested and what is still to test
 evening_schedule.md  spec: light and projector on and off by the clock

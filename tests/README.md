@@ -56,7 +56,7 @@ DVIGFX16 display(DVI_RES_320x240p60, pico_sock_cfg);
   record, times, zone names, every zone rule of the system. 2806 checks.
 - `portal_host` host-side tests for `main/portal_core` (`./run.sh`): what a
   start does with the WiFi, every field of a save, the JSON for the page
-  (read back by Python), when the hotspot closes. 11179 checks. The page
+  (read back by Python), when the hotspot closes. 11217 checks. The page
   itself and its pretend lamp are in [../settings_page.md](../settings_page.md#test-without-a-phone).
 - `sky_spike` (Pico 2 W) the real `main/sky.*` via symlinks, DVI live,
   frame-stall meter, serial commands for failure injection, `SPIKE_MODE`

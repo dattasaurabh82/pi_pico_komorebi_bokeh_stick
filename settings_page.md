@@ -19,6 +19,7 @@ All settings of a lamp on one page, served by the Pico itself on its own hotspot
   - [Buttons](#buttons)
   - [When the hotspot opens](#when-the-hotspot-opens)
   - [WiFi rules](#wifi-rules)
+  - [The clock from the device](#the-clock-from-the-device)
   - [Closing](#closing)
   - [Safeguards](#safeguards)
   - [The projector](#the-projector)
@@ -72,6 +73,9 @@ flowchart TD
 
 > [!Note]
 > **A new lamp opens the hotspot by itself.** With no WiFi saved, the hotspot comes at power-on: start at step 3.
+
+> [!Tip]
+> **No WiFi at the place?** Set the hours and tap "save" without choosing a network. The lamp takes the time from your phone or computer, and the hours work. After a power cut, save once more, see [The clock from the device](#the-clock-from-the-device).
 
 > [!Tip]
 > **Only one thing to change?** Hold the button, change it, save. Everything else stays, the WiFi and its password included.
@@ -130,7 +134,7 @@ Decided on `2026-12-22`: no light theme and no theme switch.
 4. **The wall stays dark after a save.** Outside the on hours that is right: the lamp sleeps until the start time.
 5. **The light does not come back and the projector is off.** The projector switched itself off while it had no picture. The lamp cannot see that. Switch the lamp and the projector off and on once.
 6. **The network is not in the list.** Tap "scan again", or choose "other network" and type the name. 5 GHz only networks never show.
-7. **No WiFi at the place.** The lamp has no clock then and runs all the time, see [evening_schedule.md](evening_schedule.md).
+7. **The lamp runs all the time.** Without WiFi and without a "save" since the last power cut it has no clock. Open the page and tap "save", also with nothing changed. See [The clock from the device](#the-clock-from-the-device).
 
 ```mermaid
 flowchart TD
@@ -167,7 +171,7 @@ flowchart TD
 | Start | WiFi | What happens |
 |---|---|---|
 | Hold or `s` | saved or not | opens, always |
-| Fresh start | none saved | opens: first setup |
+| Fresh start | none saved | opens when the lamp has no clock: first setup. With a clock it does not open, the clock decides: light or rest |
 | Fresh start | saved, cannot be joined | opens; at the end the saved WiFi is tried once more, then the light starts without WiFi |
 | Any other restart (sigh, start time, place, watchdog) | none saved, or cannot be joined | **does not open.** The light goes on without fresh weather, the next sigh tries again |
 | After a save | the new WiFi cannot be joined | opens again and says so |
@@ -176,6 +180,9 @@ A **fresh start** is one where nothing ran before: a power-on, or the first star
 
 > [!Note]
 > **The fourth line is new with this page.** Before it, a missing router meant 3 minutes of dark at every sigh.
+
+> [!Note]
+> **Why the second line asks for the clock.** After a "save" without a WiFi the lamp has its clock from the device. The restart must go on to the light or to rest, not back into the hotspot. Changed on `2026-12-22`.
 
 ---
 
@@ -189,6 +196,26 @@ A **fresh start** is one where nothing ran before: a power-on, or the first star
 6. **It is tried at once, also on a resting lamp.** The person who typed the password is still there to see a wrong one.
 7. **The other settings are saved either way.** A wrong password does not lose the times.
 8. **The password never leaves the unit**: the page only learns that there is one.
+
+---
+
+## The clock from the device
+
+A lamp without WiFi has no time from the network (NTP). That is a lamp with no WiFi saved, or one whose WiFi is out of reach. So it takes the time from the device that saves.
+
+1. **Every "save" sends the device's clock**, as the field `now`. The lamp puts it into its always-on timer. It is the same from a phone and from a computer, because the page runs in the browser.
+2. **The on and off hours then work without WiFi.** Without any clock the lamp runs all the time, as before.
+3. **The network wins.** A lamp that joins its WiFi sets the clock from NTP at its next start, as before.
+4. **A value that is not a real time is left out, and the save still passes.** Not digits, longer than 10 digits, before November 2023 or after the year 2100. A device with a wrong clock must still be able to set the WiFi.
+5. **It survives restarts, not a power cut.** After a power cut a lamp without WiFi runs all the time, until somebody opens the page and taps "save" again. A lamp with no WiFi saved opens its hotspot by itself at power-on, so the page is right there.
+
+The log says what came in, and how far off the timer was:
+
+```text
+[sched] clock from the device that saved: 2026-12-22 22:10:34 UTC (the always-on timer was +10 s off)
+```
+
+In the code: the save in [settings_page/page.js](settings_page/page.js), `checkSave()` and `plan()` in [main/portal_core.cpp](main/portal_core.cpp), `clockFromDevice()` and `clockKept()` in [main/schedule.cpp](main/schedule.cpp), `handleSave()` in [main/wifi_portal.cpp](main/wifi_portal.cpp).
 
 ---
 
@@ -332,9 +359,10 @@ place      keep | auto | set
 name       up to 31 bytes, with place=set
 cc         two letters, with place=set
 lat, lon   with place=set
+now        the device's clock, seconds since 1970, UTC
 ```
 
-1. **The firmware checks everything again.** One wrong field: `400` with the field's name, and nothing is stored.
+1. **The firmware checks everything again.** One wrong field: `400` with the field's name, and nothing is stored. Only a wrong `now` is left out instead, see [The clock from the device](#the-clock-from-the-device).
 2. **The page sends the zone's rule** (POSIX), from a table made out of the system's zone files. The firmware does not know zones by name. It reads the rule itself ([main/schedule_core.cpp](main/schedule_core.cpp)), times before midnight included, so every rule of the table works as it is.
 3. **Answers are JSON**, so a network name with quotes or an umlaut cannot break the page.
 
@@ -364,7 +392,7 @@ cd ..
 Expected from `build.py`:
 
 ```text
-page: 86481 bytes, gzipped 36412 bytes, written to main/page_data.h
+page: 86581 bytes, gzipped 36455 bytes, written to main/page_data.h
 ```
 
 1. **The limit is 60000 bytes gzipped.** `build.py` stops above it.
@@ -419,6 +447,8 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 
 - [ ] **First setup of a lamp with no WiFi saved.** Power on, the hotspot opens by itself, choose the network, type the password, save. The lamp joins, then light or sleep.
 - [ ] **A new WiFi that works**, on a lamp that already has one: it becomes the saved one.
+- [ ] **A lamp with no WiFi saved, used without WiFi.** Power on, "save" without choosing a WiFi. Then no second hotspot, and the hours work.
+- [ ] **A "save" from a Mac on the hotspot**: the lamp takes the Mac's clock. *The same mechanism as from the phone.*
 - [ ] **A wrong password typed on the real page.** After joining `komorebi` again the page says "Could not join". *Passed from the computer on the test build, and on the page against `mock.py`, not yet through the hotspot.*
 - [ ] **"other network"** with a typed name, and a network without a password.
 - [ ] **A city and a time zone picked by hand on the phone.** *A place set through `/save` from the computer worked. The two search boxes were only used against `mock.py`.*
@@ -435,6 +465,7 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 - [ ] **A hold exactly while the off is on its way.** *In the code, the moment was not hit in the test.*
 - [ ] **A power-on with the saved WiFi out of reach.** The hotspot opens, closes after 3 minutes, and the saved WiFi is tried once more, which can take 15 seconds. The watchdog must be off by then, or it restarts the unit in the middle of the join. *In the code ([Safeguards](#safeguards), point 2), never run on the lamp. To try: switch the router off, plug the lamp in, wait.*
 - [ ] **A sigh without WiFi**: no hotspot, no 3 minutes of dark. *Covered on the computer only.*
+- [ ] **The clock over days without WiFi**: how far it moves.
 - [ ] **Hours past midnight, "on all day", and a skipped weekend**, on the lamp over real days. *Covered on the computer only.*
 
 ---
@@ -446,7 +477,8 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 **On the computer:**
 
 - [x] Records, times, zone names and all 94 zone rules of the Mac's 599 zones: `tests/settings_host`, 2806 checks.
-- [x] What a start does, every field of `/save` with wrong, empty and too long values, network names with quotes, umlauts and emoji, the JSON, when the hotspot closes: `tests/portal_host`, 11179 checks.
+- [x] What a start does, every field of `/save` with wrong, empty and too long values, network names with quotes, umlauts and emoji, the JSON, when the hotspot closes: `tests/portal_host`, 11217 checks.
+- [x] The device's clock in a save with real, wrong and too long values, and what a start does when the clock is known. *Part of the same `tests/portal_host`.*
 - [x] The zone rules against the Mac's own table for every half hour of 2027, the window, the marks, the button: `tests/schedule_host`, 5302 checks. Havana and Cuba are left out: the Mac's table disagrees with the rule in its own file.
 - [x] The page against `mock.py`, every WiFi case, at phone width.
 
@@ -474,7 +506,7 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 
 **The CAN look (the labels are lowercase from here on):**
 
-- [x] Built: 36412 bytes gzipped, the limit is 60000.
+- [x] Built: 36455 bytes gzipped, the limit is 60000.
 - [x] Against `mock.py`, at phone width and in a 900 px window: both pages, first setup, a WiFi that could not be joined, a change (amber, "not saved"), "saved". Dark also with the device set to light.
 - [x] On the Pixel over the real hotspot: the sign-in opens the page, both pages, "scan again" ("Found 9 networks.", the dot stays green), "save" with nothing changed: "saved", and the light is back.
 - [x] **The amber dot and "not saved"** after a change, on the real page over the hotspot.
@@ -485,11 +517,11 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - [x] The update keeps its WiFi and its place. `r`: it joined the WiFi, fetched Beijing's sky, and Power and the input keys went out. `x`: Power, resting again.
 - [x] The update to the CAN look keeps its WiFi, its place and the hours saved on it.
 - [x] **From a Mac** on the hotspot: a hold of 3 seconds opens the hotspot, the Mac joins it and the page works.
+- [x] **The clock from the phone**, with the Pixel over the real hotspot, the saved WiFi out of reach: after "save" the lamp logged the phone's time, equal to the Mac's clock to the second. Its own timer had been 10 seconds off and was right afterwards. The lamp rested by that clock.
 
 ---
 
 ## Later, not now
 
 - **Next: a reset button on GP9** (pin 12, to ground on pin 13, no resistor, like "surprise me"). Held for 5 seconds, with the lamp awake or asleep: the light breathes out, the lamp forgets its WiFi, hours, weekends, time zone and sky place, and restarts as a new lamp with the hotspot open. A short touch does nothing. It has no other job: the clock decides when the light runs. *Decided on `2026-12-22`. The button gets soldered later, the code comes with it. To test the pin: a wire from pin 12 to pin 13.*
-- **The clock from the phone**, for a place without WiFi.
 - **A fixed size limit before a body is read.** Not needed today, see [Safeguards](#safeguards). The check is written (`judgeHead()` in [main/portal_core.cpp](main/portal_core.cpp)) and not wired in: the core's server has no place for it.

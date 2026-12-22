@@ -90,7 +90,7 @@ A switch-on (power-on, empty scratch registers) decides the state:
 1. **WiFi and the clock**: `wifi.boot()` as today (portal included, when no network is saved), then NTP.
 2. **Inside the window**, and not a skipped weekend day: Running. Power goes out once the clock is known, after NTP (about 15 s after switch-on instead of 3 s), then the input keys.
 3. **Outside the window**: Resting. No IR: the projector stays in standby.
-4. **No clock** (no WiFi, no NTP): Running, all the time, like today's piece. The log says why. Power goes out after the portal gives up (3 minutes when the network cannot be joined).
+4. **No clock** (no WiFi, no NTP, none from a [device that saved](#the-clock)): Running, all the time, like today's piece. The log says why. Power goes out after the portal gives up (3 minutes when the network cannot be joined).
 5. **A restart while Running that lands outside the window** (a sigh a few seconds before the off time, the first boot with a clock after a run without one, or the end of a [run by hand](#run-now-by-hand)): the projector is on, so it gets its off presses first, then the Pico rests.
 6. **A restart that was not Running before** (the first start after a flash, the scratch registers empty) and lands outside the window: Resting, no IR, like a switch-on. Every boot that runs leaves a mark in the scratch register; without it the projector's state is not ours to change (`2026-12-17`).
 
@@ -168,8 +168,11 @@ What each key does in each state:
 1. **NTP at every switch-on and every start of Running.** It is already part of the boot (`skyc.bootSync()`).
 2. **The always-on timer keeps the time across restarts.** After each NTP the time is written to it (`aon_timer_set_time()`); after a restart the boot reads it back. The [sleep spike](#sleep-spike-results) showed it keeps running across a watchdog restart, on the crystal while the Pico is awake.
 3. **Resting needs no WiFi for the time.** The crystal keeps the always-on timer exact, a few seconds a day at most; the next start of Running re-syncs it.
+   - **A lamp without WiFi gets its clock from the device that saves** on the settings page, a phone or a computer (`2026-12-22`), see [The clock from the device](settings_page.md#the-clock-from-the-device). It is gone after a power cut, until the next "save".
+   - **Without any clock** the lamp runs all the time.
+   - **After a flash over USB** the timer runs about 9 to 10 seconds ahead, until the next NTP or the next "save" from a device. Known since the [Step 2 test](#step-2-test), point 4, and seen again on `2026-12-22`.
 4. **Local time comes from a time zone rule in `config.h`** (POSIX TZ string, Berlin by default). It knows summer time, so the clock change Sundays need no network. Tested in the sleep spike (`CET`, weekday right). The sky keeps using the offset from Open-Meteo for the sun, as today.
-5. **A valid clock**: a scratch register marks that the always-on timer was set from NTP. Without that mark there is no clock.
+5. **A valid clock**: a scratch register marks that the always-on timer was set, from NTP or from the device that saved. Without that mark there is no clock.
 6. **NTP fails at a start of Running** (WiFi down at 16:00): the always-on timer still has the time, so the off time still works.
 
 ---

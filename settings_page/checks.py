@@ -131,6 +131,14 @@ def valid_cc(s):
     return bool(re.fullmatch(r"[A-Za-z]{2}", s))
 
 
+NOW_MIN, NOW_MAX = 1700000000, 4102444800   # NOW_MIN and NOW_MAX in main/portal_core.h
+
+
+def valid_now(s):
+    """The device's clock: digits, 10 at most, a time after Nov 2023 and before 2100. A wrong one is left out, never refused."""
+    return isinstance(s, str) and 1 <= len(s) <= 10 and s.isascii() and s.isdigit() and NOW_MIN < int(s) < NOW_MAX
+
+
 def valid_coord(s, limit):
     """A plain decimal number within -limit to limit."""
     return bool(re.fullmatch(r"-?[0-9]{1,3}(\.[0-9]{1,6})?", s)) and -limit <= float(s) <= limit
