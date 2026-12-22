@@ -1,130 +1,149 @@
-/* page.css: the look of the settings page. An evening lamp: warm light on a
-   dark wall. Dark is the main mode, light follows the phone. System fonts. */
+/* page.css: the look of the settings page. It is the CAN design language,
+   theme terminal: one dark theme, no light one. Colours come only from the
+   tokens below. Lowercase is written in the source, not made by CSS, because
+   some texts are names (a WiFi, a city) and keep their case. */
 :root {
-  color-scheme: dark light;
-  --wall: #15120e;
-  --ink: #efe6d6;
-  --soft: #b3a791;
-  --line: #3a3328;
-  --field: #1d1914;
-  --glow: #f0bd6a;
-  --on-glow: #241a08;
-  --bad: #ff9d8a;
-  --dapple: rgba(240, 189, 106, .16);
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --wall: #f5efe3;
-    --ink: #2a2318;
-    --soft: #6b5f4c;
-    --line: #d9cfbd;
-    --field: #fbf7ee;
-    --glow: #8a5a10;
-    --on-glow: #fff8ea;
-    --bad: #a8321d;
-    --dapple: rgba(214, 150, 40, .22);
-  }
+  color-scheme: dark;
+  --can-desk: #383838;
+  --can-desk-dot: #444444;
+  --can-win: #171717;
+  --can-line: #2e2e2e;
+  --can-line-soft: #232323;
+  --can-field: #0f0f0f;
+  --can-hover: #222222;
+  --can-select: rgba(255, 255, 255, 0.07);
+  --can-text: #878787;
+  --can-text-hi: #d6d6d6;
+  --can-text-lo: #5c5c5c;
+  --can-chrome: #a8a8a8;
+  --can-accent: #2bdc2b;
+  --can-warn: #e8b23a;
+  --can-danger: #e06a5a;
+  --can-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+  /* The two below are CAN's mixes, worked out: 14% text-hi in win, 45% text in win.
+     Written as values, because an old browser in a sign-in window may not know color-mix(). */
+  --can-strong: #323232;
+  --can-line-strong: #494949;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
-  background: var(--wall);
-  color: var(--ink);
-  font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  margin: 0; min-height: 100vh;
+  background: var(--can-desk) radial-gradient(var(--can-desk-dot) 1px, transparent 1.5px) 0 0 / 28px 28px;
+  color: var(--can-text); font: 400 15px/1.45 var(--mono); -webkit-font-smoothing: antialiased;
 }
+header, main, footer { max-width: 30rem; margin: 0 auto; padding: 0 8px; }
 
-/* Light through leaves, at the top of the wall. */
-.light { position: absolute; inset: 0 0 auto 0; height: 220px; overflow: hidden; pointer-events: none; }
-.light i {
-  position: absolute; border-radius: 50%;
-  background: radial-gradient(closest-side, var(--dapple), transparent);
-  animation: sway 14s ease-in-out infinite alternate;
+/* The top bar sits on the desk: wordmark, place, status dot. */
+header { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; }
+h1 { margin: 0; font-size: 15px; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; color: var(--can-text-hi); }
+.file { color: var(--can-chrome); opacity: .7; font-size: 13px; }
+.dot { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--can-accent); transition: background-color 180ms; }
+.dot.is-warn { background: var(--can-warn); }
+@media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
+
+/* The two pages: the CAN toolbar, the active one filled. */
+.tabs {
+  display: flex; gap: 2px; padding: 2px; background: var(--can-win);
+  border: 1px solid var(--can-line); border-radius: 5px; box-shadow: var(--can-shadow);
 }
-.light i:nth-child(1) { width: 150px; height: 120px; left: -20px; top: 10px; }
-.light i:nth-child(2) { width: 90px; height: 80px; left: 34%; top: -10px; animation-duration: 11s; }
-.light i:nth-child(3) { width: 190px; height: 150px; right: -40px; top: 20px; animation-duration: 17s; }
-.light i:nth-child(4) { width: 70px; height: 60px; left: 18%; top: 96px; animation-duration: 9s; }
-.light i:nth-child(5) { width: 110px; height: 90px; left: 52%; top: 78px; animation-duration: 13s; }
-.light i:nth-child(6) { width: 60px; height: 50px; right: 22%; top: 12px; animation-duration: 10s; }
-.light i:nth-child(7) { width: 80px; height: 70px; left: 4%; top: 140px; animation-duration: 15s; }
-@keyframes sway { from { transform: translate(0, 0); opacity: .7; } to { transform: translate(10px, 6px); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .light i { animation: none; } }
-
-header, main { position: relative; max-width: 30rem; margin: 0 auto; padding: 0 20px; }
-header { padding-top: 56px; }
-h1 { margin: 0; font-size: 1.05rem; font-weight: 500; letter-spacing: .32em; text-transform: lowercase; color: var(--glow); }
-main { padding-bottom: 56px; }
-#wait { padding: 56px 0; }
-
-/* Two pages: WiFi and Lamp. */
-.tabs { display: flex; gap: 28px; margin-top: 30px; border-bottom: 1px solid var(--line); }
 .tabs button {
-  min-height: 52px; padding: 10px 2px; margin-bottom: -1px;
-  font: inherit; font-size: 1.15rem; color: var(--soft);
-  background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
+  flex: 1; min-height: 44px; border: 0; border-radius: 3px;
+  background: transparent; color: var(--can-text); font: inherit; font-size: 14px; cursor: pointer;
 }
-.tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--glow); }
+.tabs button[aria-selected=true] { color: var(--can-text-hi); background: var(--can-strong); }
 
-section { padding: 30px 0 2px; }
-h2 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 500; letter-spacing: -.01em; }
+/* Every group is a window: a bar with its path, then the body. */
+section, .end, #wait, #done, .alert {
+  margin-top: 8px; padding: 10px; background: var(--can-win);
+  border: 1px solid var(--can-line); border-radius: 5px; box-shadow: var(--can-shadow);
+}
+h2 {
+  display: flex; align-items: center; min-height: 32px; margin: -10px -10px 10px; padding: 0 10px;
+  border-bottom: 1px solid var(--can-line); font-size: 12px; font-weight: 400; color: var(--can-text);
+}
+#done h2 { outline: none; }
+#done h2::before { content: "~ $ "; content: "~ $ " / ""; white-space: pre; }   /* the second form: not read aloud */
+#done p { color: var(--can-text-hi); }
 p { margin: 0; }
-.hint, .note { color: var(--soft); font-size: .92rem; }
-.hint { margin-bottom: 12px; }
-.note { margin-top: 10px; }
-.value { font-size: 1.15rem; margin-top: 10px; }
-.err { color: var(--bad); font-size: .95rem; margin-top: 10px; }
-.alert { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--bad); background: var(--field); color: var(--ink); }
+.hint, .note { color: var(--can-text); font-size: 13px; }
+.hint { margin-bottom: 10px; }
+.note { margin-top: 8px; }
+.value { color: var(--can-text-hi); }
+.err { color: var(--can-danger); font-size: 13px; margin-top: 8px; }
+.alert { border-left: 2px solid var(--can-danger); color: var(--can-text-hi); font-size: 14px; }
 
-/* One choice out of a few: rows with a hairline between them. */
-.rows { border-top: 1px solid var(--line); margin-top: 12px; }
-.row { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+/* One choice out of a few: rows, the chosen one tinted, its mark in the accent. */
+.rows { margin: 0 -4px; }
+.row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 3px; cursor: pointer; }
+.row:has(input:checked) { background: var(--can-select); color: var(--can-text-hi); }
 .row .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.row .tag { color: var(--soft); font-size: .85rem; text-align: right; }
-input[type=radio], input[type=checkbox] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--glow); }
-
-/* Something to type. */
-.field { margin-top: 18px; }
-.field > label { display: block; color: var(--soft); font-size: .92rem; margin-bottom: 6px; }
-input[type=text], input[type=password], input[type=time], select {
-  width: 100%; min-height: 52px; padding: 12px 14px;
-  font: inherit; font-size: 17px; color: var(--ink);
-  background: var(--field); border: 1px solid var(--line); border-radius: 10px;
+.row .tag { color: var(--can-text); font-size: 12px; text-align: right; }
+input[type=radio], input[type=checkbox] {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; flex: none;
+  border: 1px solid var(--can-text); border-radius: 2px; background: transparent;   /* an empty box must be seen */
 }
-input[aria-invalid=true] { border-color: var(--bad); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.pair .field { margin-top: 12px; }
-.field > label.tick { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 6px 0 0; color: var(--soft); font-size: 1rem; cursor: pointer; }
+input[type=radio]:checked, input[type=checkbox]:checked {
+  background: var(--can-accent); border-color: var(--can-accent); box-shadow: inset 0 0 0 3px var(--can-win);
+}
+
+/* Something to type. 16 px in the fields: below that an iPhone zooms in on them. */
+.field { margin-top: 10px; }
+.field > label { display: block; color: var(--can-text); font-size: 13px; margin-bottom: 4px; }
+input[type=text], input[type=password], input[type=time], select {
+  width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--can-text-hi);
+  background-color: var(--can-field); border: 1px solid var(--can-line); border-radius: 3px;
+}
+/* The arrow of the list is drawn here: two small triangles. */
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--can-text) 50%), linear-gradient(135deg, var(--can-text) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+input:focus, select:focus { border-color: var(--can-line-strong); }
+input::placeholder { color: var(--can-text-lo); }
+input[aria-invalid=true] { border-color: var(--can-danger); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair .field { margin-top: 0; }
+.field > label.tick { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0 0; cursor: pointer; }
 
 /* What a search found. */
-.found { list-style: none; margin: 8px 0 0; padding: 0; }
+.found { list-style: none; margin: 6px 0 0; padding: 0; }
 .found button {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-  width: 100%; min-height: 52px; padding: 10px 2px;
-  font: inherit; color: var(--ink); text-align: left;
-  background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  width: 100%; min-height: 44px; padding: 8px; font: inherit; color: var(--can-text-hi); text-align: left;
+  background: none; border: 0; border-bottom: 1px solid var(--can-line-soft); cursor: pointer;
 }
-.found .sub { color: var(--soft); font-size: .85rem; text-align: right; }
+.found .sub { color: var(--can-text); font-size: 12px; text-align: right; }
 
-/* Buttons: one loud, the others quiet. */
-button.main {
-  display: block; width: 100%; min-height: 56px; margin-top: 8px;
-  font: inherit; font-weight: 600; color: var(--on-glow);
-  background: var(--glow); border: 0; border-radius: 28px; cursor: pointer;
+/* Buttons: outlined. One filled: save. */
+button.main, button.quiet {
+  display: inline-flex; align-items: center; justify-content: center; font: inherit; border-radius: 3px; cursor: pointer;
 }
-button.main:disabled { opacity: .6; }
+button.main { width: 100%; min-height: 48px; color: var(--can-text-hi); background: var(--can-strong); border: 1px solid var(--can-line-strong); }
+button.main:disabled { opacity: .4; }
 button.quiet {
-  display: inline-block; min-height: 48px; margin-top: 6px; padding: 10px 0;
-  font: inherit; color: var(--glow); text-align: left;
-  background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+  min-height: 36px; margin-top: 10px; padding: 6px 10px; font-size: 13px;
+  color: var(--can-text); background: transparent; border: 1px solid var(--can-line);
 }
-.end { margin-top: 40px; }
-.end button.quiet { display: block; width: 100%; text-align: center; margin-top: 12px; }
+.end { display: flex; flex-direction: column; gap: 8px; }
+.end h2 { margin-bottom: 2px; }
+.end button.quiet { width: 100%; min-height: 44px; margin-top: 0; }
 
-#done { padding: 56px 0; }
-#done h2 { font-size: 1.9rem; outline: none; }
-#done p { margin-top: 12px; }
+/* The status line, on the desk. */
+footer { display: flex; gap: 7px; padding: 10px 12px 16px; font-size: 12px; color: var(--can-chrome); }
+.pipe::before { content: '|'; opacity: .45; }
 
-:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
-@media (min-width: 700px) { header { padding-top: 84px; } }
+:focus-visible { outline: 1px solid var(--can-accent); outline-offset: 1px; }
+
+/* A computer has a pointer. The chosen row and the active tab keep their fill:
+   the rule for the chosen row above is the stronger one. */
+@media (hover: hover) {
+  .row:hover, .tabs button:not([aria-selected=true]):hover, .found button:hover,
+  button.quiet:hover {
+    background: var(--can-hover); color: var(--can-text-hi);
+  }
+  button.main:not(:disabled):hover { border-color: var(--can-text); }   /* stays filled, the edge lights up */
+}

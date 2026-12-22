@@ -192,7 +192,7 @@ WiFi, on and off times, weekends, time zone and the sky's place are set on a pag
 
 1. **Hold the "surprise me" button for 3 seconds**, with the light on or asleep. The light breathes out and the hotspot **komorebi** opens (WPA2 password `komorebi`, both in [main/config.h](main/config.h)).
 2. **Join it with a phone or a laptop.** The page opens by itself, or at `http://192.168.4.1`.
-3. **Set what is needed and tap Save.** The lamp restarts and the clock decides: light or rest.
+3. **Set what is needed and tap "save".** The lamp restarts and the clock decides: light or rest.
 
 A lamp with no WiFi stored opens the hotspot by itself at power-on. With nobody on the page for 3 minutes the hotspot goes away and the lamp carries on, offline when it has no WiFi.
 

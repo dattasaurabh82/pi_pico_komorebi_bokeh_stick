@@ -210,7 +210,17 @@ function askState(ms) {
 var state = null;          // what the lamp said in /state
 var touched = false;       // something changed since the last /alive
 var finished = false;      // saved or closed: the page is done
-function touch() { touched = true; }
+function touch() { touched = true; setStatus(true); }
+// The dot at the top and the line at the bottom say the same. Either may be missing.
+// word: another thing to say while the dot asks for a look (asking, no answer).
+function setStatus(changed, word) {
+  var dot = $('dot'), line = $('state'), s = word || (changed ? 'not saved' : 'as on the lamp');
+  if (dot) {
+    dot.classList.toggle('is-warn', changed);
+    dot.setAttribute('aria-label', s);
+  }
+  if (line) text(line, s);
+}
 function alive() {
   if (finished || !state || document.visibilityState !== 'visible') return;
   var t = touched;
@@ -299,7 +309,7 @@ function drawNets() {
     sel.appendChild(o);
   }
   sel.textContent = '';
-  if (pick === null) add('', nets.length ? 'Choose a network' : 'No WiFi found nearby', true);
+  if (pick === null) add('', nets.length ? 'choose a network' : 'no wifi found nearby', true);
   nets.forEach(function (n, i) {
     var tags = [];
     if (n.ssid === savedWifi) tags.push('saved');
@@ -307,7 +317,7 @@ function drawNets() {
     if (n.weak) tags.push('weak signal');
     add(String(i), n.ssid + (tags.length ? ' (' + tags.join(', ') + ')' : ''), pick === i);
   });
-  add('other', 'Other network', pick === 'other');
+  add('other', 'other network', pick === 'other');
   if (savedWifi && netIndex(savedWifi) < 0) notes.push('Last WiFi: ' + savedWifi + ', not found.');
   text($('wifi-note'), notes.join(' '));
   show($('wifi-note'), notes.length > 0);
@@ -319,7 +329,7 @@ function drawPass() {
   show($('pass-box'), !!n && (n.other || !n.open));
   if (n && !n.other && n.ssid === savedWifi) hint = 'A password is saved. Leave this empty to keep it.';
   if (n && n.other) hint = 'Leave this empty if the network has no password.';
-  $('pass').placeholder = n && !n.other && n.ssid === savedWifi ? 'Saved' : '';
+  $('pass').placeholder = n && !n.other && n.ssid === savedWifi ? 'saved' : '';
   text($('pass-hint'), hint);
   show($('pass-hint'), !!hint);
 }
@@ -352,14 +362,14 @@ function scanLook() {
     scanAgain = true;
     drawNets();
     scanNote(nets.length ? 'Found ' + nets.length + (nets.length === 1 ? ' network.' : ' networks.') : '');
-    text($('scan'), 'Scan again');
+    text($('scan'), 'scan again');
     show($('scan'), true);
   }, function () {
     if (Date.now() - scanStart < 45000) { setTimeout(scanLook, 1500); return; }
     scanning = false;
     scanAgain = false;
-    scanNote('The lamp has not come back. Join the hotspot "' + HOTSPOT + '" again on this phone, then try again.');
-    text($('scan'), 'Try again');
+    scanNote('The lamp has not come back. Join the hotspot "' + HOTSPOT + '" again on this device, then try again.');
+    text($('scan'), 'try again');
     show($('scan'), true);
   });
 }
@@ -425,13 +435,13 @@ var phoneZone = '';
 var zoneFinder;
 function drawZone() {
   var open = zoneFinder.isOpen(), now = zone ? clockIn(zone) : '';
-  text($('zone-name'), zone ? zoneLabel(zone) : 'None chosen yet');
-  text($('zone-time'), (zoneOfPhone ? 'From this phone. ' : '') + (now ? 'It is ' + now + ' there now.' : ''));
+  text($('zone-name'), zone ? zoneLabel(zone) : 'none chosen yet');
+  text($('zone-time'), (zoneOfPhone ? 'From this device. ' : '') + (now ? 'It is ' + now + ' there now.' : ''));
   show($('zone-time'), !!zone);
-  text($('zone-phone'), 'Use this phone\'s time zone: ' + zoneLabel(phoneZone));
+  text($('zone-phone'), 'use this device\'s time zone: ' + zoneLabel(phoneZone));
   show($('zone-phone'), !open && !!zone && !!phoneZone && ZONE_RULE[phoneZone] !== ZONE_RULE[zone]);
   show($('zone-change'), !open && !!zone);
-  text($('zone-keep'), 'Keep ' + zoneLabel(zone));
+  text($('zone-keep'), 'keep ' + zoneLabel(zone));
   show($('zone-keep'), !!zone);
 }
 function setZone(name) {
@@ -448,9 +458,9 @@ var city = null;           // the city on the second line: { name, cc, lat, lon 
 var cityFinder;
 function drawSky() {
   var byCity = radio('sky') === 'city', open = cityFinder.isOpen();
-  text($('city-name'), city ? placeLabel(city) : 'A city');
+  text($('city-name'), city ? placeLabel(city) : 'a city');
   show($('city-change'), byCity && !!city && !open);
-  text($('city-keep'), city ? 'Keep ' + placeLabel(city) : '');
+  text($('city-keep'), city ? 'keep ' + placeLabel(city) : '');
   show($('city-keep'), !!city);
 }
 function skyChanged() {
@@ -469,7 +479,7 @@ function setCity(c) {
 function skyFields() {
   if (radio('sky') !== 'city') return [['place', state.place ? 'auto' : 'keep']];
   if (!city) {
-    wrong('sky-err', 'Choose a city, or Automatic.', $('city-q'));
+    wrong('sky-err', 'Choose a city, or automatic.', $('city-q'));
     return null;
   }
   if (city.saved) return [['place', 'keep']];
@@ -481,6 +491,7 @@ function skyFields() {
 var busy = false;
 function done(title, body, more) {
   finished = true;
+  setStatus(false);        // saved, or the changes are dropped
   show($('form'), false);
   show($('wait'), false);
   text($('done-title'), title);
@@ -503,11 +514,11 @@ var REFUSED = {
   weekends: ['week-err', '', 'Choose what happens on weekends.'],
   zone: ['zone-err', '', 'Choose the time zone again.'],
   rule: ['zone-err', '', 'Choose the time zone again.'],
-  place: ['sky-err', '', 'Choose the city again, or Automatic.'],
-  name: ['sky-err', '', 'Choose the city again, or Automatic.'],
-  cc: ['sky-err', '', 'Choose the city again, or Automatic.'],
-  lat: ['sky-err', '', 'Choose the city again, or Automatic.'],
-  lon: ['sky-err', '', 'Choose the city again, or Automatic.']
+  place: ['sky-err', '', 'Choose the city again, or automatic.'],
+  name: ['sky-err', '', 'Choose the city again, or automatic.'],
+  cc: ['sky-err', '', 'Choose the city again, or automatic.'],
+  lat: ['sky-err', '', 'Choose the city again, or automatic.'],
+  lon: ['sky-err', '', 'Choose the city again, or automatic.']
 };
 
 function save() {
@@ -534,10 +545,10 @@ function save() {
   var newWifi = w[0][1] === 'set' ? w[1][1] : '';
   busy = true;
   $('save').disabled = true;
-  text($('save'), 'Saving');
+  text($('save'), 'saving');
   ask('POST', '/save', body, 10000).then(function (r) {
     if (r.ok) {
-      done('Saved', 'The lamp restarts now. You can close this page.',
+      done('saved', 'The lamp restarts now. You can close this page.',
         newWifi ? 'It joins ' + newWifi + ' next. If that does not work, the hotspot "' + HOTSPOT + '" opens again and says so.' : '');
       return;
     }
@@ -549,11 +560,11 @@ function save() {
       wrong('save-err', 'The lamp did not take the settings. Try again.');
     });
   }, function () {
-    wrong('save-err', 'No answer from the lamp. Check that this phone is still on the hotspot "' + HOTSPOT + '", then try again.');
+    wrong('save-err', 'No answer from the lamp. Check that this device is still on the hotspot "' + HOTSPOT + '", then try again.');
   }).then(function () {
     busy = false;
     $('save').disabled = false;
-    text($('save'), 'Save');
+    text($('save'), 'save');
     goToFirstWrong();
   });
 }
@@ -562,7 +573,7 @@ function closePage() {
   if (busy || finished) return;
   busy = true;
   var end = function () {
-    done('Closed', 'Nothing was changed. You can close this page.', 'The lamp goes back to what it was doing.');
+    done('closed', 'Nothing was changed. You can close this page.', 'The lamp goes back to what it was doing.');
   };
   ask('POST', '/close', '', 5000).then(end, end);
 }
@@ -591,6 +602,8 @@ function fill(s) {
   if (!zone && phoneZone) { zone = phoneZone; zoneOfPhone = true; }
   if (!zone) zoneFinder.open(false);
   drawZone();
+  // A time zone taken from this device, or a WiFi to type again: not on the lamp yet.
+  setStatus(zoneOfPhone || !!wifi.failed);
 
   if (s.place && s.place.name) {
     city = { name: s.place.name, cc: s.place.cc || '', lat: s.place.lat, lon: s.place.lon, saved: true };
@@ -608,10 +621,12 @@ function fill(s) {
 
 function load() {
   text($('wait-text'), 'Asking the lamp for its settings.');
+  setStatus(true, 'asking the lamp');
   show($('wait-again'), false);
   show($('wait'), true);
   askState(8000).then(fill, function () {
-    text($('wait-text'), 'No answer from the lamp. Check that this phone is on the hotspot "' + HOTSPOT + '".');
+    text($('wait-text'), 'No answer from the lamp. Check that this device is on the hotspot "' + HOTSPOT + '".');
+    setStatus(true, 'no answer');
     show($('wait-again'), true);
   });
 }
@@ -648,7 +663,7 @@ $('net').addEventListener('change', function () {
 $('ssid').addEventListener('input', function () { wifiTouched = true; touch(); unmark('ssid-err', $('ssid')); });
 $('pass').addEventListener('input', function () { wifiTouched = true; touch(); unmark('pass-err', $('pass')); });
 $('pass-show').addEventListener('change', function () { $('pass').type = this.checked ? 'text' : 'password'; });
-$('scan').addEventListener('click', function () { touch(); scan(); });
+$('scan').addEventListener('click', function () { touched = true; scan(); });   // a sign of life, not a change
 
 ['start', 'off'].forEach(function (id) {
   $(id).addEventListener('input', function () { touch(); unmark('hours-err', $(id)); drawHours(); });
@@ -672,6 +687,9 @@ $('tab-lamp').addEventListener('click', function () { showTab('lamp'); });
 $('form').addEventListener('submit', function (e) { e.preventDefault(); save(); });
 $('close').addEventListener('click', closePage);
 $('wait-again').addEventListener('click', load);
+
+// The lamp's address in the status line. A name there would be some other page's: it stays "hotspot" then.
+if ($('where') && /^[0-9.:]+$/.test(location.host)) text($('where'), location.host);
 
 setInterval(alive, 10000);
 document.addEventListener('visibilitychange', alive);

@@ -13,6 +13,7 @@ All settings of a lamp on one page, served by the Pico itself on its own hotspot
   - [Set up a lamp](#set-up-a-lamp)
   - [The WiFi page](#the-wifi-page)
   - [The Lamp page](#the-lamp-page)
+  - [The look](#the-look)
   - [When something does not work](#when-something-does-not-work)
 - **How it works**
   - [Buttons](#buttons)
@@ -44,8 +45,8 @@ flowchart TD
   hot --> join["A phone or laptop<br/>joins the hotspot"]
   hot --> nobody["Nobody joins<br/>for 3 minutes"]
   join --> page["The page opens by itself:<br/>WiFi and Lamp"]
-  page --> save["Save"]
-  page --> close["Close without saving"]
+  page --> save["save"]
+  page --> close["close without saving"]
   save --> restart["The lamp restarts<br/>with the new settings"]
   close --> back["The lamp goes back to<br/>what it was doing"]
   nobody --> back
@@ -63,9 +64,9 @@ flowchart TD
 
 5. **On the WiFi page, choose the network and type its password.** A lamp that already has its WiFi shows it as saved: leave it as it is.
 6. **On the Lamp page, set the hours, the weekends, the time zone and the sky.**
-7. **Tap Save.** One Save takes both pages. The page says "Saved" and the lamp restarts.
+7. **Tap "save".** One save takes both pages. The page says "saved" and the lamp restarts.
 
-   <img src="assets/settings_page/phone_saved.png" alt="The page after Save: Saved. The lamp restarts now." width="250">
+   <img src="assets/settings_page/phone_saved.png" alt="The page after save: saved. The lamp restarts now." width="250">
 
 8. **Done.** Inside the on hours the light comes on. Outside them the lamp sleeps until the start time. The phone goes back to its own WiFi by itself.
 
@@ -73,20 +74,20 @@ flowchart TD
 > **A new lamp opens the hotspot by itself.** With no WiFi saved, the hotspot comes at power-on: start at step 3.
 
 > [!Tip]
-> **Only one thing to change?** Hold the button, change it, Save. Everything else stays, the WiFi and its password included.
+> **Only one thing to change?** Hold the button, change it, save. Everything else stays, the WiFi and its password included.
 
 > [!Note]
-> **Changed nothing?** Tap "Close without saving", or just leave. The hotspot closes by itself and the lamp goes back to what it was doing, see [Closing](#closing).
+> **Changed nothing?** Tap "close without saving", or just leave. The hotspot closes by itself and the lamp goes back to what it was doing, see [Closing](#closing).
 
 ---
 
 ## The WiFi page
 
-<img src="assets/settings_page/phone_wifi.png" alt="The WiFi page: network, password, Scan again, Save" width="250">
+<img src="assets/settings_page/phone_wifi.png" alt="The WiFi page: network, password, scan again, save" width="250">
 
-1. **Network**: the networks the lamp found, the strongest first. The saved one is marked "saved". "Weak signal" and "no password" are marked too. The last entry is "Other network", to type a name that is not in the list.
-2. **Password**: for a saved network the field says "Saved". Left empty, the saved password stays.
-3. **Scan again**: looks once more. The hotspot stays up and the page stays open.
+1. **Network**: the networks the lamp found, the strongest first. The saved one is marked "saved". "weak signal" and "no password" are marked too. The last entry is "other network", to type a name that is not in the list.
+2. **Password**: for a saved network the field says "saved". Left empty, the saved password stays.
+3. **"scan again"**: looks once more. The hotspot stays up and the page stays open.
 4. **The lamp joins 2.4 GHz networks only.** A network that is 5 GHz only does not show.
 
 ---
@@ -95,13 +96,29 @@ flowchart TD
 
 <img src="assets/settings_page/phone_lamp_1.png" alt="The Lamp page: hours and weekends" width="250"> <img src="assets/settings_page/phone_lamp_2.png" alt="The Lamp page: time zone, sky, Save" width="250">
 
-1. **Hours**: "On from" and "Off at". An off time earlier than the start is a night past midnight. Both the same means on all day.
+1. **Hours**: "on from" and "off at". An off time earlier than the start is a night past midnight. Both the same means on all day.
 2. **Weekends**: on like every day, or off on Saturday and Sunday.
-3. **Time zone**: the phone's zone when none is saved yet. Later the saved one stays until somebody changes it. The on and off times go by this zone.
-4. **Sky**: "Automatic (where the lamp is)", or a city from the built-in list of 1094 cities. The city only changes which sky the light answers, not the hours. The limits are in [sky_place.md](sky_place.md#limits-read-these-first).
-5. **Save** and **Close without saving** sit under both pages.
+3. **Time zone**: the zone of the phone or computer when none is saved yet. The page then says "From this device." Later the saved one stays until somebody changes it. The on and off times go by this zone.
+4. **Sky**: "automatic (where the lamp is)", or a city from the built-in list of 1094 cities. The city only changes which sky the light answers, not the hours. The limits are in [sky_place.md](sky_place.md#limits-read-these-first).
+5. **"save"** and **"close without saving"** sit under both pages, in the window `~ $ save-settings`.
 
 The phone has no internet on the hotspot. So the page loads nothing from outside: cities and time zones are inside it.
+
+---
+
+## The look
+
+The page follows the **CAN design language**: small windows titled like file paths on a flat desk, mono type, lowercase labels, one accent colour. The theme is terminal: dark, with a green accent. There is one theme, also on a phone that is set to light.
+
+1. **Every group is a window** with its path in the bar: `~/wifi/`, `~/hours/`, `~/weekends/`, `~/time-zone/`, `~/sky/`, and `~ $ save-settings` for "save" and "close without saving".
+2. **One accent, green**: the mark of the chosen row, a ticked box, the focus ring, the status dot. Red is for errors only, amber for what is not saved.
+3. **The status dot** at the top right and the last words of the status line say the same. Green and "as on the lamp": the page shows what the lamp has. Amber and "not saved": something was changed.
+4. **Amber also without a change**, when the page shows something the lamp does not have yet: a time zone taken from the device, or a WiFi that could not be joined. And while the page waits for the lamp: "asking the lamp", "no answer".
+5. **The status line** at the bottom: `komorebi | 192.168.4.1 | as on the lamp`.
+6. **The type is the device's own mono font.** Nothing is embedded, so it costs no space and looks a little different from device to device.
+7. **On a computer** it is the same column, centred in the window, with hover states.
+
+Decided on `2026-12-22`: no light theme and no theme switch.
 
 ---
 
@@ -110,9 +127,9 @@ The phone has no internet on the hotspot. So the page loads nothing from outside
 1. **"Could not join X. Check the password."** The new WiFi did not work. The lamp kept the old one and opened the hotspot again. Join `komorebi` again, type the password again, Save. The hours and the rest were saved the first time.
 2. **No sign-in window.** Open `http://192.168.4.1` in a browser while the phone is on `komorebi`.
 3. **The hotspot `komorebi` is not there.** It closed: nobody was on the page for 3 minutes. Hold the button again.
-4. **The wall stays dark after Save.** Outside the on hours that is right: the lamp sleeps until the start time.
+4. **The wall stays dark after a save.** Outside the on hours that is right: the lamp sleeps until the start time.
 5. **The light does not come back and the projector is off.** The projector switched itself off while it had no picture. The lamp cannot see that. Switch the lamp and the projector off and on once.
-6. **The network is not in the list.** Tap "Scan again", or choose "Other network" and type the name. 5 GHz only networks never show.
+6. **The network is not in the list.** Tap "scan again", or choose "other network" and type the name. 5 GHz only networks never show.
 7. **No WiFi at the place.** The lamp has no clock then and runs all the time, see [evening_schedule.md](evening_schedule.md).
 
 ```mermaid
@@ -167,7 +184,7 @@ A **fresh start** is one where nothing ran before: a power-on, or the first star
 1. **Saved WiFi found**: selected, and the password field says it is saved. Left empty, the saved password stays.
 2. **Saved WiFi not found**: the page opens on the WiFi page and says "Last WiFi: X, not found". Nothing is selected.
 3. **Nothing selected**: the saved WiFi stays. Times can be changed without touching it.
-4. **"Scan again" only when tapped.** The radio scans beside the hotspot, so the phone stays on it and the page stays open. Only when that scan brings nothing does the hotspot drop for a few seconds, as the old portal did.
+4. **"scan again" only when tapped.** The radio scans beside the hotspot, so the phone stays on it and the page stays open. Only when that scan brings nothing does the hotspot drop for a few seconds, as the old portal did.
 5. **A new WiFi is tried before it replaces the old one.** It joins: it becomes the saved one. It does not: the old one stays, and the hotspot opens again with "Could not join X. Check the password."
 6. **It is tried at once, also on a resting lamp.** The person who typed the password is still there to see a wrong one.
 7. **The other settings are saved either way.** A wrong password does not lose the times.
@@ -347,13 +364,15 @@ cd ..
 Expected from `build.py`:
 
 ```text
-page: 83388 bytes, gzipped 35373 bytes, written to main/page_data.h
+page: 86481 bytes, gzipped 36412 bytes, written to main/page_data.h
 ```
 
 1. **The limit is 60000 bytes gzipped.** `build.py` stops above it.
 2. **Nothing from outside**: no fonts, no scripts, no images by address. The phone is offline on the hotspot.
 3. **A new field** needs four places: the page, `checkSave()` in [main/portal_core.cpp](main/portal_core.cpp), [checks.py](settings_page/checks.py), and the list under [Between page and firmware](#between-page-and-firmware).
-4. **The firmware side** is [main/wifi_portal.cpp](main/wifi_portal.cpp) (hotspot, server, the start) with [main/portal_core.cpp](main/portal_core.cpp) (everything that needs no hardware), [main/settings.cpp](main/settings.cpp) with [main/settings_core.cpp](main/settings_core.cpp), and [main/storage.h](main/storage.h).
+4. **Colours come only from the `--can-*` tokens** at the top of [page.css](settings_page/page.css), theme terminal of the CAN design language. `--can-strong` and `--can-line-strong` are written as values: an old browser in a sign-in window may not know `color-mix()`.
+5. **Lowercase is written in the source**, never made by CSS. A WiFi name, a city and a time zone keep their case.
+6. **The firmware side** is [main/wifi_portal.cpp](main/wifi_portal.cpp) (hotspot, server, the start) with [main/portal_core.cpp](main/portal_core.cpp) (everything that needs no hardware), [main/settings.cpp](main/settings.cpp) with [main/settings_core.cpp](main/settings_core.cpp), and [main/storage.h](main/storage.h).
 
 *The city list is made from [GeoNames](https://www.geonames.org/) data (cities15000), licensed CC BY 4.0.*
 
@@ -371,7 +390,7 @@ python3 mock.py --scenario first
 It serves the page at `http://127.0.0.1:8377/` and answers like the lamp. Every Save is checked with the lamp's limits and printed.
 
 1. **Scenarios**: `found` (saved WiFi in the list), `notfound`, `first` (nothing saved), `failed` (a new WiFi could not be joined), `many` (a long list with odd names), `set` (zone and city saved). `/?s=NAME` in the browser switches too.
-2. **`--refuse FIELD`** makes a Save fail on that field, `--dead` never answers, `--scan-seconds N` keeps the lamp away for N seconds after "Scan again".
+2. **`--refuse FIELD`** makes a Save fail on that field, `--dead` never answers, `--scan-seconds N` keeps the lamp away for N seconds after "scan again".
 3. **On a phone over USB** (Android): `adb reverse tcp:8377 tcp:8377`, then open `http://localhost:8377/` in the phone's browser.
 
 **2. The real firmware from the computer, no hotspot:**
@@ -398,12 +417,13 @@ So `curl` on the computer reaches `/state` and `/save` while the computer stays 
 
 **With a person, a phone or a laptop:**
 
-- [ ] **First setup of a lamp with no WiFi saved.** Power on, the hotspot opens by itself, choose the network, type the password, Save. The lamp joins, then light or sleep.
+- [ ] **First setup of a lamp with no WiFi saved.** Power on, the hotspot opens by itself, choose the network, type the password, save. The lamp joins, then light or sleep.
 - [ ] **A new WiFi that works**, on a lamp that already has one: it becomes the saved one.
 - [ ] **A wrong password typed on the real page.** After joining `komorebi` again the page says "Could not join". *Passed from the computer on the test build, and on the page against `mock.py`, not yet through the hotspot.*
 - [ ] **From a Mac or another laptop** on the hotspot. *The old portal worked from a Mac. The new page is not tried there.*
-- [ ] **An iPhone.**
-- [ ] **"Other network"** with a typed name, and a network without a password.
+- [ ] **An iPhone.** *Also to look at there: the mono font and the width of the two hour fields.*
+- [ ] **The amber dot and "not saved" on a real phone.** *Seen against `mock.py` only. On the Pixel the dot was green throughout, nothing was changed.*
+- [ ] **"other network"** with a typed name, and a network without a password.
 - [ ] **A city and a time zone picked by hand on the phone.** *A place set through `/save` from the computer worked. The two search boxes were only used against `mock.py`.*
 - [ ] **Android after the hotspot came back.** Once it said "komorebi has no internet access" in place of "Sign in to Wi-Fi network". *Seen once, after the old "Scan again" that dropped the hotspot. Not seen since.*
 
@@ -454,6 +474,13 @@ All on `2026-12-22`, on one Pico 2 W over USB, with a Pixel 8 and one YG300.
 - [x] Hold 3 s asleep: the hotspot with no light and no IR. Nobody on it: closed after 3 minutes, resting again.
 - [x] "Scan again": the hotspot stays up, the page stays open, "Found 9 networks."
 - [x] The same with the watchdog on, on the real hotspot: the page, "Scan again", "Close without saving", resting again.
+
+**The CAN look (the labels are lowercase from here on):**
+
+- [x] Built: 36412 bytes gzipped, the limit is 60000.
+- [x] Against `mock.py`, at phone width and in a 900 px window: both pages, first setup, a WiFi that could not be joined, a change (amber, "not saved"), "saved". Dark also with the device set to light.
+- [x] On the Pixel over the real hotspot: the sign-in opens the page, both pages, "scan again" ("Found 9 networks.", the dot stays green), "save" with nothing changed: "saved", and the light is back.
+- [x] A fresh reviewer read the change against CAN's rules. Fixed after it: the two mixed colours as values, the dot no longer green when the page shows something the lamp does not have, names for screen readers, the edge of an empty box.
 
 **On the second unit, the one that shows Beijing's sky:**
 

@@ -3,63 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="dark">
 <title>komorebi</title>
 <style>/*CSS*/</style>
 </head>
 <body>
-<div class="light" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<header><h1>komorebi</h1></header>
+<header><h1>komorebi</h1><span class="file">~/settings</span><span class="dot is-warn" id="dot" role="img" aria-label="asking the lamp"></span></header>
 <main>
 
 <div id="wait">
+  <h2 aria-label="Lamp">~/lamp/</h2>
   <p id="wait-text" role="status">Asking the lamp for its settings.</p>
-  <button type="button" class="quiet" id="wait-again" hidden>Try again</button>
+  <button type="button" class="quiet" id="wait-again" hidden>try again</button>
 </div>
 
 <form id="form" novalidate hidden>
   <div class="tabs" role="tablist" aria-label="Settings">
-    <button type="button" role="tab" id="tab-wifi" aria-controls="page-wifi" aria-selected="false">WiFi</button>
-    <button type="button" role="tab" id="tab-lamp" aria-controls="page-lamp" aria-selected="false">Lamp</button>
+    <button type="button" role="tab" id="tab-wifi" aria-controls="page-wifi" aria-selected="false">wifi</button>
+    <button type="button" role="tab" id="tab-lamp" aria-controls="page-lamp" aria-selected="false">lamp</button>
   </div>
 
   <div id="page-wifi" data-page="wifi" role="tabpanel" aria-labelledby="tab-wifi" hidden>
     <p class="alert" id="failed" role="alert" hidden></p>
     <section>
+      <h2 aria-label="WiFi">~/wifi/</h2>
       <p class="hint">The lamp reads the time and the weather over WiFi.</p>
       <p class="note" id="wifi-note" hidden></p>
       <div class="field">
-        <label for="net">Network</label>
+        <label for="net">network</label>
         <select id="net" aria-describedby="wifi-err"></select>
         <p class="err" id="wifi-err" hidden></p>
       </div>
       <div class="field" id="ssid-box" hidden>
-        <label for="ssid">WiFi name</label>
+        <label for="ssid">wifi name</label>
         <input id="ssid" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="ssid-err">
         <p class="err" id="ssid-err" hidden></p>
       </div>
       <div class="field" id="pass-box" hidden>
-        <label for="pass">Password</label>
+        <label for="pass">password</label>
         <input id="pass" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="pass-hint pass-err">
         <p class="hint" id="pass-hint" hidden></p>
         <p class="err" id="pass-err" hidden></p>
-        <label class="tick"><input type="checkbox" id="pass-show"><span>Show password</span></label>
+        <label class="tick"><input type="checkbox" id="pass-show"><span>show password</span></label>
       </div>
       <p class="note" id="scan-note" role="status" hidden></p>
-      <button type="button" class="quiet" id="scan">Scan again</button>
+      <button type="button" class="quiet" id="scan">scan again</button>
     </section>
   </div>
 
   <div id="page-lamp" data-page="lamp" role="tabpanel" aria-labelledby="tab-lamp" hidden>
     <section aria-labelledby="h-hours">
-      <h2 id="h-hours">Hours</h2>
+      <h2 id="h-hours" aria-label="Hours">~/hours/</h2>
       <div class="pair">
         <div class="field">
-          <label for="start">On from</label>
+          <label for="start">on from</label>
           <input id="start" type="time" aria-describedby="hours-note hours-err">
         </div>
         <div class="field">
-          <label for="off">Off at</label>
+          <label for="off">off at</label>
           <input id="off" type="time" aria-describedby="hours-note hours-err">
         </div>
       </div>
@@ -68,24 +69,24 @@
     </section>
 
     <section aria-labelledby="h-week">
-      <h2 id="h-week">Weekends</h2>
+      <h2 id="h-week" aria-label="Weekends">~/weekends/</h2>
       <div class="rows" role="radiogroup" aria-labelledby="h-week">
-        <label class="row"><input type="radio" name="week" value="1"><span class="name">On, like every day</span></label>
-        <label class="row"><input type="radio" name="week" value="0"><span class="name">Off on Saturday and Sunday</span></label>
+        <label class="row"><input type="radio" name="week" value="1"><span class="name">on, like every day</span></label>
+        <label class="row"><input type="radio" name="week" value="0"><span class="name">off on saturday and sunday</span></label>
       </div>
       <p class="err" id="week-err" hidden></p>
     </section>
 
     <section aria-labelledby="h-zone">
-      <h2 id="h-zone">Time zone</h2>
+      <h2 id="h-zone" aria-label="Time zone">~/time-zone/</h2>
       <div id="zone-now">
         <p class="value" id="zone-name"></p>
         <p class="note" id="zone-time"></p>
         <button type="button" class="quiet" id="zone-phone" hidden></button>
-        <button type="button" class="quiet" id="zone-change">Change time zone</button>
+        <button type="button" class="quiet" id="zone-change">change time zone</button>
       </div>
       <div class="field" id="zone-find" hidden>
-        <label for="zone-q">City or time zone</label>
+        <label for="zone-q">city or time zone</label>
         <input id="zone-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="zone-err">
         <ul class="found" id="zone-list" aria-label="Time zones found"></ul>
         <p class="note" id="zone-none" role="status" hidden></p>
@@ -95,15 +96,15 @@
     </section>
 
     <section aria-labelledby="h-sky">
-      <h2 id="h-sky">Sky</h2>
+      <h2 id="h-sky" aria-label="Sky">~/sky/</h2>
       <p class="hint">The light answers the real sky of this place.</p>
       <div class="rows" role="radiogroup" aria-labelledby="h-sky">
-        <label class="row"><input type="radio" name="sky" value="auto"><span class="name">Automatic (where the lamp is)</span></label>
-        <label class="row"><input type="radio" name="sky" value="city"><span class="name" id="city-name">A city</span></label>
+        <label class="row"><input type="radio" name="sky" value="auto"><span class="name">automatic (where the lamp is)</span></label>
+        <label class="row"><input type="radio" name="sky" value="city"><span class="name" id="city-name">a city</span></label>
       </div>
-      <button type="button" class="quiet" id="city-change" hidden>Choose another city</button>
+      <button type="button" class="quiet" id="city-change" hidden>choose another city</button>
       <div class="field" id="city-find" hidden>
-        <label for="city-q">City</label>
+        <label for="city-q">city</label>
         <input id="city-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="sky-err">
         <ul class="found" id="city-list" aria-label="Cities found"></ul>
         <p class="note" id="city-none" role="status" hidden></p>
@@ -114,9 +115,10 @@
   </div>
 
   <div class="end">
+    <h2 aria-label="Save settings">~ $ save-settings</h2>
     <p class="err" id="save-err" role="alert" hidden></p>
-    <button type="submit" class="main" id="save">Save</button>
-    <button type="button" class="quiet" id="close">Close without saving</button>
+    <button type="submit" class="main" id="save">save</button>
+    <button type="button" class="quiet" id="close">close without saving</button>
   </div>
 </form>
 
@@ -127,6 +129,7 @@
 </div>
 
 </main>
+<footer><span>komorebi</span><span class="pipe"></span><span id="where">hotspot</span><span class="pipe"></span><span id="state">asking the lamp</span></footer>
 <script>/*JS*/</script>
 </body>
 </html>
