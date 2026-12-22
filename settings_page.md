@@ -121,7 +121,7 @@ Power is a toggle, so the unit must know whether it still owes it.
 
 ## What must not break
 
-1. **The captive portal**: DNS answers every name, every unknown address redirects to the page. iPhone and Android open it by themselves.
+1. **The captive portal**: DNS answers every name, every unknown address redirects to the page. iPhone and Android open it by themselves. The server stays the core's `WebServer` with `DNSServer`, as in the portal that has run on phones since September. No server of our own.
 2. **Flash is written before the video only.**
 3. **Units in use keep their WiFi and their place** through the update. The two records stay where they are.
 4. **No settings saved**: the values in [main/config.h](main/config.h) count, as today. A unit that is only updated behaves as before.
@@ -226,13 +226,15 @@ The seams between the parts are in the code already: `storage.h`, `settings.h`, 
 2. Compiles there with `arduino-cli` and its own build folder, waits until it is done, reads the result, fixes, and compiles again. The page agent builds the page and runs it in a browser instead.
 3. Runs the tests of its part and the ones that were there before.
 4. Reports what it changed, what it tested with the real output, and what is open. "Should work" is not a result.
-5. Does not touch the repo folder, git, the serial port or the Pico.
+5. Does not touch the repo folder, git, the serial port, the Pico or the phone.
+6. Keeps `PROGRESS.md` in its copy: one line with the time for every finished piece, and what comes next. The lead reads the state from it, and an agent that was stopped is continued from it.
 
 **The lead:**
 
 1. Reads each part, runs its tests again, and copies it into the repo folder, one part after the other. After each one: compile.
 2. Flashes with [flash.sh](flash.sh), nothing else. There is one Pico.
-3. Notes the result in `context/RESUME.md`, shows it, and waits for the OK before the next step. Commit and push only when he says it is good.
+3. Notes the result in `context/RESUME.md`. Commits on the branch after each tested step, pushes only when it is called good.
+4. Looks every few minutes whether the agents are alive (`PROGRESS.md`), and starts a stopped one again.
 
 ---
 
@@ -272,12 +274,13 @@ The seams between the parts are in the code already: `storage.h`, `settings.h`, 
 - [ ] First setup after a power-on: the log shows Power going out after the save (needs a replug by hand).
 - [ ] The old keys `r`, `x`, `?`, `p`.
 
-**On the phone:**
+**On the phone (a Pixel 8 on USB, driven over adb):**
 
-- [ ] The page opens by itself after joining "komorebi".
-- [ ] Hold the button: running, resting.
-- [ ] Scan again, then save.
-- [ ] iPhone and Android.
+- [ ] The page from the mock, through `adb reverse`: looked at by a person, before the firmware is done.
+- [ ] The page opens by itself after joining "komorebi" (opened with `s`).
+- [ ] Scan again, then save. A wrong password.
+- [ ] Hold the button, by hand: running, resting.
+- [ ] An iPhone: none here, later.
 
 **With a projector:**
 
