@@ -9,15 +9,17 @@ Built and tested on one AliExpress unit, `2026-12-17`.
 
 ## Contents
 
-- [Limits, read these first](#limits-read-these-first)
-- [Two settings, kept apart](#two-settings-kept-apart)
-- [Setting the place](#setting-the-place)
-- [What happens after p](#what-happens-after-p)
-- [Where the place comes from](#where-the-place-comes-from)
-- [Settings in config.h](#settings-in-configh)
-- [Log lines](#log-lines)
-- [What changed in main/](#what-changed-in-main)
-- [Tests](#tests)
+- [Sky place: which sky a unit shows](#sky-place-which-sky-a-unit-shows)
+  - [Contents](#contents)
+  - [Limits, read these first](#limits-read-these-first)
+  - [Two settings, kept apart](#two-settings-kept-apart)
+  - [Setting the place](#setting-the-place)
+  - [What happens after p](#what-happens-after-p)
+  - [Where the place comes from](#where-the-place-comes-from)
+  - [Settings in config.h](#settings-in-configh)
+  - [Log lines](#log-lines)
+  - [What changed in main/](#what-changed-in-main)
+  - [Tests](#tests)
 
 ---
 
@@ -171,6 +173,6 @@ On one AliExpress unit over serial, `2026-12-17`, 04:43 to 04:50. The projector 
 - [x] **`p auto`**: forgotten, ip-api asked again, Berlin from the network.
 - [x] **Reflash with a place stored**: the place is still there.
 - [x] **Power off and on with a place stored**: the place is still there.
-- [ ] **Two units side by side**, one Berlin and one Beijing, and the difference on the wall.
+- [x] **Two units side by side**, one Berlin and one Beijing, and the difference on the wall.
 - [ ] **A lookup without WiFi.**
 - [ ] **`SKY_PLACE_FIXED` true**: compiled, not run.
